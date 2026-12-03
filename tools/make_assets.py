@@ -123,13 +123,14 @@ CAL_SHAPE = {
     "338":    (_rifle(3.0, 2.9, 2.9, 14, 1.5, 1.6, 1.5, 26, 0.2), [7, 16, 25]),
     "50bmg":  (_rifle(4.5, 4.3, 3.8, 13, 2.5, 2.4, 1.5, 26, 0.9), [10, 22]),
     "416":    (_rifle(4.0, 3.9, 3.9, 14, 1.5, 2.1, 1.0, 26, 0.2), [16]),
-    "12g":    ([(0, 1, 4.6, 4.6, "rim"), (1, 5, 4.3, 4.3, "case"), (5, 24, 4.3, 4.3, "hull"), (24, 25, 4.0, 3.4, "hull")], [10, 22]),
+    # 0.2.5(D 12-03 20:25): 빨간 쉘 + 바닥 황동(D의 기억 속 그 산탄) — 황동 머리가 이름표 위로 보이게
+    "12g":    ([(0, 1, 4.7, 4.7, "rim"), (1, 9, 4.4, 4.4, "case"), (9, 22, 4.3, 4.3, "hull"), (22, 23, 4.0, 3.2, "hull")], [10, 22], 23),
     "40mm":   ([(0, 1, 6.5, 6.5, "rim"), (1, 10, 6.2, 6.2, "case"), (10, 18, 6.2, 5.8, "steel"), (18, 24, 5.8, 2.0, "steel")], [16]),
 }
 # 몇 발을 어디에 세우나(가운데 x)
 STAND = {"pistol": [6.5, 16, 25.5], "rifle": [8, 16, 24], "large": [10.5, 21.5], "shell": [10, 22],
          "grenade": [16], "arrow": [9, 16, 23]}
-MAT = {"rim": BRASS, "case": BRASS, "tip": COPPER, "hull": ((58, 60, 66), (38, 40, 45), (92, 95, 104)),
+MAT = {"rim": BRASS, "case": BRASS, "tip": COPPER, "hull": ((185, 38, 34), (130, 24, 22), (225, 80, 70)),
        "steel": STEEL, "tip_steel": STEEL, "shaft": ((150, 110, 60), (110, 80, 40), (185, 145, 90)),
        "fletch": ((230, 230, 225), (180, 180, 175), (250, 250, 248))}
 # 종류 색이 들어가는 재질(탄두 끝 / 산탄 몸통 띠 / 유탄 머리 / 화살 깃)
@@ -256,10 +257,14 @@ def icon(sil, band_key, cal_id, kind_id):
                                 base, dark, light = CASE_COLOR[cal_id]
                             if mat in ("case", "rim") and cal_id in TWO_TONE and h < TWO_TONE[cal_id][0]:
                                 base, dark, light = TWO_TONE[cal_id][1]
-                            if mat == BAND_MAT[sil] or (sil == "shell" and 15 <= h < 19):
+                            if mat == BAND_MAT[sil] or (sil == "shell" and 14 <= h < 18):
                                 base = bcol; dark = shade(bcol, 0.72); light = shade(bcol, 1.25)
                                 if band_key == "ap":
                                     light = (85, 85, 92)
+                            if sil == "shell" and h // 1 in (13, 18) and mat == "hull":
+                                base = dark = light = (60, 14, 12)   # 띠 위아래 어두운 줄(빨간 쉘에서도 띠가 보이게)
+                            if sil == "shell" and band_key == "inc" and 14 <= h < 18:
+                                base, dark, light = (255, 150, 40), (200, 100, 20), (255, 200, 110)   # 빨간 쉘 위 소이 띠는 주황
                             k = t / max(r, 0.5)
                             c = light if k < -0.3 else (dark if k > 0.45 else base)
                             if mat == "rim":
