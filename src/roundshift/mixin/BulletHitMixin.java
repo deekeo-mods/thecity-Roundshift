@@ -20,6 +20,12 @@ public abstract class BulletHitMixin {
 
     @Inject(method = "onHitEntity", at = @At("HEAD"), remap = false)
     private void roundshift$entity(TacHitResult hit, Vec3 start, Vec3 end, CallbackInfo ci) {
-        try { AreaZones.onImpact((net.minecraft.world.entity.Entity) (Object) this, hit.getEntity().position()); } catch (RuntimeException ignored) {}
+        try {
+            // 0.2.2: TaCZ는 쏜 사람 자신에게 닿은 것도 여기로 넘기고 안에서 무시함 → 쏜 사람(과 탄 것)은 건너뜀
+            net.minecraft.world.entity.Entity self = (net.minecraft.world.entity.Entity) (Object) this, hitE = hit.getEntity();
+            net.minecraft.world.entity.Entity owner = ((net.minecraft.world.entity.projectile.Projectile) self).getOwner();
+            if (hitE == null || owner != null && (hitE == owner || hitE.isPassengerOfSameVehicle(owner) || owner.hasPassenger(hitE))) return;
+            AreaZones.onImpact(self, hit.getLocation());
+        } catch (RuntimeException ignored) {}
     }
 }

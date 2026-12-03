@@ -186,11 +186,13 @@ public class WheelScreen extends Screen {
                 st[5] < 0 ? "-" : fmt(st[5]) + " / " + fmt(st[6]) + "m"};
         double[] cmp = base == null ? null : new double[]{base[0] * base[4] - st[0] * st[4], base[1] - st[1], base[2] - st[2], base[3] - st[3], Math.max(base[5], 0) - Math.max(st[5], 0)};
         int colW = 78, x0 = (int) cx - colW * cols / 2;
-        for (int k = 0; k < cols; k++) {
+        int[] order = boom ? new int[]{0, 4, 1, 2, 3} : new int[]{0, 1, 2, 3}; // 0.2.2(D): 피해 → 폭발/범위 → 방어 무시 → 관통 → 헤드샷
+        for (int slot = 0; slot < cols; slot++) {
+            int k = order[slot];
             int col = 0xFFE0E0E0;
             if (cmp != null && Math.abs(cmp[k]) > 1e-4) col = cmp[k] < 0 ? 0xFF70E070 : 0xFFE07070;
-            g.drawCenteredString(this.font, Component.translatable(lab[k]), x0 + colW * k + colW / 2, sy, 0xFFA0A0A0);
-            g.drawCenteredString(this.font, val[k], x0 + colW * k + colW / 2, sy + 11, col);
+            g.drawCenteredString(this.font, Component.translatable(lab[k]), x0 + colW * slot + colW / 2, sy, 0xFFA0A0A0);
+            g.drawCenteredString(this.font, val[k], x0 + colW * slot + colW / 2, sy + 11, col);
         }
     }
 

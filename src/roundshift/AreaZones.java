@@ -56,6 +56,7 @@ public final class AreaZones {
                         boolean players, double lureRadius, Entity owner, Entity marker) {}
 
     private static final List<Zone> ZONES = new ArrayList<>();
+    private static final ParticleOptions GAS = new DustParticleOptions(new Vector3f(0.45f, 0.85f, 0.25f), 3.0f);
     private static int now;
 
     private AreaZones() {}
@@ -77,7 +78,11 @@ public final class AreaZones {
         RoundData.Kind k = RoundData.kindOf(vid);
         JsonObject a = RoundData.areaFor(vid);
         if (k == null || a == null) return;
+        Entity own = bullet instanceof net.minecraft.world.entity.projectile.Projectile pr ? pr.getOwner() : null;
+        // 0.2.2: 쏘자마자(2틱 안, 쏜 사람 2.5칸 안) 닿은 건 무시 — 쏜 자리에 구름·막대가 생기던 것
+        if (own != null && bullet.tickCount < 3 && at.distanceToSqr(own.getEyePosition()) < 6.25) return;
         t.putBoolean(DONE, true);
+        Roundshift.LOG.debug("[roundshift] 범위 효과 {} at {} (총알 {}틱)", vid, at, bullet.tickCount);
         String type = a.has("type") ? a.get("type").getAsString() : "cloud";
         double r = a.has("radius") ? a.get("radius").getAsDouble() : 4;
         int ticks = Math.round((a.has("seconds") ? a.get("seconds").getAsFloat() : 8f) * 20);
@@ -108,7 +113,7 @@ public final class AreaZones {
             int age = z.end() - now;
             switch (z.type()) {
                 case "cloud" -> {
-                    if (age % 4 == 0) puff(z, ParticleTypes.WHITE_SMOKE, (int) (z.radius() * 6));
+                    if (age % 4 == 0) puff(z, GAS, (int) (z.radius() * 8)); // 0.2.2: 초록 가스(D)
                     if (age % 20 == 0) apply(z);
                 }
                 case "smoke" -> {
