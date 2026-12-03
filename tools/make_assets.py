@@ -353,7 +353,7 @@ public final class Variants {{
 """
     open(os.path.join(ROOT, "src", "roundshift", "Variants.java"), "w", encoding="utf-8").write(java)
     # 미리보기 시트
-    sheet = Image.new("RGBA", (16 * 10 * 4, 16 * 8 * 4), (139, 139, 139, 255))
+    sheet = Image.new("RGBA", (16 * 10 * 4, 16 * 9 * 4), (139, 139, 139, 255))
     for n, (i, *_r) in enumerate(variants):
         im = Image.open(os.path.join(A, "textures", "item", f"{i}.png")).resize((64, 64), Image.NEAREST)
         sheet.alpha_composite(im, ((n % 10) * 64, (n // 10) * 64))
