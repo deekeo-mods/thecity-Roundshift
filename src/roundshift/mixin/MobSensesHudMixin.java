@@ -13,12 +13,17 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Pseudo
 @Mixin(targets = "com.kasper.mobsenses.b.neoforge_1_21.client.StealthHudOverlay", remap = false)
 public abstract class MobSensesHudMixin {
+    private static int LOG;
     @ModifyArg(method = "sampleRemoteClientImpulses", remap = false, require = 0, index = 0,
             at = @At(value = "INVOKE", target = "Lcom/kasper/mobsenses/NoiseModel;effectiveRange(DLcom/kasper/mobsenses/Preset;D)D", ordinal = 1))
     private static double roundshift$hud(double range) {
         try {
             var p = net.minecraft.client.Minecraft.getInstance().player;
-            return p == null ? range : range * roundshift.RoundData.suppressorNoise(p.getMainHandItem());
+            if (p == null) return range;
+            double[] r = roundshift.MobSensesBridge.gunRanges();
+            double m = roundshift.RoundData.noiseMultiplier(p.getMainHandItem(), r[0], r[1]);
+            if (m != 1.0 && LOG < 3) { LOG++; roundshift.Roundshift.LOG.info("[roundshift] 총소리(화면 막대): 배율 {}", m); }
+            return range * m;
         } catch (RuntimeException e) {
             return range;
         }

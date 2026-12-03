@@ -41,6 +41,25 @@ public final class MobSensesBridge {
         return null;
     }
 
+    private static Method settings, gunshot, silenced;
+
+    /** Mob Senses 설정의 {총소리 거리, 소음기 거리}. 못 읽으면 기본값 {44, 16} */
+    public static double[] gunRanges() {
+        try {
+            if (settings == null) {
+                Class<?> ms = Class.forName("com.kasper.mobsenses.MobSenses");
+                settings = ms.getMethod("settings");
+                Class<?> ss = settings.getReturnType();
+                gunshot = ss.getMethod("gunshotRange");
+                silenced = ss.getMethod("gunshotSilencedRange");
+            }
+            Object st = settings.invoke(null);
+            return new double[]{(double) gunshot.invoke(st), (double) silenced.invoke(st)};
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            return new double[]{44, 16};
+        }
+    }
+
     /** 소리 하나. 성공하면 true */
     public static boolean noise(ServerLevel level, String event, Vec3 at, Entity source) {
         Method m = find();

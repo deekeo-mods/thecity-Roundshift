@@ -13,5 +13,6 @@
       "multiplier": 0.85
     }
   },
-  "suppressor_noise": 0.5
+  "suppressor_noise": 0.5,
+  "alone_noise": 0.65
 }
