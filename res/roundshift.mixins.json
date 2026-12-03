@@ -18,7 +18,8 @@
   ],
   "client": [
     "ReloadKeyMixin",
-    "GunTooltipMixin"
+    "GunTooltipMixin",
+    "MobSensesHudMixin"
   ],
   "injectors": {
     "defaultRequire": 0

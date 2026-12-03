@@ -1,5 +1,8 @@
 # Roundshift 변경 기록
 
+## 0.2.9 (2026-12-03)
+- Mob Senses 화면 소리 막대가 아음속탄 + 소음기를 반영 안 하던 것(D): 막대는 서버가 아니라 클라이언트가 따로 계산함 → 새 `MobSensesHudMixin`(StealthHudOverlay의 총소리 거리에 같은 배율). 서버 쪽이 실제로 적용되면 로그에 한 번 "아음속탄 + 소음기: … 적용됨(서버)"
+
 ## 0.2.8 (2026-12-03)
 - **아음속탄 + 소음기 = 더 조용하게**(D): Mob Senses는 아음속탄과 소음기를 같은 '소음기 총'(16칸)으로 쳐서 겹치지 않았음 → 총에 소음기(TaCZ 'silence' 수치의 소음기 소리 켜짐 — 부착물·내장 소음기)가 있고 아음속탄이면 총소리 거리 ×0.5(16 → 8칸). 새 `MobSensesGunshotMixin`(Mob Senses 1.21.1용 ServerHearing.detectPlayerGunshots의 거리 배율 값에 곱함, 못 찾으면 아무것도 안 함), 종류 데이터 `suppressor_noise`
 

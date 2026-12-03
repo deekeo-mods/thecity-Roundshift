@@ -31,6 +31,13 @@ public abstract class MobSensesGunshotMixin {
     @ModifyArg(method = "detectPlayerGunshots", remap = false, require = 0, index = 9,
             at = @At(value = "INVOKE", target = "Lcom/kasper/mobsenses/MobSenses;gameEvent(Ljava/lang/String;Ljava/lang/String;DDDLcom/kasper/mobsenses/NoiseModel$Posture;Lcom/kasper/mobsenses/AcousticMaterial;Ljava/lang/String;ZDLjava/util/UUID;)V"))
     private static double roundshift$quieter(double mul) {
-        return mul * ROUNDSHIFT$MUL.get();
+        double m = ROUNDSHIFT$MUL.get();
+        if (m < 1.0 && !ROUNDSHIFT$LOGGED) {
+            ROUNDSHIFT$LOGGED = true;
+            roundshift.Roundshift.LOG.info("[roundshift] 아음속탄 + 소음기: Mob Senses 총소리 거리 ×{} 적용됨(서버)", m);
+        }
+        return mul * m;
     }
+
+    private static boolean ROUNDSHIFT$LOGGED;
 }
