@@ -46,7 +46,7 @@ public abstract class BulletMixin {
         if (k != null && k.shotNoise() != null && shooter != null && level instanceof net.minecraft.server.level.ServerLevel sl
                 && shooter.getPersistentData().getLong("roundshift_noise_t") != level.getGameTime()) {
             shooter.getPersistentData().putLong("roundshift_noise_t", level.getGameTime());
-            roundshift.MobSensesBridge.noise(sl, k.shotNoise(), shooter.position(), shooter);
+            roundshift.MobSensesBridge.emit(sl, k.shotNoise(), shooter.position(), shooter);
         }
     }
 }

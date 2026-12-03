@@ -1,0 +1,63 @@
+package roundshift;
+
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLPaths;
+
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Properties;
+
+/**
+ * 0.2.11: 설정 파일 config/roundshift.properties (D 12-03 22:14).
+ * noise_mode = auto(기본) | mobsenses | vanilla | off
+ * <ul>
+ *   <li>auto: Mob Senses가 있으면 mobsenses, 없으면 vanilla — 한 번에 한 방식만 돌아가서 겹치지 않음</li>
+ *   <li>mobsenses: 총소리 거리(아음속 29칸·아음속+소음기 8칸)·+P 큰 소리·유인 유탄 종소리를 Mob Senses로</li>
+ *   <li>vanilla: 바닐라 진동(워든·스컬크가 반응) — +P는 쏠 때 폭발 진동, 유인 유탄은 소리 블록 진동. 아음속은 진동 없음</li>
+ *   <li>off: Roundshift는 소리를 하나도 안 냄(유인 유탄이 몹을 직접 걷게 하는 것은 그대로)</li>
+ * </ul>
+ */
+public final class RoundConfig {
+    public enum NoiseMode { MOBSENSES, VANILLA, OFF }
+
+    private static NoiseMode noise;
+
+    private RoundConfig() {}
+
+    public static synchronized NoiseMode noise() {
+        if (noise == null) load();
+        return noise;
+    }
+
+    private static void load() {
+        Path p = FMLPaths.CONFIGDIR.get().resolve("roundshift.properties");
+        Properties pr = new Properties();
+        try {
+            if (Files.exists(p)) try (Reader r = Files.newBufferedReader(p, StandardCharsets.UTF_8)) { pr.load(r); }
+            else try (Writer w = Files.newBufferedWriter(p, StandardCharsets.UTF_8)) {
+                w.write("# Roundshift\n"
+                        + "# noise_mode: auto | mobsenses | vanilla | off\n"
+                        + "#   auto      = use Mob Senses if installed, otherwise vanilla vibrations (never both)\n"
+                        + "#   mobsenses = gunshot hearing ranges, +P louder shots, decoy grenade bell via Mob Senses\n"
+                        + "#   vanilla   = vanilla vibrations (warden/sculk): +P shot = explosion vibration, decoy = note block vibration\n"
+                        + "#   off       = Roundshift makes no noise of its own\n"
+                        + "noise_mode=auto\n");
+            }
+        } catch (Exception e) {
+            Roundshift.LOG.warn("[roundshift] 설정 파일 읽기 실패, 기본값(auto) 사용: {}", e.toString());
+        }
+        String v = pr.getProperty("noise_mode", "auto").trim().toLowerCase(Locale.ROOT);
+        boolean ms = ModList.get().isLoaded("mobsenses");
+        noise = switch (v) {
+            case "mobsenses" -> ms ? NoiseMode.MOBSENSES : NoiseMode.VANILLA;
+            case "vanilla" -> NoiseMode.VANILLA;
+            case "off" -> NoiseMode.OFF;
+            default -> ms ? NoiseMode.MOBSENSES : NoiseMode.VANILLA;
+        };
+        Roundshift.LOG.info("[roundshift] 소리 방식: {} (설정 noise_mode={}, Mob Senses {})", noise, v, ms ? "있음" : "없음");
+    }
+}

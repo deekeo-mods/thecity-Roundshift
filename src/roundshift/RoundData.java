@@ -270,6 +270,7 @@ public final class RoundData {
      * 진짜 소음기 있음 = 소음기 거리 × suppressor_noise(0.5 → 8칸) / 없음 = 일반 총소리 × alone_noise(0.65 → 약 29칸)가 되게 배율을 돌려줌
      */
     public static double noiseMultiplier(ItemStack gun, double gunshotRange, double silencedRange) {
+        if (RoundConfig.noise() != RoundConfig.NoiseMode.MOBSENSES) return 1.0; // 0.2.11: mobsenses 방식일 때만
         Kind k = kindOf(variantOf(gun));
         if (k == null || (k.suppressorNoise() >= 1.0 && k.aloneNoise() <= 0)) return 1.0;
         if (hasSuppressor(gun)) return k.suppressorNoise();

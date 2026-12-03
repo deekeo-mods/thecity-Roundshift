@@ -60,8 +60,25 @@ public final class MobSensesBridge {
         }
     }
 
+    /** 0.2.11: 지금 소리 방식으로 소리 하나. mobsenses = Mob Senses 이벤트, vanilla = 바닐라 진동, off = 없음 */
+    public static void emit(ServerLevel level, String event, Vec3 at, Entity source) {
+        switch (RoundConfig.noise()) {
+            case MOBSENSES -> noise(level, event, at, source);
+            case VANILLA -> {
+                var ge = switch (event) {
+                    case "explode" -> net.minecraft.world.level.gameevent.GameEvent.EXPLODE;
+                    case "bell_ring" -> net.minecraft.world.level.gameevent.GameEvent.NOTE_BLOCK_PLAY;
+                    default -> net.minecraft.world.level.gameevent.GameEvent.PROJECTILE_SHOOT;
+                };
+                level.gameEvent(source, ge, at);
+            }
+            case OFF -> {}
+        }
+    }
+
     /** 소리 하나. 성공하면 true */
     public static boolean noise(ServerLevel level, String event, Vec3 at, Entity source) {
+        if (RoundConfig.noise() != RoundConfig.NoiseMode.MOBSENSES) return false;
         Method m = find();
         if (m == null) return false;
         try {

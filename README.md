@@ -6,6 +6,7 @@ TaCZ 총의 **변형탄** 모드 (NeoForge 1.21.1, MIT). 모드 ID `roundshift`.
 - 변형탄 72종 아이템 `roundshift:<종류>_<구경>` — 할로포인트·철갑·소이·아음속·+P·예광 + 구경별 특수탄(산탄·슬러그·플레셰트·최루·연막·고폭·유인 유탄) + 속성탄 5종(출혈·맹독·부식·공포·속박)
 - 구경 데이터 `data/roundshift/roundshift_calibers/<구경>.json`: `{"base": [TaCZ 기본 탄 id...], "variants": [변형탄 id...]}` — 데이터팩으로 기본 탄 id를 더하거나 바꿀 수 있음
 - 종류 데이터 `data/roundshift/roundshift_kinds/<종류>.json`: `modifiers`(TaCZ 부착물 수치 형식: damage·armor_ignore·pierce·knockback·ammo_speed·inaccuracy·ignite·explosion…), `caliber_modifiers`({"구경": {…}} 덮어쓰기), `bullet_amount`, `effects`([{id, fallback, seconds, amplifier}]), `pierce_falloff`, `property`(속성탄 = 휠 2페이지)
+- 설정 `config/roundshift.properties`: `noise_mode = auto`(기본, Mob Senses 있으면 그걸로·없으면 바닐라 진동) | `mobsenses` | `vanilla` | `off`
 - R 꾹 휠(2페이지), 장전·탄 빼기·버리기·탄박스, 총 이름 [종류], 설명칸 수치, 맞으면 효과·관통 감쇠
 - 그림: 32×32, 탄 여러 발을 세운 모습 + 이름표(구경·종류 글자, 아래 줄 = 종류 색). 구경 모양 5가지(권총·소총·대구경·산탄·40mm) + 종류 색 띠 14가지(HP 노랑·AP 검정·소이 빨강·아음속 하늘·특수 초록·고폭 주황·출혈 진홍·맹독 보라·부식 올리브·공포 흰색·속박 청록·+P 금색·예광 분홍·유인 갈색), 전부 `tools/make_assets.py`가 그림
 - thecity_compat 0.7.0 이상과 같이 씀(0.6.x 이하 compat에도 탄 바꾸기가 있어 겹침)
