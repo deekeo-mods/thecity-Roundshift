@@ -1,5 +1,5 @@
 """Roundshift 자산·데이터 생성 (0.1.0)
-- 변형탄 46종 목록(변형탄-설계 확정표) → 아이템 모델·그림(16×16 실루엣 + 종류 색 띠)·한/영 이름·구경 데이터·Java 목록
+- 변형탄 77종 목록(변형탄-설계 확정표) → 아이템 모델·그림(32×32 세운 탄 + 이름표)·한/영 이름·구경 데이터·Java 목록
 - 그림은 전부 이 스크립트가 그림(외부 그림·AI 없음). 사용: python3 tools/make_assets.py
 """
 import json, os
@@ -73,56 +73,116 @@ def shade(c, k):
 
 import math
 
-# 탄 모양: 축(왼쪽 아래 → 오른쪽 위)을 따라 [시작, 끝, 반지름(시작), 반지름(끝), 재질] 구간을 쌓음
-SHAPES = {
-    "pistol":  [(0.0, 0.6, 2.0, 2.0, "rim"), (0.6, 5.5, 1.8, 1.8, "case"), (5.5, 9.0, 1.8, 0.4, "tip")],
-    "rifle":   [(0.0, 0.6, 1.9, 1.9, "rim"), (0.6, 7.0, 1.8, 1.8, "case"), (7.0, 8.0, 1.8, 1.2, "case"), (8.0, 8.6, 1.1, 1.1, "case"), (8.6, 12.5, 1.1, 0.3, "tip")],
-    "large":   [(0.0, 0.7, 2.4, 2.4, "rim"), (0.7, 8.0, 2.3, 2.3, "case"), (8.0, 9.0, 2.3, 1.5, "case"), (9.0, 9.6, 1.4, 1.4, "case"), (9.6, 14.0, 1.4, 0.3, "tip")],
-    "shell":   [(0.0, 0.8, 2.7, 2.7, "rim"), (0.8, 3.0, 2.5, 2.5, "case"), (3.0, 11.0, 2.5, 2.5, "hull"), (11.0, 11.8, 2.3, 2.0, "hull")],
-    "grenade": [(0.0, 0.8, 3.2, 3.2, "rim"), (0.8, 4.5, 3.0, 3.0, "case"), (4.5, 7.5, 3.0, 2.8, "steel"), (7.5, 9.5, 2.8, 1.2, "steel")],
-    "arrow":   [(0.0, 2.0, 1.4, 1.4, "fletch"), (2.0, 11.5, 0.6, 0.6, "shaft"), (11.5, 14.5, 1.4, 0.2, "tip_steel")],
+# ── 그림 (0.1.0, D 12-03 18:09: "탄 몇 발이 세워진 채 + 이름표 하나") ──
+# 32×32. 탄 여러 발을 나란히 세우고 아래쪽에 이름표(구경 + 종류 글자, 아래 줄 = 종류 색)를 그음.
+# 전부 이 스크립트가 직접 그림(TaCZ 그림 파일은 안 씀).
+# 탄 옆모습: 바닥에서 위로 [높이(시작), 높이(끝), 반폭(시작), 반폭(끝), 재질]
+PROFILE = {
+    "pistol":  [(0, 1, 3.0, 3.0, "rim"), (1, 16, 2.8, 2.8, "case"), (16, 25, 2.8, 0.6, "tip")],
+    "rifle":   [(0, 1, 2.6, 2.6, "rim"), (1, 17, 2.5, 2.5, "case"), (17, 19, 2.5, 1.5, "case"), (19, 21, 1.5, 1.5, "case"), (21, 30, 1.5, 0.4, "tip")],
+    "large":   [(0, 1, 3.5, 3.5, "rim"), (1, 17, 3.4, 3.4, "case"), (17, 19, 3.4, 2.0, "case"), (19, 21, 2.0, 2.0, "case"), (21, 31, 2.0, 0.5, "tip")],
+    "shell":   [(0, 1, 4.6, 4.6, "rim"), (1, 6, 4.3, 4.3, "case"), (6, 26, 4.3, 4.3, "hull"), (26, 27, 4.0, 3.4, "hull")],
+    "grenade": [(0, 1, 6.5, 6.5, "rim"), (1, 12, 6.2, 6.2, "case"), (12, 21, 6.2, 5.8, "steel"), (21, 27, 5.8, 2.0, "steel")],
+    "arrow":   [(0, 6, 2.0, 2.0, "fletch"), (6, 25, 0.6, 0.6, "shaft"), (25, 31, 2.0, 0.3, "tip_steel")],
 }
+# 몇 발을 어디에 세우나(가운데 x)
+STAND = {"pistol": [6.5, 16, 25.5], "rifle": [8, 16, 24], "large": [10.5, 21.5], "shell": [10, 22],
+         "grenade": [16], "arrow": [9, 16, 23]}
 MAT = {"rim": BRASS, "case": BRASS, "tip": COPPER, "hull": ((75, 85, 115), (52, 58, 82), (110, 122, 155)),
        "steel": STEEL, "tip_steel": STEEL, "shaft": ((150, 110, 60), (110, 80, 40), (185, 145, 90)),
        "fletch": ((230, 230, 225), (180, 180, 175), (250, 250, 248))}
-# 띠 자리(축 위 구간): 탄두 끝쪽 / 산탄·40mm·화살은 따로
-BAND_AT = {"pistol": (6.4, 8.3), "rifle": (9.5, 11.7), "large": (10.8, 13.3), "shell": (7.5, 10.0),
-           "grenade": (4.9, 6.3), "arrow": (11.5, 14.5)}
+# 종류 색이 들어가는 재질(탄두 끝 / 산탄 몸통 띠 / 유탄 머리 / 화살 깃)
+BAND_MAT = {"pistol": "tip", "rifle": "tip", "large": "tip", "shell": None, "grenade": "steel", "arrow": "fletch"}
+TAG_BG, TAG_TXT = (58, 60, 68), (245, 245, 245)
+TAG_Y0, TAG_Y1 = 21, 28          # 이름표 줄(포함)
+
+# 이름표 글자(3×5, 직접 만든 글꼴)
+FONT = {
+    "0": ["###", "#.#", "#.#", "#.#", "###"], "1": [".#.", "##.", ".#.", ".#.", "###"], "2": ["##.", "..#", ".#.", "#..", "###"],
+    "3": ["##.", "..#", ".#.", "..#", "##."], "4": ["#.#", "#.#", "###", "..#", "..#"], "5": ["###", "#..", "##.", "..#", "##."],
+    "6": [".##", "#..", "###", "#.#", "###"], "7": ["###", "..#", ".#.", ".#.", ".#."], "8": ["###", "#.#", "###", "#.#", "###"],
+    "9": ["###", "#.#", "###", "..#", "##."], ".": [".", ".", ".", ".", "#"],
+    "A": [".#.", "#.#", "###", "#.#", "#.#"], "B": ["##.", "#.#", "##.", "#.#", "##."], "C": [".##", "#..", "#..", "#..", ".##"],
+    "D": ["##.", "#.#", "#.#", "#.#", "##."], "E": ["###", "#..", "##.", "#..", "###"], "F": ["###", "#..", "##.", "#..", "#.."],
+    "G": [".##", "#..", "#.#", "#.#", ".##"], "H": ["#.#", "#.#", "###", "#.#", "#.#"], "I": ["###", ".#.", ".#.", ".#.", "###"],
+    "K": ["#.#", "#.#", "##.", "#.#", "#.#"], "L": ["#..", "#..", "#..", "#..", "###"], "M": ["#...#", "##.##", "#.#.#", "#...#", "#...#"],
+    "N": ["##.", "#.#", "#.#", "#.#", "#.#"], "O": [".#.", "#.#", "#.#", "#.#", ".#."], "P": ["##.", "#.#", "##.", "#..", "#.."],
+    "R": ["##.", "#.#", "##.", "#.#", "#.#"], "S": [".##", "#..", ".#.", "..#", "##."], "T": ["###", ".#.", ".#.", ".#.", ".#."],
+    "U": ["#.#", "#.#", "#.#", "#.#", "###"], "V": ["#.#", "#.#", "#.#", "#.#", ".#."], "W": ["#...#", "#...#", "#.#.#", "##.##", "#...#"],
+    "X": ["#.#", "#.#", ".#.", "#.#", "#.#"], "Y": ["#.#", "#.#", ".#.", ".#.", ".#."], "+": ["...", ".#.", "###", ".#.", "..."], " ": [".", ".", ".", ".", "."],
+}
+CAL_TAG = {"9mm": "9MM", "45acp": ".45", "magnum": "MAG", "300blk": ".300", "57x28": "5.7", "46x30": "4.6", "556": "5.56",
+           "545": "5.45", "58": "5.8", "762x39": "7.62", "308": ".308", "68x51": "6.8", "338": ".338", "50bmg": ".50",
+           "416": ".416", "12g": "12G", "40mm": "40MM", "arrow": "ARW"}
+CAL_SHORT = {"9mm": "9", "40mm": "40", "magnum": "M"}   # 이름표가 넘칠 때 줄인 구경
+KIND_TAG = {"hp": "HP", "ap": "AP", "incendiary": "INC", "subsonic": "SUB", "shot": "SHOT", "slug": "SLUG", "flechette": "FLEC",
+            "buckshot": "BUCK", "tear_gas": "GAS", "smoke": "SMK", "he": "HE", "explosive": "EXP", "bleed": "BLD", "poison": "VEN",
+            "corrosion": "COR", "fear": "FEAR", "bind": "BIND", "plusp": "+P", "tracer": "TRC", "decoy": "DCY"}
 
 
-def icon(sil, band_key):
-    """16×16: 픽셀 가운데를 탄 축 좌표(u = 축 따라, v = 축에서 떨어진 거리)로 바꿔 어느 부분인지 정함"""
-    segs = SHAPES[sil]
-    length = segs[-1][1]
-    start = (8 - length / 2 / math.sqrt(2), 8 + length / 2 / math.sqrt(2))   # 가운데 정렬
-    ax = (1 / math.sqrt(2), -1 / math.sqrt(2))
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+def text_width(t):
+    return sum(len(FONT[c][0]) + 1 for c in t) - 1
+
+
+def draw_text(img, t, x, y, col):
+    for c in t:
+        g = FONT[c]
+        for gy, row in enumerate(g):
+            for gx, ch in enumerate(row):
+                if ch == "#":
+                    img.putpixel((x + gx, y + gy), (*col, 255))
+        x += len(g[0]) + 1
+
+
+def icon(sil, band_key, cal_id, kind_id):
+    N = 32
+    img = Image.new("RGBA", (N, N), (0, 0, 0, 0))
     filled = set()
-    b0, b1 = BAND_AT[sil]
-    for y in range(16):
-        for x in range(16):
-            px, py = x + 0.5 - start[0], y + 0.5 - start[1]
-            u = px * ax[0] + py * ax[1]
-            v = px * ax[1] - py * ax[0]          # +면 오른쪽 아래(그림자), −면 왼쪽 위(빛)
-            for s0, s1, r0, r1, mat in segs:
-                if s0 <= u < s1:
-                    r = r0 + (r1 - r0) * (u - s0) / max(1e-6, s1 - s0)
-                    if abs(v) <= r:
-                        base, dark, light = MAT[mat]
-                        if b0 <= u < b1 and mat not in ("rim",):
-                            base = BAND[band_key]; dark = shade(base, 0.72); light = shade(base, 1.25)
-                        c = light if v < -r * 0.35 else (dark if v > r * 0.45 else base)
-                        if mat == "rim":
-                            c = dark
-                        img.putpixel((x, y), (*c, 255)); filled.add((x, y))
+    base_y = N - 1                     # 탄 바닥(맨 아래 줄)
+    bcol = BAND[band_key]
+    for cx in STAND[sil]:
+        for y in range(N):
+            h = base_y - y + 0.5
+            for s0, s1, r0, r1, mat in PROFILE[sil]:
+                if s0 <= h < s1:
+                    r = r0 + (r1 - r0) * (h - s0) / max(1e-6, s1 - s0)
+                    for x in range(N):
+                        t = (x + 0.5 - cx)
+                        if abs(t) <= r:
+                            base, dark, light = MAT[mat]
+                            if mat == BAND_MAT[sil] or (sil == "shell" and 18 <= h < 23):
+                                base = bcol; dark = shade(bcol, 0.72); light = shade(bcol, 1.25)
+                                if band_key == "ap":
+                                    light = (85, 85, 92)
+                            k = t / max(r, 0.5)
+                            c = light if k < -0.3 else (dark if k > 0.45 else base)
+                            if mat == "rim":
+                                c = dark
+                            img.putpixel((x, y), (*c, 255)); filled.add((x, y))
                     break
-    out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    out = Image.new("RGBA", (N, N), (0, 0, 0, 0))
     for (x, y) in filled:
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             nx, ny = x + dx, y + dy
-            if 0 <= nx < 16 and 0 <= ny < 16 and (nx, ny) not in filled:
+            if 0 <= nx < N and 0 <= ny < N and (nx, ny) not in filled:
                 out.putpixel((nx, ny), (*OUT, 255))
     out.alpha_composite(img)
+    # 이름표: 어두운 판 + 흰 글자 + 맨 아래 2줄 = 종류 색
+    label = CAL_TAG[cal_id] + " " + KIND_TAG[kind_id]
+    if text_width(label) > N - 2 and cal_id in CAL_SHORT:
+        label = CAL_SHORT[cal_id] + " " + KIND_TAG[kind_id]
+    if text_width(label) > N - 2:
+        label = KIND_TAG[kind_id]
+    for y in range(TAG_Y0, TAG_Y1 + 1):
+        for x in range(0, N):
+            c = bcol if y >= TAG_Y1 - 1 else TAG_BG
+            if band_key == "ap" and y >= TAG_Y1 - 1:
+                c = (18, 18, 20)
+            out.putpixel((x, y), (*c, 255))
+    for x in range(N):
+        out.putpixel((x, TAG_Y0 - 1), (*OUT, 255))
+        out.putpixel((x, TAG_Y1 + 1), (*OUT, 255)) if TAG_Y1 + 1 < N else None
+    draw_text(out, label, (N - text_width(label)) // 2, TAG_Y0 + 1, TAG_TXT)
     return out
 
 
@@ -144,7 +204,7 @@ def main():
             vlist.append(f"roundshift:{item}")
             en[f"item.roundshift.{item}"] = f"{cen} {ken}"
             ko[f"item.roundshift.{item}"] = f"{cko} {kko}"
-            icon(sil, bk).save(os.path.join(A, "textures", "item", f"{item}.png")) if os.makedirs(os.path.join(A, "textures", "item"), exist_ok=True) is None else None
+            icon(sil, bk, cid, k).save(os.path.join(A, "textures", "item", f"{item}.png")) if os.makedirs(os.path.join(A, "textures", "item"), exist_ok=True) is None else None
             w(os.path.join(A, "models", "item", f"{item}.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"roundshift:item/{item}"}})
         en[f"roundshift.caliber.{cid}"] = cen
         ko[f"roundshift.caliber.{cid}"] = cko
