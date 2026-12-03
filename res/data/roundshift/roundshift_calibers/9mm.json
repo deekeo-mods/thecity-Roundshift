@@ -1,0 +1,10 @@
+{
+  "base": [
+    "tacz:9mm"
+  ],
+  "variants": [
+    "roundshift:hp_9mm",
+    "roundshift:ap_9mm",
+    "roundshift:subsonic_9mm"
+  ]
+}

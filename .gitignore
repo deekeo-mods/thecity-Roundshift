@@ -1,0 +1,6 @@
+out/
+jar/
+*.jar
+*.class
+__pycache__/
+tools/preview_sheet.png

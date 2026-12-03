@@ -1,0 +1,10 @@
+{
+  "base": [
+    "tacz:12g"
+  ],
+  "variants": [
+    "roundshift:slug_12g",
+    "roundshift:flechette_12g",
+    "roundshift:incendiary_12g"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "base": [
+    "tacz:416barrett"
+  ],
+  "variants": [
+    "roundshift:ap_416",
+    "roundshift:incendiary_416"
+  ]
+}

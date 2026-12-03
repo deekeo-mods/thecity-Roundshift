@@ -1,0 +1,10 @@
+{
+  "base": [
+    "tacz:45acp"
+  ],
+  "variants": [
+    "roundshift:hp_45acp",
+    "roundshift:ap_45acp",
+    "roundshift:subsonic_45acp"
+  ]
+}

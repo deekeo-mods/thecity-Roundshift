@@ -1,0 +1,10 @@
+{
+  "base": [
+    "tacz:50bmg"
+  ],
+  "variants": [
+    "roundshift:ap_50bmg",
+    "roundshift:incendiary_50bmg",
+    "roundshift:he_50bmg"
+  ]
+}

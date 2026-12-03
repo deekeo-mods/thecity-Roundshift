@@ -1,0 +1,9 @@
+{
+  "base": [
+    "tacz:338"
+  ],
+  "variants": [
+    "roundshift:ap_338",
+    "roundshift:incendiary_338"
+  ]
+}

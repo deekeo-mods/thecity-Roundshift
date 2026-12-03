@@ -1,0 +1,10 @@
+{
+  "base": [
+    "tacz:556x45"
+  ],
+  "variants": [
+    "roundshift:hp_556",
+    "roundshift:ap_556",
+    "roundshift:incendiary_556"
+  ]
+}

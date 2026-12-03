@@ -1,0 +1,12 @@
+{
+  "base": [
+    "tacz:40mm"
+  ],
+  "variants": [
+    "roundshift:he_40mm",
+    "roundshift:buckshot_40mm",
+    "roundshift:incendiary_40mm",
+    "roundshift:tear_gas_40mm",
+    "roundshift:smoke_40mm"
+  ]
+}

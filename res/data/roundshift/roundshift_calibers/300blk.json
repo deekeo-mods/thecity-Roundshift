@@ -1,0 +1,9 @@
+{
+  "base": [
+    "tacz:300blk"
+  ],
+  "variants": [
+    "roundshift:subsonic_300blk",
+    "roundshift:ap_300blk"
+  ]
+}

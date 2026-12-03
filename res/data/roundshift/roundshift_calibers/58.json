@@ -1,0 +1,9 @@
+{
+  "base": [
+    "tacz:58x42"
+  ],
+  "variants": [
+    "roundshift:hp_58",
+    "roundshift:ap_58"
+  ]
+}
