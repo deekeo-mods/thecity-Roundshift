@@ -5,10 +5,13 @@ issueTrackerURL = "https://github.com/deekeo-mods/thecity-Roundshift/issues"
 
 [[mods]]
 modId = "roundshift"
-version = "0.1.0"
+version = "0.2.0"
 displayName = "Roundshift"
 authors = "D"
-description = '''Ammo variants for TaCZ guns: hollow point, armor piercing, incendiary, subsonic and caliber-specific special rounds, switched with a radial wheel.'''
+description = '''Ammo variants for TaCZ guns: hollow point, armor piercing, incendiary, subsonic, +P, tracer, caliber-specific special rounds and status rounds, switched with a radial wheel (hold R).'''
+
+[[mixins]]
+config = "roundshift.mixins.json"
 
 [[dependencies.roundshift]]
 modId = "neoforge"

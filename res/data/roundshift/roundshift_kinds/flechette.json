@@ -1,0 +1,13 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 0.8
+    },
+    "armor_ignore": {
+      "addend": 0.3
+    },
+    "pierce": {
+      "addend": 1
+    }
+  }
+}

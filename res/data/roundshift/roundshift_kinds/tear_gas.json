@@ -1,0 +1,21 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 0.1
+    },
+    "explosion": {
+      "explode": false
+    }
+  },
+  "effects": [
+    {
+      "id": "minecraft:slowness",
+      "seconds": 6,
+      "amplifier": 1
+    },
+    {
+      "id": "minecraft:blindness",
+      "seconds": 4
+    }
+  ]
+}

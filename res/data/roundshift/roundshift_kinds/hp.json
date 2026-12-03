@@ -1,0 +1,16 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 1.1
+    },
+    "armor_ignore": {
+      "multiplier": 0.5
+    },
+    "pierce": {
+      "function": "y = 1"
+    },
+    "knockback": {
+      "addend": 0.25
+    }
+  }
+}

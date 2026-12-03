@@ -1,0 +1,15 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 0.8
+    }
+  },
+  "property": true,
+  "effects": [
+    {
+      "id": "more_potion_effects:fear",
+      "fallback": "minecraft:weakness",
+      "seconds": 4
+    }
+  ]
+}

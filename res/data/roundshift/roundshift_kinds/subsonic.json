@@ -1,0 +1,16 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 0.85
+    },
+    "ammo_speed": {
+      "multiplier": 0.75
+    },
+    "inaccuracy": {
+      "multiplier": 0.85
+    },
+    "aim_inaccuracy": {
+      "multiplier": 0.85
+    }
+  }
+}

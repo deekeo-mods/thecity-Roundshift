@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "roundshift.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AmmoItemMixin",
+    "AmmoBoxMixin",
+    "AmmoBuilderMixin",
+    "UnloadMixin",
+    "DropMixin",
+    "CacheMixin",
+    "BulletMixin",
+    "BulletAmountMixin",
+    "GunNameMixin"
+  ],
+  "client": [
+    "ReloadKeyMixin",
+    "GunTooltipMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

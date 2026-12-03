@@ -1,0 +1,10 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 0.1
+    },
+    "explosion": {
+      "explode": false
+    }
+  }
+}

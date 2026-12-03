@@ -1,0 +1,9 @@
+{
+  "modifiers": {},
+  "effects": [
+    {
+      "id": "minecraft:glowing",
+      "seconds": 2
+    }
+  ]
+}

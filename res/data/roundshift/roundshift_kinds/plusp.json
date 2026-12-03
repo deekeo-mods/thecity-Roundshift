@@ -1,0 +1,10 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 1.25
+    },
+    "ammo_speed": {
+      "multiplier": 1.1
+    }
+  }
+}

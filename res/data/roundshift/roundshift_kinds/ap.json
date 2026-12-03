@@ -1,0 +1,31 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 1.03
+    },
+    "armor_ignore": {
+      "addend": 0.3
+    },
+    "pierce": {
+      "addend": 1
+    }
+  },
+  "caliber_modifiers": {
+    "338": {
+      "pierce": {
+        "addend": 2
+      }
+    },
+    "50bmg": {
+      "pierce": {
+        "addend": 2
+      }
+    },
+    "416": {
+      "pierce": {
+        "addend": 2
+      }
+    }
+  },
+  "pierce_falloff": 0.7
+}

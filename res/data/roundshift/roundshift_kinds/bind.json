@@ -1,0 +1,16 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 0.8
+    }
+  },
+  "property": true,
+  "effects": [
+    {
+      "id": "more_potion_effects:imprison",
+      "fallback": "minecraft:slowness",
+      "seconds": 1.5,
+      "amplifier": 4
+    }
+  ]
+}

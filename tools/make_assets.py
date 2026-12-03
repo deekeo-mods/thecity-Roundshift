@@ -28,7 +28,6 @@ CALIBERS = [
     ("416",    ".416",      ".416",      ["tacz:416barrett"],  "large",   20, ["ap", "incendiary"]),
     ("12g",    "12 Gauge",  "12게이지",   ["tacz:12g"],         "shell",   30, ["slug", "flechette", "incendiary", "poison", "fear", "bind"]),
     ("40mm",   "40mm",      "40mm",      ["tacz:40mm"],        "grenade", 20, ["he", "buckshot", "incendiary", "tear_gas", "smoke", "decoy", "fear", "bind"]),
-    ("arrow",  "Arrow",     "화살",       [],                   "arrow",   30, ["incendiary", "explosive", "bleed", "poison", "bind"]),
 ]
 
 # 종류: id → (영어, 한국어, 색 띠 묶음)
@@ -118,6 +117,53 @@ CAL_SHORT = {"9mm": "9", "40mm": "40", "magnum": "M"}   # 이름표가 넘칠 �
 KIND_TAG = {"hp": "HP", "ap": "AP", "incendiary": "INC", "subsonic": "SUB", "shot": "SHOT", "slug": "SLUG", "flechette": "FLEC",
             "buckshot": "BUCK", "tear_gas": "GAS", "smoke": "SMK", "he": "HE", "explosive": "EXP", "bleed": "BLD", "poison": "VEN",
             "corrosion": "COR", "fear": "FEAR", "bind": "BIND", "plusp": "+P", "tracer": "TRC", "decoy": "DCY"}
+
+
+# ── 종류 데이터(0.2.0): 사격 수치 = TaCZ 부착물 수치 형식. 숫자는 전부 임시(5단계 밸런스에서 정함) ──
+MPE = "more_potion_effects:"
+KIND_DATA = {
+    "hp":         {"modifiers": {"damage": {"multiplier": 1.1}, "armor_ignore": {"multiplier": 0.5}, "pierce": {"function": "y = 1"}, "knockback": {"addend": 0.25}}},
+    "ap":         {"modifiers": {"damage": {"multiplier": 1.03}, "armor_ignore": {"addend": 0.3}, "pierce": {"addend": 1}},
+                   "caliber_modifiers": {c: {"pierce": {"addend": 2}} for c in ("338", "50bmg", "416")}, "pierce_falloff": 0.7},
+    "incendiary": {"modifiers": {"damage": {"multiplier": 0.9}, "ignite": {"entity": True, "block": False}}},
+    "subsonic":   {"modifiers": {"damage": {"multiplier": 0.85}, "ammo_speed": {"multiplier": 0.75}, "inaccuracy": {"multiplier": 0.85}, "aim_inaccuracy": {"multiplier": 0.85}}},
+    "plusp":      {"modifiers": {"damage": {"multiplier": 1.25}, "ammo_speed": {"multiplier": 1.1}}},
+    "tracer":     {"modifiers": {}, "effects": [{"id": "minecraft:glowing", "seconds": 2}]},
+    "shot":       {"modifiers": {"damage": {"multiplier": 0.25}, "inaccuracy": {"multiplier": 3.0}, "aim_inaccuracy": {"multiplier": 6.0}}, "bullet_amount": 6},
+    "slug":       {"modifiers": {"damage": {"multiplier": 5.0}, "inaccuracy": {"multiplier": 0.3}, "aim_inaccuracy": {"multiplier": 0.2}}, "bullet_amount": 1},
+    "flechette":  {"modifiers": {"damage": {"multiplier": 0.8}, "armor_ignore": {"addend": 0.3}, "pierce": {"addend": 1}}},
+    "buckshot":   {"modifiers": {"damage": {"multiplier": 0.2}, "explosion": {"explode": False}, "inaccuracy": {"multiplier": 4.0}, "aim_inaccuracy": {"multiplier": 8.0}}, "bullet_amount": 10},
+    "tear_gas":   {"modifiers": {"damage": {"multiplier": 0.1}, "explosion": {"explode": False}},
+                   "effects": [{"id": "minecraft:slowness", "seconds": 6, "amplifier": 1}, {"id": "minecraft:blindness", "seconds": 4}]},
+    "smoke":      {"modifiers": {"damage": {"multiplier": 0.1}, "explosion": {"explode": False}}},
+    "he":         {"modifiers": {"damage": {"multiplier": 1.2}, "explosion": {"explode": True}}},
+    "explosive":  {"modifiers": {"explosion": {"explode": True}}},
+    "decoy":      {"modifiers": {"damage": {"multiplier": 0.05}, "explosion": {"explode": False}}},
+    "bleed":      {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
+                   "effects": [{"id": MPE + "bleeding", "fallback": "minecraft:wither", "seconds": 5}]},
+    "poison":     {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
+                   "effects": [{"id": MPE + "highly_toxic", "fallback": "minecraft:poison", "seconds": 4}]},
+    "corrosion":  {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
+                   "effects": [{"id": MPE + "corrosion", "fallback": "minecraft:weakness", "seconds": 6}, {"id": MPE + "armor_broken", "seconds": 6}]},
+    "fear":       {"modifiers": {"damage": {"multiplier": 0.8}}, "property": True,
+                   "effects": [{"id": MPE + "fear", "fallback": "minecraft:weakness", "seconds": 4}]},
+    "bind":       {"modifiers": {"damage": {"multiplier": 0.8}}, "property": True,
+                   "effects": [{"id": MPE + "imprison", "fallback": "minecraft:slowness", "seconds": 1.5, "amplifier": 4}]},
+}
+
+UI_LANG = {
+    "screen.roundshift.wheel": ("Ammo", "탄 선택"),
+    "screen.roundshift.property": ("Status", "속성"),
+    "screen.roundshift.property_page": ("Status rounds", "속성탄"),
+    "screen.roundshift.pick_property": ("Click to pick a status round", "클릭해서 속성탄 고르기"),
+    "screen.roundshift.in_use": ("In use", "사용 중"),
+    "screen.roundshift.release": ("Release R / click", "R 떼기/클릭"),
+    "screen.roundshift.click_more": ("Click: change status", "클릭: 속성 바꾸기"),
+    "screen.roundshift.damage": ("Damage", "피해"),
+    "screen.roundshift.armor": ("Armor pierce", "방어 무시"),
+    "screen.roundshift.pierce": ("Pierce", "관통"),
+    "screen.roundshift.head": ("Headshot", "헤드샷"),
+}
 
 
 def text_width(t):
@@ -213,6 +259,12 @@ def main():
     for k, (ken, kko, _) in KINDS.items():
         en[f"roundshift.kind.{k}"] = ken
         ko[f"roundshift.kind.{k}"] = kko
+    for k, (e_, k_) in UI_LANG.items():
+        en[k] = e_
+        ko[k] = k_
+    used = {k for c in CALIBERS for k in c[6]}
+    for k in used:
+        w(os.path.join(D, "roundshift_kinds", f"{k}.json"), KIND_DATA[k])
     en["tooltip.roundshift.caliber"] = "Caliber: %s"
     ko["tooltip.roundshift.caliber"] = "구경: %s"
     en["tooltip.roundshift.kind"] = "Type: %s"

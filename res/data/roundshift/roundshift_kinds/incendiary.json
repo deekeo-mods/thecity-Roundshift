@@ -1,0 +1,11 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 0.9
+    },
+    "ignite": {
+      "entity": true,
+      "block": false
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 0.25
+    },
+    "inaccuracy": {
+      "multiplier": 3.0
+    },
+    "aim_inaccuracy": {
+      "multiplier": 6.0
+    }
+  },
+  "bullet_amount": 6
+}
