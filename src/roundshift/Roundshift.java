@@ -28,7 +28,7 @@ import java.util.Map;
 @Mod(Roundshift.ID)
 public final class Roundshift {
     public static final String ID = "roundshift";
-    public static final String VERSION = "0.2.6";
+    public static final String VERSION = "0.2.7";
     public static final Logger LOG = LogUtils.getLogger();
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);

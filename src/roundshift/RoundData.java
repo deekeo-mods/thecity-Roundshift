@@ -48,7 +48,7 @@ public final class RoundData {
 
     public record Caliber(String id, List<ResourceLocation> bases, List<ResourceLocation> variants) {}
     public record Eff(ResourceLocation id, ResourceLocation fallback, int ticks, int amp) {}
-    public record Kind(String id, JsonObject modifiers, JsonObject caliberModifiers, Integer bulletAmount, List<Eff> effects, float falloff, boolean property, JsonObject area, JsonObject caliberArea) {}
+    public record Kind(String id, JsonObject modifiers, JsonObject caliberModifiers, Integer bulletAmount, List<Eff> effects, float falloff, boolean property, JsonObject area, JsonObject caliberArea, String shotNoise) {}
 
     private static volatile Map<String, String> rawCal = Map.of(), rawKind = Map.of();
     private static volatile Map<ResourceLocation, Caliber> byBase = Map.of();
@@ -137,7 +137,8 @@ public final class RoundData {
                         o.has("pierce_falloff") ? o.get("pierce_falloff").getAsFloat() : 1f,
                         o.has("property") && o.get("property").getAsBoolean(),
                         o.has("area") ? o.getAsJsonObject("area") : null,
-                        o.has("caliber_area") ? o.getAsJsonObject("caliber_area") : new JsonObject()));
+                        o.has("caliber_area") ? o.getAsJsonObject("caliber_area") : new JsonObject(),
+                        o.has("shot_noise") ? o.get("shot_noise").getAsString() : null));
             } catch (RuntimeException ex) {
                 Roundshift.LOG.warn("[roundshift] 종류 데이터 '{}' 읽기 실패: {}", en.getKey(), ex.toString());
             }

@@ -1,0 +1,57 @@
+package roundshift;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+import java.lang.reflect.Method;
+
+/**
+ * 0.2.7: 팩의 소음 시스템(Mob Senses)에 소리 알리기. Mob Senses가 없으면 바닐라 진동 이벤트만.
+ * <ul>
+ *   <li>아음속: 따로 할 일 없음 — Mob Senses는 총 아이템 데이터에 "subsonic" 글자가 있으면 소음기 총으로 봄(총소리 44 → 16칸).
+ *       고른 탄 id(roundshift:subsonic_…)가 총 데이터에 들어가므로 자동으로 조용해짐</li>
+ *   <li>+P: 쏠 때 쏜 자리에 "explode"(48칸) 소리를 하나 더 냄 → 일반 총소리(44칸)보다 멀리 들림</li>
+ *   <li>유인 유탄: 박힌 막대에서 1.5초마다 "bell_ring"(40칸) 소리</li>
+ * </ul>
+ * Mob Senses 코드는 넣지 않고, 공개 메서드 ServerHearing.onGameEvent를 이름으로 찾아 부름(버전마다 패키지가 달라 여러 이름을 시도).
+ */
+public final class MobSensesBridge {
+    private static final String[] BANDS = {"neoforge_1_21", "neoforge_1_21_5", "neoforge_1_21_8", "neoforge_1_21_10", "neoforge_1_21_11", "neoforge_26"};
+    private static Method onGameEvent;
+    private static boolean looked;
+
+    private MobSensesBridge() {}
+
+    private static Method find() {
+        if (looked) return onGameEvent;
+        looked = true;
+        if (!net.neoforged.fml.ModList.get().isLoaded("mobsenses")) return null;
+        for (String b : BANDS) {
+            try {
+                Class<?> c = Class.forName("com.kasper.mobsenses.b." + b + ".server.ServerHearing");
+                onGameEvent = c.getMethod("onGameEvent", ServerLevel.class, String.class, double.class, double.class, double.class, Entity.class, BlockState.class);
+                Roundshift.LOG.info("[roundshift] Mob Senses 소음 연결: {}", b);
+                return onGameEvent;
+            } catch (ReflectiveOperationException | LinkageError ignored) {
+            }
+        }
+        Roundshift.LOG.info("[roundshift] Mob Senses 소음 연결 못 함(바닐라 진동 이벤트만 씀)");
+        return null;
+    }
+
+    /** 소리 하나. 성공하면 true */
+    public static boolean noise(ServerLevel level, String event, Vec3 at, Entity source) {
+        Method m = find();
+        if (m == null) return false;
+        try {
+            m.invoke(null, level, event, at.x, at.y, at.z, source, null);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            Roundshift.LOG.warn("[roundshift] Mob Senses 소리 실패: {}", e.toString());
+            onGameEvent = null;
+            return false;
+        }
+    }
+}

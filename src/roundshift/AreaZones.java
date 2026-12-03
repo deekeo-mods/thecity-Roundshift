@@ -147,7 +147,7 @@ public final class AreaZones {
                     if (age % 30 == 0) {
                         z.level().playSound(null, z.pos().x, z.pos().y, z.pos().z, SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.PLAYERS, 3.0f, 1.6f);
                         z.level().sendParticles(ParticleTypes.NOTE, z.pos().x, z.pos().y + 1.2, z.pos().z, 1, 0, 0, 0, 0);
-                        z.level().gameEvent(null, GameEvent.NOTE_BLOCK_PLAY, z.pos());
+                        if (!MobSensesBridge.noise(z.level(), "bell_ring", z.pos(), z.marker())) z.level().gameEvent(null, GameEvent.NOTE_BLOCK_PLAY, z.pos());
                     }
                     if (age % 20 == 0) lure(z);
                 }

@@ -39,6 +39,14 @@ public abstract class BulletMixin {
                                 GunData gunData, BulletData bulletData, CallbackInfo ci) {
         if (level == null || level.isClientSide() || gun == null) return;
         ResourceLocation v = RoundData.variantOf(gun);
-        if (v != null) ((net.minecraft.world.entity.Entity) (Object) this).getPersistentData().putString(roundshift.HitEffects.AMMO, v.toString());
+        if (v == null) return;
+        ((net.minecraft.world.entity.Entity) (Object) this).getPersistentData().putString(roundshift.HitEffects.AMMO, v.toString());
+        // 0.2.7: 종류 데이터 "shot_noise"(예: +P = "explode") → 쏜 자리에 소리 하나 더(한 틱에 한 번)
+        roundshift.RoundData.Kind k = RoundData.kindOf(v);
+        if (k != null && k.shotNoise() != null && shooter != null && level instanceof net.minecraft.server.level.ServerLevel sl
+                && shooter.getPersistentData().getLong("roundshift_noise_t") != level.getGameTime()) {
+            shooter.getPersistentData().putLong("roundshift_noise_t", level.getGameTime());
+            roundshift.MobSensesBridge.noise(sl, k.shotNoise(), shooter.position(), shooter);
+        }
     }
 }
