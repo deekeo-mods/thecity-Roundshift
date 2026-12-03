@@ -11,24 +11,24 @@ D = os.path.join(ROOT, "res", "data", "roundshift")
 
 # 구경: id, 영어 이름, 한국어 이름, 기본 TaCZ 탄 id(지금 팩 기준, 데이터 파일로 더 붙일 수 있음), 실루엣, 한 칸 개수, 변형 종류
 CALIBERS = [
-    ("9mm",    "9mm",       "9mm",       ["tacz:9mm"],         "pistol",  99, ["hp", "ap", "subsonic"]),
-    ("45acp",  ".45 ACP",   ".45 ACP",   ["tacz:45acp"],       "pistol",  80, ["hp", "ap", "subsonic"]),
+    ("9mm",    "9mm",       "9mm",       ["tacz:9mm"],         "pistol",  99, ["hp", "ap", "subsonic", "plusp", "bleed", "poison", "fear"]),
+    ("45acp",  ".45 ACP",   ".45 ACP",   ["tacz:45acp"],       "pistol",  80, ["hp", "ap", "subsonic", "plusp", "bleed"]),
     ("magnum", "Magnum",    "매그넘",     ["tacz:50ae"],        "pistol",  40, ["hp", "shot"]),
     ("300blk", ".300 BLK",  ".300 BLK",  ["tacz:300blk"],      "rifle",   60, ["subsonic", "ap"]),
     ("57x28",  "5.7x28",    "5.7x28",    ["tacz:57x28"],       "pistol",  99, ["hp", "ap"]),
     ("46x30",  "4.6x30",    "4.6x30",    ["tacz:46x30"],       "pistol",  99, ["hp", "ap"]),
-    ("556",    "5.56",      "5.56",      ["tacz:556x45"],      "rifle",   80, ["hp", "ap", "incendiary"]),
+    ("556",    "5.56",      "5.56",      ["tacz:556x45"],      "rifle",   80, ["hp", "ap", "incendiary", "plusp", "tracer", "bleed", "poison", "corrosion"]),
     ("545",    "5.45",      "5.45",      ["tacz:545x39"],      "rifle",   80, ["hp", "ap"]),
     ("58",     "5.8",       "5.8",       ["tacz:58x42"],       "rifle",   80, ["hp", "ap"]),
-    ("762x39", "7.62x39",   "7.62x39",   ["tacz:762x39"],      "rifle",   60, ["hp", "ap", "incendiary"]),
-    ("308",    ".308",      ".308",      ["tacz:308"],         "rifle",   40, ["hp", "ap", "incendiary"]),
+    ("762x39", "7.62x39",   "7.62x39",   ["tacz:762x39"],      "rifle",   60, ["hp", "ap", "incendiary", "plusp", "tracer", "bleed", "corrosion"]),
+    ("308",    ".308",      ".308",      ["tacz:308"],         "rifle",   40, ["hp", "ap", "incendiary", "tracer", "bleed", "poison", "corrosion"]),
     ("68x51",  "6.8x51",    "6.8x51",    ["tacz:68x51fury"],   "rifle",   40, ["hp", "ap"]),
-    ("338",    ".338",      ".338",      ["tacz:338"],         "large",   20, ["ap", "incendiary"]),
-    ("50bmg",  ".50 BMG",   ".50 BMG",   ["tacz:50bmg"],       "large",   20, ["ap", "incendiary", "he"]),
+    ("338",    ".338",      ".338",      ["tacz:338"],         "large",   20, ["ap", "incendiary", "corrosion"]),
+    ("50bmg",  ".50 BMG",   ".50 BMG",   ["tacz:50bmg"],       "large",   20, ["ap", "incendiary", "he", "tracer", "corrosion"]),
     ("416",    ".416",      ".416",      ["tacz:416barrett"],  "large",   20, ["ap", "incendiary"]),
-    ("12g",    "12 Gauge",  "12게이지",   ["tacz:12g"],         "shell",   30, ["slug", "flechette", "incendiary"]),
-    ("40mm",   "40mm",      "40mm",      ["tacz:40mm"],        "grenade", 20, ["he", "buckshot", "incendiary", "tear_gas", "smoke"]),
-    ("arrow",  "Arrow",     "화살",       [],                   "arrow",   30, ["incendiary", "explosive"]),
+    ("12g",    "12 Gauge",  "12게이지",   ["tacz:12g"],         "shell",   30, ["slug", "flechette", "incendiary", "poison", "fear", "bind"]),
+    ("40mm",   "40mm",      "40mm",      ["tacz:40mm"],        "grenade", 20, ["he", "buckshot", "incendiary", "tear_gas", "smoke", "decoy", "fear", "bind"]),
+    ("arrow",  "Arrow",     "화살",       [],                   "arrow",   30, ["incendiary", "explosive", "bleed", "poison", "bind"]),
 ]
 
 # 종류: id → (영어, 한국어, 색 띠 묶음)
@@ -45,9 +45,21 @@ KINDS = {
     "smoke":      ("Smoke", "연막탄", "spc"),
     "he":         ("High Explosive", "고폭탄", "he"),
     "explosive":  ("Explosive", "폭발", "he"),
+    # 12-03 추가(변형탄-설계 15:23·15:29, D 확인 18:0x): 속성탄 5종 · +P · 예광 · 유인 유탄
+    "bleed":      ("Bleeding", "출혈탄", "bleed"),
+    "poison":     ("Venom", "맹독탄", "poison"),
+    "corrosion":  ("Corrosive", "부식탄", "corrosion"),
+    "fear":       ("Fear", "공포탄", "fear"),
+    "bind":       ("Binding", "속박탄", "bind"),
+    "plusp":      ("+P", "+P탄", "plusp"),
+    "tracer":     ("Tracer", "예광탄", "tracer"),
+    "decoy":      ("Decoy", "유인 유탄", "decoy"),
 }
 # 색 띠 6종(설계 확정): HP 노랑 · AP 검정 · 소이 빨강 · 아음속 하늘 · 특수 초록 · 고폭 주황
-BAND = {"hp": (236, 200, 40), "ap": (40, 40, 44), "inc": (205, 45, 40), "sub": (110, 190, 235), "spc": (70, 170, 70), "he": (240, 130, 30)}
+BAND = {"hp": (236, 200, 40), "ap": (40, 40, 44), "inc": (205, 45, 40), "sub": (110, 190, 235), "spc": (70, 170, 70), "he": (240, 130, 30),
+        # 속성 5색 + +P 금색 · 예광 분홍 · 유인 갈색(설계 제안 색)
+        "bleed": (140, 10, 40), "poison": (140, 60, 190), "corrosion": (120, 130, 40), "fear": (235, 235, 235), "bind": (30, 170, 160),
+        "plusp": (250, 215, 90), "tracer": (255, 90, 190), "decoy": (120, 80, 45)}
 
 BRASS = ((214, 170, 70), (170, 125, 45), (240, 205, 120))   # 기본, 그림자, 밝은 곳
 COPPER = ((180, 95, 60), (130, 62, 38), (220, 140, 100))
@@ -164,10 +176,10 @@ public final class Variants {{
 """
     open(os.path.join(ROOT, "src", "roundshift", "Variants.java"), "w", encoding="utf-8").write(java)
     # 미리보기 시트
-    sheet = Image.new("RGBA", (16 * 8 * 4, 16 * 6 * 4), (139, 139, 139, 255))
+    sheet = Image.new("RGBA", (16 * 10 * 4, 16 * 8 * 4), (139, 139, 139, 255))
     for n, (i, *_r) in enumerate(variants):
         im = Image.open(os.path.join(A, "textures", "item", f"{i}.png")).resize((64, 64), Image.NEAREST)
-        sheet.alpha_composite(im, ((n % 8) * 64, (n // 8) * 64))
+        sheet.alpha_composite(im, ((n % 10) * 64, (n // 10) * 64))
     sheet.save(os.path.join(ROOT, "tools", "preview_sheet.png"))
     print(len(variants), "variants")
 

@@ -2,6 +2,9 @@
   "base": [],
   "variants": [
     "roundshift:incendiary_arrow",
-    "roundshift:explosive_arrow"
+    "roundshift:explosive_arrow",
+    "roundshift:bleed_arrow",
+    "roundshift:poison_arrow",
+    "roundshift:bind_arrow"
   ]
 }

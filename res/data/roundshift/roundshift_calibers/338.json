@@ -4,6 +4,7 @@
   ],
   "variants": [
     "roundshift:ap_338",
-    "roundshift:incendiary_338"
+    "roundshift:incendiary_338",
+    "roundshift:corrosion_338"
   ]
 }

@@ -5,6 +5,10 @@
   "variants": [
     "roundshift:hp_308",
     "roundshift:ap_308",
-    "roundshift:incendiary_308"
+    "roundshift:incendiary_308",
+    "roundshift:tracer_308",
+    "roundshift:bleed_308",
+    "roundshift:poison_308",
+    "roundshift:corrosion_308"
   ]
 }
