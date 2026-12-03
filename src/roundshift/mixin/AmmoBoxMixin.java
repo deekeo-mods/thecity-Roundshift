@@ -37,4 +37,10 @@ public abstract class AmmoBoxMixin {
         ResourceLocation want = RoundData.effectiveAmmo(gun);
         return want != null && want.equals(id);
     }
+
+    /** 0.2.1: 탄박스에 변형탄을 넣고 뺄 때도 탄 정보를 찾게(그 구경 기본 탄 정보) */
+    @Redirect(method = {"overrideStackedOnOther", "getBarWidth"}, at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/TimelessAPI;getCommonAmmoIndex(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;"), remap = false)
+    private java.util.Optional<com.tacz.guns.resource.index.CommonAmmoIndex> roundshift$index(ResourceLocation id) {
+        return RoundData.ammoIndex(id);
+    }
 }

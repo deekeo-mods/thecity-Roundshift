@@ -179,11 +179,14 @@ public class WheelScreen extends Screen {
         double[] st = stats.get(show.ammo()), base = stats.get(current);
         if (st == null) return;
         int sy = (int) (cy + OUTER + 26);
-        String[] lab = {"screen.roundshift.damage", "screen.roundshift.armor", "screen.roundshift.pierce", "screen.roundshift.head"};
-        String[] val = {fmt(st[0]) + (st[4] > 1 ? " ×" + (int) st[4] : ""), Math.round(st[1] * 100) + "%", String.valueOf((int) st[2]), "×" + fmt(st[3])};
-        double[] cmp = base == null ? null : new double[]{base[0] * base[4] - st[0] * st[4], base[1] - st[1], base[2] - st[2], base[3] - st[3]};
-        int colW = 78, x0 = (int) cx - colW * 2;
-        for (int k = 0; k < 4; k++) {
+        boolean boom = st[5] >= 0 || (base != null && base[5] >= 0);
+        int cols = boom ? 5 : 4;
+        String[] lab = {"screen.roundshift.damage", "screen.roundshift.armor", "screen.roundshift.pierce", "screen.roundshift.head", "screen.roundshift.blast"};
+        String[] val = {fmt(st[0]) + (st[4] > 1 ? " ×" + (int) st[4] : ""), Math.round(st[1] * 100) + "%", String.valueOf((int) st[2]), "×" + fmt(st[3]),
+                st[5] < 0 ? "-" : fmt(st[5]) + " / " + fmt(st[6]) + "m"};
+        double[] cmp = base == null ? null : new double[]{base[0] * base[4] - st[0] * st[4], base[1] - st[1], base[2] - st[2], base[3] - st[3], Math.max(base[5], 0) - Math.max(st[5], 0)};
+        int colW = 78, x0 = (int) cx - colW * cols / 2;
+        for (int k = 0; k < cols; k++) {
             int col = 0xFFE0E0E0;
             if (cmp != null && Math.abs(cmp[k]) > 1e-4) col = cmp[k] < 0 ? 0xFF70E070 : 0xFFE07070;
             g.drawCenteredString(this.font, Component.translatable(lab[k]), x0 + colW * k + colW / 2, sy, 0xFFA0A0A0);

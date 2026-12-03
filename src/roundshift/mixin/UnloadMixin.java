@@ -34,4 +34,10 @@ public abstract class UnloadMixin {
         ResourceLocation eff = RoundData.effectiveAmmo(gun);
         return eff != null ? eff : data.getAmmoId();
     }
+
+    /** 0.2.1: 변형탄도 탄 정보를 찾게(없으면 탄 빼기가 그냥 끝남) */
+    @Redirect(method = "unloadAmmo", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/TimelessAPI;getCommonAmmoIndex(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;"), remap = false)
+    private static java.util.Optional<com.tacz.guns.resource.index.CommonAmmoIndex> roundshift$index(ResourceLocation id) {
+        return RoundData.ammoIndex(id);
+    }
 }

@@ -6,5 +6,16 @@
     "explosion": {
       "explode": false
     }
+  },
+  "effects": [
+    {
+      "id": "minecraft:blindness",
+      "seconds": 2
+    }
+  ],
+  "area": {
+    "type": "smoke",
+    "radius": 6,
+    "seconds": 20
   }
 }

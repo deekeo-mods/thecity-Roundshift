@@ -10,12 +10,22 @@
   "effects": [
     {
       "id": "minecraft:slowness",
-      "seconds": 6,
+      "seconds": 3,
       "amplifier": 1
     },
     {
       "id": "minecraft:blindness",
-      "seconds": 4
+      "seconds": 3
+    },
+    {
+      "id": "minecraft:weakness",
+      "seconds": 3
     }
-  ]
+  ],
+  "area": {
+    "type": "cloud",
+    "radius": 4.5,
+    "seconds": 12,
+    "players": true
+  }
 }

@@ -13,6 +13,7 @@
   "item.roundshift.subsonic_45acp": ".45 ACP 아음속탄",
   "item.roundshift.plusp_45acp": ".45 ACP +P탄",
   "item.roundshift.bleed_45acp": ".45 ACP 출혈탄",
+  "item.roundshift.bind_45acp": ".45 ACP 속박탄",
   "roundshift.caliber.45acp": ".45 ACP",
   "item.roundshift.hp_magnum": "매그넘 할로포인트탄",
   "item.roundshift.shot_magnum": "매그넘 산탄",
@@ -120,6 +121,7 @@
   "screen.roundshift.armor": "방어 무시",
   "screen.roundshift.pierce": "관통",
   "screen.roundshift.head": "헤드샷",
+  "screen.roundshift.blast": "폭발 / 범위",
   "tooltip.roundshift.caliber": "구경: %s",
   "tooltip.roundshift.kind": "종류: %s"
 }

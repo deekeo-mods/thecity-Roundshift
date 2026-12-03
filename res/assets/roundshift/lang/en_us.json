@@ -13,6 +13,7 @@
   "item.roundshift.subsonic_45acp": ".45 ACP Subsonic",
   "item.roundshift.plusp_45acp": ".45 ACP +P",
   "item.roundshift.bleed_45acp": ".45 ACP Bleeding",
+  "item.roundshift.bind_45acp": ".45 ACP Binding",
   "roundshift.caliber.45acp": ".45 ACP",
   "item.roundshift.hp_magnum": "Magnum Hollow Point",
   "item.roundshift.shot_magnum": "Magnum Shot Shell",
@@ -120,6 +121,7 @@
   "screen.roundshift.armor": "Armor pierce",
   "screen.roundshift.pierce": "Pierce",
   "screen.roundshift.head": "Headshot",
+  "screen.roundshift.blast": "Blast / radius",
   "tooltip.roundshift.caliber": "Caliber: %s",
   "tooltip.roundshift.kind": "Type: %s"
 }

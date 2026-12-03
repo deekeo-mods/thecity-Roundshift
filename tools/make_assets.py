@@ -12,7 +12,7 @@ D = os.path.join(ROOT, "res", "data", "roundshift")
 # 구경: id, 영어 이름, 한국어 이름, 기본 TaCZ 탄 id(지금 팩 기준, 데이터 파일로 더 붙일 수 있음), 실루엣, 한 칸 개수, 변형 종류
 CALIBERS = [
     ("9mm",    "9mm",       "9mm",       ["tacz:9mm"],         "pistol",  99, ["hp", "ap", "subsonic", "plusp", "bleed", "poison", "fear"]),
-    ("45acp",  ".45 ACP",   ".45 ACP",   ["tacz:45acp"],       "pistol",  80, ["hp", "ap", "subsonic", "plusp", "bleed"]),
+    ("45acp",  ".45 ACP",   ".45 ACP",   ["tacz:45acp"],       "pistol",  80, ["hp", "ap", "subsonic", "plusp", "bleed", "bind"]),
     ("magnum", "Magnum",    "매그넘",     ["tacz:50ae"],        "pistol",  40, ["hp", "shot"]),
     ("300blk", ".300 BLK",  ".300 BLK",  ["tacz:300blk"],      "rifle",   60, ["subsonic", "ap"]),
     ("57x28",  "5.7x28",    "5.7x28",    ["tacz:57x28"],       "pistol",  99, ["hp", "ap"]),
@@ -84,6 +84,30 @@ PROFILE = {
     "grenade": [(0, 1, 6.5, 6.5, "rim"), (1, 12, 6.2, 6.2, "case"), (12, 21, 6.2, 5.8, "steel"), (21, 27, 5.8, 2.0, "steel")],
     "arrow":   [(0, 6, 2.0, 2.0, "fletch"), (6, 25, 0.6, 0.6, "shaft"), (25, 31, 2.0, 0.3, "tip_steel")],
 }
+# 0.2.1(D 12-03 19:34): 구경마다 모양을 다르게 — 9mm 짧고 뭉툭, .45 더 굵고 짧음, 5.56 가늘고 길고 뾰족, 5.45 더 가늘고 탄두가 김,
+# 5.8 탄두 끝이 둥긂, 7.62x39 굵고 짧고 몸통이 좁아짐(테이퍼), .50 가장 굵음 …  [높이 시작, 끝, 반폭 시작, 끝, 재질], 바닥 = 이름표 뒤
+def _rifle(rim, case0, case1, case_h, sh_h, neck, neck_h, tip_h, tip_end):
+    return [(0, 1, rim, rim, "rim"), (1, case_h, case0, case1, "case"), (case_h, case_h + sh_h, case1, neck, "case"),
+            (case_h + sh_h, case_h + sh_h + neck_h, neck, neck, "case"), (case_h + sh_h + neck_h, tip_h, neck, tip_end, "tip")]
+CAL_SHAPE = {
+    "9mm":    ([(0, 1, 3.0, 3.0, "rim"), (1, 11, 2.8, 2.8, "case"), (11, 14, 2.8, 2.3, "tip"), (14, 17, 2.3, 0.8, "tip")], [7, 16, 25], 21),
+    "45acp":  ([(0, 1, 3.7, 3.7, "rim"), (1, 10, 3.5, 3.5, "case"), (10, 12, 3.5, 3.1, "tip"), (12, 15, 3.1, 1.6, "tip")], [6, 16, 26], 21),
+    "magnum": ([(0, 1, 3.2, 3.2, "rim"), (1, 15, 2.9, 2.9, "case"), (15, 17, 2.9, 2.5, "tip"), (17, 19, 2.5, 1.8, "tip")], [7, 16, 25], 21),
+    "57x28":  (_rifle(2.1, 2.0, 2.0, 11, 1.5, 1.3, 1.0, 21, 0.2), [8, 16, 24]),
+    "46x30":  (_rifle(2.2, 2.1, 2.1, 10, 1.5, 1.3, 1.0, 19, 0.4), [8, 16, 24]),
+    "300blk": (_rifle(2.6, 2.5, 2.5, 12, 1.0, 1.7, 0.5, 23, 0.7), [8, 16, 24]),
+    "556":    (_rifle(2.3, 2.2, 2.0, 15, 1.5, 1.2, 1.5, 26, 0.2), [8, 16, 24]),
+    "545":    (_rifle(2.2, 2.1, 1.8, 14, 1.0, 1.1, 1.5, 26, 0.2), [8, 16, 24]),
+    "58":     (_rifle(2.4, 2.3, 2.0, 15, 1.0, 1.2, 1.0, 25, 0.5), [8, 16, 24]),
+    "762x39": (_rifle(3.0, 2.9, 2.3, 12, 1.0, 1.7, 1.5, 22, 0.5), [7, 16, 25]),
+    "308":    (_rifle(2.9, 2.8, 2.8, 15, 1.5, 1.7, 1.5, 26, 0.4), [7, 16, 25]),
+    "68x51":  (_rifle(2.8, 2.7, 2.6, 14, 1.5, 1.6, 1.5, 25, 0.6), [7, 16, 25]),
+    "338":    (_rifle(3.4, 3.3, 3.3, 15, 1.5, 1.9, 1.5, 26, 0.4), [10.5, 21.5]),
+    "50bmg":  (_rifle(3.9, 3.8, 3.4, 14, 2.0, 2.2, 1.5, 26, 0.5), [10.5, 21.5]),
+    "416":    (_rifle(3.6, 3.5, 3.5, 15, 1.5, 2.0, 1.5, 26, 0.3), [10.5, 21.5]),
+    "12g":    ([(0, 1, 4.6, 4.6, "rim"), (1, 5, 4.3, 4.3, "case"), (5, 24, 4.3, 4.3, "hull"), (24, 25, 4.0, 3.4, "hull")], [10, 22]),
+    "40mm":   ([(0, 1, 6.5, 6.5, "rim"), (1, 10, 6.2, 6.2, "case"), (10, 18, 6.2, 5.8, "steel"), (18, 24, 5.8, 2.0, "steel")], [16]),
+}
 # 몇 발을 어디에 세우나(가운데 x)
 STAND = {"pistol": [6.5, 16, 25.5], "rifle": [8, 16, 24], "large": [10.5, 21.5], "shell": [10, 22],
          "grenade": [16], "arrow": [9, 16, 23]}
@@ -134,11 +158,15 @@ KIND_DATA = {
     "flechette":  {"modifiers": {"damage": {"multiplier": 0.8}, "armor_ignore": {"addend": 0.3}, "pierce": {"addend": 1}}},
     "buckshot":   {"modifiers": {"damage": {"multiplier": 0.2}, "explosion": {"explode": False}, "inaccuracy": {"multiplier": 4.0}, "aim_inaccuracy": {"multiplier": 8.0}}, "bullet_amount": 10},
     "tear_gas":   {"modifiers": {"damage": {"multiplier": 0.1}, "explosion": {"explode": False}},
-                   "effects": [{"id": "minecraft:slowness", "seconds": 6, "amplifier": 1}, {"id": "minecraft:blindness", "seconds": 4}]},
-    "smoke":      {"modifiers": {"damage": {"multiplier": 0.1}, "explosion": {"explode": False}}},
+                   "effects": [{"id": "minecraft:slowness", "seconds": 3, "amplifier": 1}, {"id": "minecraft:blindness", "seconds": 3}, {"id": "minecraft:weakness", "seconds": 3}],
+                   "area": {"type": "cloud", "radius": 4.5, "seconds": 12, "players": True}},
+    "smoke":      {"modifiers": {"damage": {"multiplier": 0.1}, "explosion": {"explode": False}},
+                   "effects": [{"id": "minecraft:blindness", "seconds": 2}],
+                   "area": {"type": "smoke", "radius": 6, "seconds": 20}},
     "he":         {"modifiers": {"damage": {"multiplier": 1.2}, "explosion": {"explode": True}}},
     "explosive":  {"modifiers": {"explosion": {"explode": True}}},
-    "decoy":      {"modifiers": {"damage": {"multiplier": 0.05}, "explosion": {"explode": False}}},
+    "decoy":      {"modifiers": {"damage": {"multiplier": 0.05}, "explosion": {"explode": False}},
+                   "area": {"type": "lure", "radius": 1, "seconds": 30, "lure_radius": 48}},
     "bleed":      {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
                    "effects": [{"id": MPE + "bleeding", "fallback": "minecraft:wither", "seconds": 5}]},
     "poison":     {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
@@ -146,9 +174,11 @@ KIND_DATA = {
     "corrosion":  {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
                    "effects": [{"id": MPE + "corrosion", "fallback": "minecraft:weakness", "seconds": 6}, {"id": MPE + "armor_broken", "seconds": 6}]},
     "fear":       {"modifiers": {"damage": {"multiplier": 0.8}}, "property": True,
-                   "effects": [{"id": MPE + "fear", "fallback": "minecraft:weakness", "seconds": 4}]},
+                   "effects": [{"id": MPE + "fear", "fallback": "minecraft:weakness", "seconds": 4}],
+                   "caliber_area": {"40mm": {"type": "burst", "radius": 4}}},
     "bind":       {"modifiers": {"damage": {"multiplier": 0.8}}, "property": True,
-                   "effects": [{"id": MPE + "imprison", "fallback": "minecraft:slowness", "seconds": 1.5, "amplifier": 4}]},
+                   "effects": [{"id": MPE + "imprison", "fallback": "minecraft:slowness", "seconds": 1.5, "amplifier": 4}],
+                   "caliber_area": {"40mm": {"type": "burst", "radius": 3.5}}},
 }
 
 UI_LANG = {
@@ -163,6 +193,7 @@ UI_LANG = {
     "screen.roundshift.armor": ("Armor pierce", "방어 무시"),
     "screen.roundshift.pierce": ("Pierce", "관통"),
     "screen.roundshift.head": ("Headshot", "헤드샷"),
+    "screen.roundshift.blast": ("Blast / radius", "폭발 / 범위"),
 }
 
 
@@ -184,19 +215,21 @@ def icon(sil, band_key, cal_id, kind_id):
     N = 32
     img = Image.new("RGBA", (N, N), (0, 0, 0, 0))
     filled = set()
-    base_y = N - 1                     # 탄 바닥(맨 아래 줄)
     bcol = BAND[band_key]
-    for cx in STAND[sil]:
+    shape = CAL_SHAPE.get(cal_id, (PROFILE[sil], STAND[sil]))
+    prof, stand = shape[0], shape[1]
+    base_y = shape[2] if len(shape) > 2 else 26   # 권총탄은 이름표 위에 서 있게
+    for cx in stand:
         for y in range(N):
             h = base_y - y + 0.5
-            for s0, s1, r0, r1, mat in PROFILE[sil]:
+            for s0, s1, r0, r1, mat in prof:
                 if s0 <= h < s1:
                     r = r0 + (r1 - r0) * (h - s0) / max(1e-6, s1 - s0)
                     for x in range(N):
                         t = (x + 0.5 - cx)
                         if abs(t) <= r:
                             base, dark, light = MAT[mat]
-                            if mat == BAND_MAT[sil] or (sil == "shell" and 18 <= h < 23):
+                            if mat == BAND_MAT[sil] or (sil == "shell" and 15 <= h < 19):
                                 base = bcol; dark = shade(bcol, 0.72); light = shade(bcol, 1.25)
                                 if band_key == "ap":
                                     light = (85, 85, 92)

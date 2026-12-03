@@ -12,5 +12,11 @@
       "seconds": 1.5,
       "amplifier": 4
     }
-  ]
+  ],
+  "caliber_area": {
+    "40mm": {
+      "type": "burst",
+      "radius": 3.5
+    }
+  }
 }

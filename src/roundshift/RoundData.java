@@ -48,11 +48,12 @@ public final class RoundData {
 
     public record Caliber(String id, List<ResourceLocation> bases, List<ResourceLocation> variants) {}
     public record Eff(ResourceLocation id, ResourceLocation fallback, int ticks, int amp) {}
-    public record Kind(String id, JsonObject modifiers, JsonObject caliberModifiers, Integer bulletAmount, List<Eff> effects, float falloff, boolean property) {}
+    public record Kind(String id, JsonObject modifiers, JsonObject caliberModifiers, Integer bulletAmount, List<Eff> effects, float falloff, boolean property, JsonObject area, JsonObject caliberArea) {}
 
     private static volatile Map<String, String> rawCal = Map.of(), rawKind = Map.of();
     private static volatile Map<ResourceLocation, Caliber> byBase = Map.of();
     private static volatile Map<String, Kind> kinds = Map.of();
+    private static volatile Map<String, Caliber> byId = Map.of();
     /** 변형탄 id → 부착물 수치(TaCZ가 읽은 값). 처음 쓸 때 만듦 */
     private static final Map<ResourceLocation, Map<String, Object>> PARSED = new ConcurrentHashMap<>();
     private static final ThreadLocal<Boolean> SKIP = ThreadLocal.withInitial(() -> false);
@@ -103,6 +104,7 @@ public final class RoundData {
 
     static synchronized void build(Map<String, String> cal, Map<String, String> kind) {
         Map<ResourceLocation, Caliber> bb = new HashMap<>();
+        Map<String, Caliber> bi = new HashMap<>();
         Map<String, Kind> kk = new HashMap<>();
         for (var en : cal.entrySet()) {
             try {
@@ -111,6 +113,7 @@ public final class RoundData {
                 for (ResourceLocation v : ids(o.get("variants"))) if (BuiltInRegistries.ITEM.containsKey(v)) vars.add(v);
                 Caliber c = new Caliber(en.getKey(), List.copyOf(bases), List.copyOf(vars));
                 for (ResourceLocation b : bases) bb.put(b, c);
+                bi.put(en.getKey(), c);
             } catch (RuntimeException ex) {
                 Roundshift.LOG.warn("[roundshift] 구경 데이터 '{}' 읽기 실패: {}", en.getKey(), ex.toString());
             }
@@ -132,7 +135,9 @@ public final class RoundData {
                         o.has("bullet_amount") ? o.get("bullet_amount").getAsInt() : null,
                         List.copyOf(effs),
                         o.has("pierce_falloff") ? o.get("pierce_falloff").getAsFloat() : 1f,
-                        o.has("property") && o.get("property").getAsBoolean()));
+                        o.has("property") && o.get("property").getAsBoolean(),
+                        o.has("area") ? o.getAsJsonObject("area") : null,
+                        o.has("caliber_area") ? o.getAsJsonObject("caliber_area") : new JsonObject()));
             } catch (RuntimeException ex) {
                 Roundshift.LOG.warn("[roundshift] 종류 데이터 '{}' 읽기 실패: {}", en.getKey(), ex.toString());
             }
@@ -140,6 +145,7 @@ public final class RoundData {
         rawCal = Map.copyOf(cal);
         rawKind = Map.copyOf(kind);
         byBase = Map.copyOf(bb);
+        byId = Map.copyOf(bi);
         kinds = Map.copyOf(kk);
         PARSED.clear();
         Roundshift.LOG.info("[roundshift] 데이터: 구경 {}개(기본 탄 {}개), 종류 {}개", cal.size(), bb.size(), kk.size());
@@ -163,9 +169,34 @@ public final class RoundData {
 
     public static Kind kind(String id) { return kinds.get(id); }
 
+    /**
+     * 0.2.1: TaCZ가 탄 정보(한 묶음 개수 등)를 찾을 때. 변형탄은 TaCZ 탄 목록에 없어서 탄 빼기·버리기가 아무것도 안 하고 끝났음
+     * (→ 탄창 속 탄이 새 종류로 바뀌어 버림) → 변형탄이면 그 구경 기본 탄의 정보를 돌려줌
+     */
+    public static java.util.Optional<com.tacz.guns.resource.index.CommonAmmoIndex> ammoIndex(ResourceLocation id) {
+        Variants.V v = variantInfo(id);
+        if (v != null) {
+            Caliber c = byId.get(v.caliber());
+            if (c != null) for (ResourceLocation b : c.bases()) {
+                var i = TimelessAPI.getCommonAmmoIndex(b);
+                if (i.isPresent()) return i;
+            }
+        }
+        return TimelessAPI.getCommonAmmoIndex(id);
+    }
+
     public static Kind kindOf(ResourceLocation variant) {
         Variants.V v = variantInfo(variant);
         return v == null ? null : kinds.get(v.kind());
+    }
+
+    /** 0.2.1: 떨어진 곳 범위 효과(구경별 caliber_area가 있으면 그것) */
+    public static JsonObject areaFor(ResourceLocation variant) {
+        Variants.V v = variantInfo(variant);
+        Kind k = v == null ? null : kinds.get(v.kind());
+        if (k == null) return null;
+        if (k.caliberArea().has(v.caliber())) return k.caliberArea().getAsJsonObject(v.caliber());
+        return k.area();
     }
 
     public static boolean isProperty(ResourceLocation variant) {
@@ -311,7 +342,7 @@ public final class RoundData {
         }
     }
 
-    /** 휠에 보여 줄 수치 {피해, 방어 무시, 관통, 헤드샷, 펠릿 수}. 못 구하면 null */
+    /** 휠에 보여 줄 수치 {피해, 방어 무시, 관통, 헤드샷, 펠릿 수, 폭발 피해(-1 = 안 터짐), 폭발 반경}. 못 구하면 null */
     public static double[] preview(ItemStack gun, ResourceLocation ammo) {
         try {
             ResourceLocation main = mainAmmo(gun);
@@ -328,7 +359,9 @@ public final class RoundData {
             double ai = c.getCache("armor_ignore") instanceof Number n ? n.doubleValue() : 0;
             double pi = c.getCache("pierce") instanceof Number n ? n.doubleValue() : 1;
             double hs = c.getCache("head_shot") instanceof Number n ? n.doubleValue() : 1;
-            return new double[]{dmg, Math.max(0, Math.min(1, ai)), pi, hs, bulletAmount(copy, idx.getBulletData().getBulletAmount())};
+            double ed = -1, er = 0;
+            if (c.getCache("explosion") instanceof com.tacz.guns.resource.pojo.data.gun.ExplosionData x && x.isExplode()) { ed = x.getDamage(); er = x.getRadius(); }
+            return new double[]{dmg, Math.max(0, Math.min(1, ai)), pi, hs, bulletAmount(copy, idx.getBulletData().getBulletAmount()), ed, er};
         } catch (RuntimeException e) {
             return null;
         }

@@ -6,5 +6,11 @@
     "explosion": {
       "explode": false
     }
+  },
+  "area": {
+    "type": "lure",
+    "radius": 1,
+    "seconds": 30,
+    "lure_radius": 48
   }
 }

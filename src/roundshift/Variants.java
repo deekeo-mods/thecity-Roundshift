@@ -1,6 +1,6 @@
 package roundshift;
 
-/** 변형탄 목록 — tools/make_assets.py가 만듦(손으로 고치지 말 것). 72종 */
+/** 변형탄 목록 — tools/make_assets.py가 만듦(손으로 고치지 말 것). 73종 */
 public final class Variants {
     public record V(String id, String caliber, String kind, int stack) {}
 
@@ -17,6 +17,7 @@ public final class Variants {
         new V("subsonic_45acp", "45acp", "subsonic", 80),
         new V("plusp_45acp", "45acp", "plusp", 80),
         new V("bleed_45acp", "45acp", "bleed", 80),
+        new V("bind_45acp", "45acp", "bind", 80),
         new V("hp_magnum", "magnum", "hp", 40),
         new V("shot_magnum", "magnum", "shot", 40),
         new V("subsonic_300blk", "300blk", "subsonic", 60),

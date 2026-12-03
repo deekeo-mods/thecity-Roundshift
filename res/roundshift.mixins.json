@@ -11,6 +11,7 @@
     "DropMixin",
     "CacheMixin",
     "BulletMixin",
+    "BulletHitMixin",
     "BulletAmountMixin",
     "GunNameMixin"
   ],
