@@ -63,13 +63,36 @@ public final class AreaZones {
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> tick());
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent.class, e -> onLeave(e.getEntity()));
         NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, e -> {
             if (!e.getLevel().isClientSide() && e.getEntity().getTags().contains(MARKER_TAG) && e.loadedFromDisk())
                 e.setCanceled(true); // 지난번에 남은 막대
         });
     }
 
-    /** 총알이 맞은 곳(BulletHitMixin). 한 총알에 한 번만 */
+    public static final String HIT = "roundshift_hit";
+
+    /**
+     * 0.2.3: 맞은 자리만 적어 둠(BulletHitMixin). 0.2.1~0.2.2는 맞자마자 범위 효과를 만들었는데, TaCZ가 '맞았다'고 넘겨 놓고 안에서 무시하는 것
+     * (쏜 사람 근처의 무언가)에도 반응해서 쏜 자리 바로 앞에 구름·막대가 생겼음 → 총알이 진짜로 사라질 때(onLeave) 마지막으로 맞은 자리에서 만듦
+     */
+    public static void noteHit(Entity bullet, Vec3 at) {
+        if (bullet.level().isClientSide() || !bullet.getPersistentData().contains(HitEffects.AMMO)) return;
+        CompoundTag t = bullet.getPersistentData();
+        t.putDouble(HIT + "x", at.x); t.putDouble(HIT + "y", at.y); t.putDouble(HIT + "z", at.z);
+    }
+
+    /** 총알이 월드에서 빠질 때(맞아서 없어짐·수명 끝). 청크가 내려가서 빠지는 건 제외 */
+    private static void onLeave(Entity bullet) {
+        if (bullet.level().isClientSide() || !bullet.getPersistentData().contains(HitEffects.AMMO)) return;
+        Entity.RemovalReason r = bullet.getRemovalReason();
+        if (r == null || r == Entity.RemovalReason.UNLOADED_TO_CHUNK || r == Entity.RemovalReason.UNLOADED_WITH_PLAYER || r == Entity.RemovalReason.CHANGED_DIMENSION) return;
+        CompoundTag t = bullet.getPersistentData();
+        Vec3 at = t.contains(HIT + "x") ? new Vec3(t.getDouble(HIT + "x"), t.getDouble(HIT + "y"), t.getDouble(HIT + "z")) : bullet.position();
+        onImpact(bullet, at);
+    }
+
+    /** 범위 효과 만들기. 한 총알에 한 번만 */
     public static void onImpact(Entity bullet, Vec3 at) {
         if (!(bullet.level() instanceof ServerLevel sl)) return;
         CompoundTag t = bullet.getPersistentData();
@@ -78,11 +101,10 @@ public final class AreaZones {
         RoundData.Kind k = RoundData.kindOf(vid);
         JsonObject a = RoundData.areaFor(vid);
         if (k == null || a == null) return;
-        Entity own = bullet instanceof net.minecraft.world.entity.projectile.Projectile pr ? pr.getOwner() : null;
-        // 0.2.2: 쏘자마자(2틱 안, 쏜 사람 2.5칸 안) 닿은 건 무시 — 쏜 자리에 구름·막대가 생기던 것
-        if (own != null && bullet.tickCount < 3 && at.distanceToSqr(own.getEyePosition()) < 6.25) return;
         t.putBoolean(DONE, true);
-        Roundshift.LOG.debug("[roundshift] 범위 효과 {} at {} (총알 {}틱)", vid, at, bullet.tickCount);
+        Entity own = bullet instanceof net.minecraft.world.entity.projectile.Projectile pr ? pr.getOwner() : null;
+        Roundshift.LOG.info("[roundshift] 범위 효과 {} 자리 {} (총알 {}틱, 쏜 사람에서 {}칸)", vid, at, bullet.tickCount,
+                own == null ? "?" : String.format(java.util.Locale.ROOT, "%.1f", Math.sqrt(at.distanceToSqr(own.position()))));
         String type = a.has("type") ? a.get("type").getAsString() : "cloud";
         double r = a.has("radius") ? a.get("radius").getAsDouble() : 4;
         int ticks = Math.round((a.has("seconds") ? a.get("seconds").getAsFloat() : 8f) * 20);

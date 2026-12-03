@@ -10,12 +10,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import roundshift.AreaZones;
 
-/** 0.2.1: 총알이 블록·몹에 맞은 자리 → 범위 효과(최루·연막·유인·공포/속박 유탄) */
+/** 0.2.1: 총알이 블록·몹에 맞은 자리를 적어 둠 → 0.2.3: 총알이 실제로 사라질 때 마지막 자리에서 범위 효과(AreaZones) */
 @Mixin(value = EntityKineticBullet.class, remap = false)
 public abstract class BulletHitMixin {
     @Inject(method = "onHitBlock", at = @At("HEAD"), remap = false)
     private void roundshift$block(BlockHitResult hit, Vec3 start, Vec3 end, CallbackInfo ci) {
-        try { AreaZones.onImpact((net.minecraft.world.entity.Entity) (Object) this, hit.getLocation()); } catch (RuntimeException ignored) {}
+        try { AreaZones.noteHit((net.minecraft.world.entity.Entity) (Object) this, hit.getLocation()); } catch (RuntimeException ignored) {}
     }
 
     @Inject(method = "onHitEntity", at = @At("HEAD"), remap = false)
@@ -25,7 +25,7 @@ public abstract class BulletHitMixin {
             net.minecraft.world.entity.Entity self = (net.minecraft.world.entity.Entity) (Object) this, hitE = hit.getEntity();
             net.minecraft.world.entity.Entity owner = ((net.minecraft.world.entity.projectile.Projectile) self).getOwner();
             if (hitE == null || owner != null && (hitE == owner || hitE.isPassengerOfSameVehicle(owner) || owner.hasPassenger(hitE))) return;
-            AreaZones.onImpact(self, hit.getLocation());
+            AreaZones.noteHit(self, hit.getLocation());
         } catch (RuntimeException ignored) {}
     }
 }

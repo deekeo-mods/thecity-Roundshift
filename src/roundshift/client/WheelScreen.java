@@ -182,7 +182,7 @@ public class WheelScreen extends Screen {
         boolean boom = st[5] >= 0 || (base != null && base[5] >= 0);
         int cols = boom ? 5 : 4;
         String[] lab = {"screen.roundshift.damage", "screen.roundshift.armor", "screen.roundshift.pierce", "screen.roundshift.head", "screen.roundshift.blast"};
-        String[] val = {fmt(st[0]) + (st[4] > 1 ? " ×" + (int) st[4] : ""), Math.round(st[1] * 100) + "%", String.valueOf((int) st[2]), "×" + fmt(st[3]),
+        String[] val = {fmt2(st[0]) + (st[4] > 1 ? " ×" + (int) st[4] : ""), Math.round(st[1] * 100) + "%", String.valueOf((int) st[2]), "×" + fmt(st[3]),
                 st[5] < 0 ? "-" : fmt(st[5]) + " / " + fmt(st[6]) + "m"};
         double[] cmp = base == null ? null : new double[]{base[0] * base[4] - st[0] * st[4], base[1] - st[1], base[2] - st[2], base[3] - st[3], Math.max(base[5], 0) - Math.max(st[5], 0)};
         int colW = 78, x0 = (int) cx - colW * cols / 2;
@@ -194,6 +194,12 @@ public class WheelScreen extends Screen {
             g.drawCenteredString(this.font, Component.translatable(lab[k]), x0 + colW * slot + colW / 2, sy, 0xFFA0A0A0);
             g.drawCenteredString(this.font, val[k], x0 + colW * slot + colW / 2, sy + 11, col);
         }
+    }
+
+    /** 0.2.3(D): 피해는 소수점 둘째 자리까지(8.75), 뒤 0은 뺌 */
+    private static String fmt2(double v) {
+        String t = String.format(java.util.Locale.ROOT, "%.2f", Math.round(v * 100) / 100.0);
+        return t.contains(".") ? t.replaceAll("0+$", "").replaceAll("\\.$", "") : t;
     }
 
     private static String fmt(double v) {
