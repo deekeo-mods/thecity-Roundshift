@@ -208,7 +208,7 @@ KIND_DATA = {
     "ap":         {"modifiers": {"damage": {"multiplier": 1.03}, "armor_ignore": {"addend": 0.3}, "pierce": {"addend": 1}},
                    "caliber_modifiers": {c: {"pierce": {"addend": 2}} for c in ("338", "50bmg", "416")}, "pierce_falloff": 0.7},
     "incendiary": {"modifiers": {"damage": {"multiplier": 0.9}, "ignite": {"entity": True, "block": False}}},
-    "subsonic":   {"modifiers": {"damage": {"multiplier": 0.85}, "ammo_speed": {"multiplier": 0.75}, "inaccuracy": {"multiplier": 0.85}, "aim_inaccuracy": {"multiplier": 0.85}}},
+    "subsonic":   {"modifiers": {"damage": {"multiplier": 0.85}, "ammo_speed": {"multiplier": 0.75}, "inaccuracy": {"multiplier": 0.85}, "aim_inaccuracy": {"multiplier": 0.85}}, "suppressor_noise": 0.5},
     "plusp":      {"modifiers": {"damage": {"multiplier": 1.25}, "ammo_speed": {"multiplier": 1.1}}, "shot_noise": "explode"},
     "tracer":     {"modifiers": {}, "effects": [{"id": "minecraft:glowing", "seconds": 2}]},
     "shot":       {"modifiers": {"damage": {"multiplier": 0.25}, "inaccuracy": {"multiplier": 3.0}, "aim_inaccuracy": {"multiplier": 6.0}}, "bullet_amount": 6},

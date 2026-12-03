@@ -48,7 +48,7 @@ public final class RoundData {
 
     public record Caliber(String id, List<ResourceLocation> bases, List<ResourceLocation> variants) {}
     public record Eff(ResourceLocation id, ResourceLocation fallback, int ticks, int amp) {}
-    public record Kind(String id, JsonObject modifiers, JsonObject caliberModifiers, Integer bulletAmount, List<Eff> effects, float falloff, boolean property, JsonObject area, JsonObject caliberArea, String shotNoise) {}
+    public record Kind(String id, JsonObject modifiers, JsonObject caliberModifiers, Integer bulletAmount, List<Eff> effects, float falloff, boolean property, JsonObject area, JsonObject caliberArea, String shotNoise, double suppressorNoise) {}
 
     private static volatile Map<String, String> rawCal = Map.of(), rawKind = Map.of();
     private static volatile Map<ResourceLocation, Caliber> byBase = Map.of();
@@ -138,7 +138,8 @@ public final class RoundData {
                         o.has("property") && o.get("property").getAsBoolean(),
                         o.has("area") ? o.getAsJsonObject("area") : null,
                         o.has("caliber_area") ? o.getAsJsonObject("caliber_area") : new JsonObject(),
-                        o.has("shot_noise") ? o.get("shot_noise").getAsString() : null));
+                        o.has("shot_noise") ? o.get("shot_noise").getAsString() : null,
+                        o.has("suppressor_noise") ? o.get("suppressor_noise").getAsDouble() : 1.0));
             } catch (RuntimeException ex) {
                 Roundshift.LOG.warn("[roundshift] 종류 데이터 '{}' 읽기 실패: {}", en.getKey(), ex.toString());
             }
@@ -249,6 +250,22 @@ public final class RoundData {
     public static ResourceLocation variantOf(ItemStack gun) {
         ResourceLocation m = mainAmmo(gun), e = effectiveAmmo(gun);
         return m == null || e == null || e.equals(m) ? null : e;
+    }
+
+    /**
+     * 0.2.8: 총에 소음기(TaCZ 부착물·내장 소음기 = 'silence' 수치의 소음기 소리 켜짐)가 있고 지금 탄 종류에 "suppressor_noise"가 있으면 그 배율,
+     * 아니면 1. Mob Senses 총소리 거리에 곱함(MobSensesGunshotMixin)
+     */
+    public static double suppressorNoise(ItemStack gun) {
+        Kind k = kindOf(variantOf(gun));
+        if (k == null || k.suppressorNoise() >= 1.0 || !(gun.getItem() instanceof IGun ig)) return 1.0;
+        CommonGunIndex idx = TimelessAPI.getCommonGunIndex(ig.getGunId(gun)).orElse(null);
+        if (idx == null) return 1.0;
+        var c = new com.tacz.guns.resource.modifier.AttachmentCacheProperty();
+        c.eval(gun, idx.getGunData());
+        Object s = c.getCache("silence");
+        boolean suppressed = s instanceof it.unimi.dsi.fastutil.Pair<?, ?> p && Boolean.TRUE.equals(p.right());
+        return suppressed ? k.suppressorNoise() : 1.0;
     }
 
     public static int bulletAmount(ItemStack gun, int orig) {

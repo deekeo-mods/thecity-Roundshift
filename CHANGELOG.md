@@ -1,5 +1,8 @@
 # Roundshift 변경 기록
 
+## 0.2.8 (2026-12-03)
+- **아음속탄 + 소음기 = 더 조용하게**(D): Mob Senses는 아음속탄과 소음기를 같은 '소음기 총'(16칸)으로 쳐서 겹치지 않았음 → 총에 소음기(TaCZ 'silence' 수치의 소음기 소리 켜짐 — 부착물·내장 소음기)가 있고 아음속탄이면 총소리 거리 ×0.5(16 → 8칸). 새 `MobSensesGunshotMixin`(Mob Senses 1.21.1용 ServerHearing.detectPlayerGunshots의 거리 배율 값에 곱함, 못 찾으면 아무것도 안 함), 종류 데이터 `suppressor_noise`
+
 ## 0.2.7 (2026-12-03)
 - **팩 소음 시스템(Mob Senses) 연결**(새 `MobSensesBridge`, Mob Senses 없으면 바닐라만): 아음속 = 따로 할 일 없음(Mob Senses가 총 데이터의 "subsonic" 글자를 보고 소음기 총으로 침, 총소리 44 → 16칸) · +P = 쏠 때 "explode" 소리 하나 더(48칸, 종류 데이터 `shot_noise`) · 유인 유탄 = 막대에서 1.5초마다 "bell_ring"(40칸)
 

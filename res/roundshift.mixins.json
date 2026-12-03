@@ -13,7 +13,8 @@
     "BulletMixin",
     "BulletHitMixin",
     "BulletAmountMixin",
-    "GunNameMixin"
+    "GunNameMixin",
+    "MobSensesGunshotMixin"
   ],
   "client": [
     "ReloadKeyMixin",

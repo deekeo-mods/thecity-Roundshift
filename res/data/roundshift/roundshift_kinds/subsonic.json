@@ -12,5 +12,6 @@
     "aim_inaccuracy": {
       "multiplier": 0.85
     }
-  }
+  },
+  "suppressor_noise": 0.5
 }
