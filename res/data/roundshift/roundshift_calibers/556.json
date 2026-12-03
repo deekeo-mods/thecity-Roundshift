@@ -10,6 +10,8 @@
     "roundshift:tracer_556",
     "roundshift:bleed_556",
     "roundshift:poison_556",
-    "roundshift:corrosion_556"
+    "roundshift:corrosion_556",
+    "roundshift:wither_556",
+    "roundshift:weakness_556"
   ]
 }

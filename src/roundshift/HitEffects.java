@@ -20,7 +20,7 @@ import java.util.Arrays;
  * <ul>
  *   <li>총알 엔티티에 쏠 때 탄 id를 적어 둠(mixin/BulletMixin) → 여기서 읽음</li>
  *   <li>관통 감쇠(pierce_falloff): 같은 총알이 두 번째·세 번째 몹을 맞힐 때마다 피해 × 값(AP, D 12-03)</li>
- *   <li>상태이상(effects): 맞은 몹에 걸기. 효과가 게임에 없으면(예: More Potion Effects 없음) fallback 효과. 보스(c:bosses)는 안 걸림</li>
+ *   <li>상태이상(effects): 맞은 몹에 걸기. 효과가 게임에 없으면 fallback(있을 때만). 0.2.4부터 MPE 효과 탄은 MPE가 없으면 아예 꺼짐(Variants.V.enabled). 보스(c:bosses)는 안 걸림</li>
  * </ul>
  */
 public final class HitEffects {

@@ -28,7 +28,7 @@ import java.util.Map;
 @Mod(Roundshift.ID)
 public final class Roundshift {
     public static final String ID = "roundshift";
-    public static final String VERSION = "0.2.3";
+    public static final String VERSION = "0.2.4";
     public static final Logger LOG = LogUtils.getLogger();
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
@@ -43,7 +43,7 @@ public final class Roundshift {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.roundshift"))
             .icon(() -> new ItemStack(VARIANTS.get("ap_556").get()))
-            .displayItems((p, out) -> VARIANTS.values().forEach(i -> out.accept(i.get())))
+            .displayItems((p, out) -> VARIANTS.values().forEach(i -> { if (((AmmoVariantItem) i.get()).v.enabled()) out.accept(i.get()); }))
             .build());
 
     public Roundshift(IEventBus modBus) {
@@ -72,7 +72,7 @@ public final class Roundshift {
 
         @Override
         public boolean isAmmoOfGun(ItemStack gun, ItemStack ammo) {
-            if (!(gun.getItem() instanceof com.tacz.guns.api.item.IGun)) return false;
+            if (!(gun.getItem() instanceof com.tacz.guns.api.item.IGun) || !v.enabled()) return false;
             net.minecraft.resources.ResourceLocation want = RoundData.effectiveAmmo(gun);
             return want != null && want.equals(getAmmoId(ammo));
         }
@@ -81,6 +81,7 @@ public final class Roundshift {
         public void appendHoverText(ItemStack s, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
             tip.add(Component.translatable("tooltip.roundshift.caliber", Component.translatable("roundshift.caliber." + v.caliber())).withStyle(ChatFormatting.GRAY));
             tip.add(Component.translatable("tooltip.roundshift.kind", Component.translatable("roundshift.kind." + v.kind())).withStyle(ChatFormatting.GRAY));
+            if (!v.enabled()) tip.add(Component.translatable("tooltip.roundshift.disabled", v.requires()).withStyle(ChatFormatting.RED));
         }
     }
 }

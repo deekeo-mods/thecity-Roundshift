@@ -222,7 +222,8 @@ public final class RoundData {
         if (c == null || c.variants().isEmpty()) return List.of();
         List<ResourceLocation> out = new ArrayList<>(1 + c.variants().size());
         out.add(m);
-        out.addAll(c.variants());
+        // 0.2.4: 필요한 모드가 없는 탄(More Potion Effects 효과를 쓰는 속성탄 등)은 빼기
+        for (ResourceLocation v : c.variants()) { Variants.V i = variantInfo(v); if (i == null || i.enabled()) out.add(v); }
         return out;
     }
 

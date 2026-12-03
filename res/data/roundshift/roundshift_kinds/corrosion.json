@@ -1,4 +1,5 @@
 {
+  "requires": "more_potion_effects",
   "modifiers": {
     "damage": {
       "multiplier": 0.9
@@ -8,7 +9,6 @@
   "effects": [
     {
       "id": "more_potion_effects:corrosion",
-      "fallback": "minecraft:weakness",
       "seconds": 6
     },
     {

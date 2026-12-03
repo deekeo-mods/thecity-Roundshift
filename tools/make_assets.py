@@ -11,23 +11,23 @@ D = os.path.join(ROOT, "res", "data", "roundshift")
 
 # 구경: id, 영어 이름, 한국어 이름, 기본 TaCZ 탄 id(지금 팩 기준, 데이터 파일로 더 붙일 수 있음), 실루엣, 한 칸 개수, 변형 종류
 CALIBERS = [
-    ("9mm",    "9mm",       "9mm",       ["tacz:9mm"],         "pistol",  99, ["hp", "ap", "subsonic", "plusp", "bleed", "poison", "fear"]),
-    ("45acp",  ".45 ACP",   ".45 ACP",   ["tacz:45acp"],       "pistol",  80, ["hp", "ap", "subsonic", "plusp", "bleed", "bind"]),
+    ("9mm",    "9mm",       "9mm",       ["tacz:9mm"],         "pistol",  99, ["hp", "ap", "subsonic", "plusp", "bleed", "poison", "fear", "wither", "weakness"]),
+    ("45acp",  ".45 ACP",   ".45 ACP",   ["tacz:45acp"],       "pistol",  80, ["hp", "ap", "subsonic", "plusp", "bleed", "bind", "weakness"]),
     ("magnum", "Magnum",    "매그넘",     ["tacz:50ae"],        "pistol",  40, ["hp", "shot"]),
     ("300blk", ".300 BLK",  ".300 BLK",  ["tacz:300blk"],      "rifle",   60, ["subsonic", "ap"]),
     ("57x28",  "5.7x28",    "5.7x28",    ["tacz:57x28"],       "pistol",  99, ["hp", "ap"]),
     ("46x30",  "4.6x30",    "4.6x30",    ["tacz:46x30"],       "pistol",  99, ["hp", "ap"]),
-    ("556",    "5.56",      "5.56",      ["tacz:556x45"],      "rifle",   80, ["hp", "ap", "incendiary", "plusp", "tracer", "bleed", "poison", "corrosion"]),
+    ("556",    "5.56",      "5.56",      ["tacz:556x45"],      "rifle",   80, ["hp", "ap", "incendiary", "plusp", "tracer", "bleed", "poison", "corrosion", "wither", "weakness"]),
     ("545",    "5.45",      "5.45",      ["tacz:545x39"],      "rifle",   80, ["hp", "ap"]),
     ("58",     "5.8",       "5.8",       ["tacz:58x42"],       "rifle",   80, ["hp", "ap"]),
-    ("762x39", "7.62x39",   "7.62x39",   ["tacz:762x39"],      "rifle",   60, ["hp", "ap", "incendiary", "plusp", "tracer", "bleed", "corrosion"]),
-    ("308",    ".308",      ".308",      ["tacz:308"],         "rifle",   40, ["hp", "ap", "incendiary", "tracer", "bleed", "poison", "corrosion"]),
+    ("762x39", "7.62x39",   "7.62x39",   ["tacz:762x39"],      "rifle",   60, ["hp", "ap", "incendiary", "plusp", "tracer", "bleed", "corrosion", "wither"]),
+    ("308",    ".308",      ".308",      ["tacz:308"],         "rifle",   40, ["hp", "ap", "incendiary", "tracer", "bleed", "poison", "corrosion", "wither"]),
     ("68x51",  "6.8x51",    "6.8x51",    ["tacz:68x51fury"],   "rifle",   40, ["hp", "ap"]),
     ("338",    ".338",      ".338",      ["tacz:338"],         "large",   20, ["ap", "incendiary", "corrosion"]),
     ("50bmg",  ".50 BMG",   ".50 BMG",   ["tacz:50bmg"],       "large",   20, ["ap", "incendiary", "he", "tracer", "corrosion"]),
     ("416",    ".416",      ".416",      ["tacz:416barrett"],  "large",   20, ["ap", "incendiary"]),
-    ("12g",    "12 Gauge",  "12게이지",   ["tacz:12g"],         "shell",   30, ["slug", "flechette", "incendiary", "poison", "fear", "bind"]),
-    ("40mm",   "40mm",      "40mm",      ["tacz:40mm"],        "grenade", 20, ["he", "buckshot", "incendiary", "tear_gas", "smoke", "decoy", "fear", "bind"]),
+    ("12g",    "12 Gauge",  "12게이지",   ["tacz:12g"],         "shell",   30, ["slug", "flechette", "incendiary", "poison", "fear", "bind", "wither", "weakness"]),
+    ("40mm",   "40mm",      "40mm",      ["tacz:40mm"],        "grenade", 20, ["he", "buckshot", "incendiary", "tear_gas", "smoke", "decoy", "fear", "bind", "weakness"]),
 ]
 
 # 종류: id → (영어, 한국어, 색 띠 묶음)
@@ -53,6 +53,9 @@ KINDS = {
     "plusp":      ("+P", "+P탄", "plusp"),
     "tracer":     ("Tracer", "예광탄", "tracer"),
     "decoy":      ("Decoy", "유인 유탄", "decoy"),
+    # 0.2.4(D 12-03 20:21): 속성탄에 시듦·쇠약 추가(바닐라 효과라 다른 모드 없이 됨)
+    "wither":     ("Withering", "시듦탄", "wither"),
+    "weakness":   ("Weakening", "쇠약탄", "weak"),
 }
 # 색 띠 6종(설계 확정): HP 노랑 · AP 검정 · 소이 빨강 · 아음속 하늘 · 특수 초록 · 고폭 주황
 BAND = {"hp": (236, 200, 40), "ap": (40, 40, 44), "inc": (205, 45, 40), "sub": (110, 190, 235), "spc": (70, 170, 70), "he": (240, 130, 30),
@@ -60,7 +63,8 @@ BAND = {"hp": (236, 200, 40), "ap": (40, 40, 44), "inc": (205, 45, 40), "sub": (
         "bleed": (140, 10, 40), "poison": (140, 60, 190), "corrosion": (120, 130, 40), "fear": (235, 235, 235), "bind": (30, 170, 160),
         "plusp": (250, 215, 90), "tracer": (255, 90, 190), "decoy": (120, 80, 45),
         # 0.2.2(D 12-03 19:53): 특수탄끼리 구분 — 슬러그 남색 · 플레셰트 연두 · 40mm 산탄 남색 · 최루 초록 · 연막 회색
-        "slug": (45, 65, 170), "flec": (190, 230, 40), "buck": (45, 65, 170), "gas": (60, 190, 60), "smoke": (115, 115, 120)}
+        "slug": (45, 65, 170), "flec": (190, 230, 40), "buck": (45, 65, 170), "gas": (60, 190, 60), "smoke": (115, 115, 120),
+        "wither": (75, 55, 80), "weak": (110, 125, 165)}
 
 BRASS = ((214, 170, 70), (170, 125, 45), (240, 205, 120))   # 기본, 그림자, 밝은 곳
 COPPER = ((180, 95, 60), (130, 62, 38), (220, 140, 100))
@@ -95,7 +99,14 @@ def _rifle(rim, case0, case1, case_h, sh_h, neck, neck_h, tip_h, tip_end):
 # 5.56 = 황동(노란 금색), 5.45 = 칠한 강철(올리브 녹색), 5.8 = 칠한 강철(갈색), 7.62x39 = 칠한 강철(회색)
 CASE_COLOR = {"545": ((112, 128, 78), (80, 92, 55), (150, 166, 110)),
               "58": ((150, 100, 60), (108, 70, 40), (190, 140, 95)),
-              "762x39": ((145, 145, 138), (100, 100, 95), (190, 190, 182))}
+              "762x39": ((145, 145, 138), (100, 100, 95), (190, 190, 182)),
+              # 0.2.4: 나머지도 — .45 니켈 도금(은색), 4.6 구리 도금 강철, .416 짙은 황동, 40mm 알루미늄 탄피
+              "45acp": ((196, 198, 204), (140, 142, 150), (232, 234, 240)),
+              "46x30": ((190, 112, 72), (140, 78, 48), (228, 150, 110)),
+              "416": ((178, 135, 55), (130, 95, 35), (215, 175, 95)),
+              "40mm": ((172, 176, 182), (120, 124, 130), (215, 218, 222))}
+# 6.8x51(실제 하이브리드 탄피): 아랫부분 강철 + 윗부분 황동
+TWO_TONE = {"68x51": (11, ((150, 155, 162), (105, 110, 118), (195, 200, 208)))}
 CAL_SHAPE = {
     "9mm":    ([(0, 1, 3.0, 3.0, "rim"), (1, 11, 2.8, 2.8, "case"), (11, 14, 2.8, 2.3, "tip"), (14, 17, 2.3, 0.8, "tip")], [7, 16, 25], 21),
     "45acp":  ([(0, 1, 3.7, 3.7, "rim"), (1, 10, 3.5, 3.5, "case"), (10, 12, 3.5, 3.1, "tip"), (12, 15, 3.1, 1.6, "tip")], [6, 16, 26], 21),
@@ -118,7 +129,7 @@ CAL_SHAPE = {
 # 몇 발을 어디에 세우나(가운데 x)
 STAND = {"pistol": [6.5, 16, 25.5], "rifle": [8, 16, 24], "large": [10.5, 21.5], "shell": [10, 22],
          "grenade": [16], "arrow": [9, 16, 23]}
-MAT = {"rim": BRASS, "case": BRASS, "tip": COPPER, "hull": ((75, 85, 115), (52, 58, 82), (110, 122, 155)),
+MAT = {"rim": BRASS, "case": BRASS, "tip": COPPER, "hull": ((58, 60, 66), (38, 40, 45), (92, 95, 104)),
        "steel": STEEL, "tip_steel": STEEL, "shaft": ((150, 110, 60), (110, 80, 40), (185, 145, 90)),
        "fletch": ((230, 230, 225), (180, 180, 175), (250, 250, 248))}
 # 종류 색이 들어가는 재질(탄두 끝 / 산탄 몸통 띠 / 유탄 머리 / 화살 깃)
@@ -144,10 +155,10 @@ FONT = {
 CAL_TAG = {"9mm": "9MM", "45acp": ".45", "magnum": "MAG", "300blk": ".300", "57x28": "5.7", "46x30": "4.6", "556": "5.56",
            "545": "5.45", "58": "5.8", "762x39": "7.62", "308": ".308", "68x51": "6.8", "338": ".338", "50bmg": ".50",
            "416": ".416", "12g": "12G", "40mm": "40MM", "arrow": "ARW"}
-CAL_SHORT = {"9mm": "9", "40mm": "40", "magnum": "M"}   # 이름표가 넘칠 때 줄인 구경
+CAL_SHORT = {"9mm": "9", "40mm": "40", "magnum": "M", "12g": "12"}   # 이름표가 넘칠 때 줄인 구경
 KIND_TAG = {"hp": "HP", "ap": "AP", "incendiary": "INC", "subsonic": "SUB", "shot": "SHOT", "slug": "SLUG", "flechette": "FLEC",
             "buckshot": "BUCK", "tear_gas": "GAS", "smoke": "SMK", "he": "HE", "explosive": "EXP", "bleed": "BLD", "poison": "VEN",
-            "corrosion": "COR", "fear": "FEAR", "bind": "BIND", "plusp": "+P", "tracer": "TRC", "decoy": "DCY"}
+            "corrosion": "COR", "fear": "FEAR", "bind": "BIND", "plusp": "+P", "tracer": "TRC", "decoy": "DCY", "wither": "WTH", "weakness": "WEAK"}
 
 
 # ── 종류 데이터(0.2.0): 사격 수치 = TaCZ 부착물 수치 형식. 숫자는 전부 임시(5단계 밸런스에서 정함) ──
@@ -174,17 +185,22 @@ KIND_DATA = {
     "explosive":  {"modifiers": {"explosion": {"explode": True}}},
     "decoy":      {"modifiers": {"damage": {"multiplier": 0.05}, "explosion": {"explode": False}},
                    "area": {"type": "lure", "radius": 1, "seconds": 30, "lure_radius": 48}},
-    "bleed":      {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
-                   "effects": [{"id": MPE + "bleeding", "fallback": "minecraft:wither", "seconds": 5}]},
-    "poison":     {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
-                   "effects": [{"id": MPE + "highly_toxic", "fallback": "minecraft:poison", "seconds": 4}]},
-    "corrosion":  {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
-                   "effects": [{"id": MPE + "corrosion", "fallback": "minecraft:weakness", "seconds": 6}, {"id": MPE + "armor_broken", "seconds": 6}]},
-    "fear":       {"modifiers": {"damage": {"multiplier": 0.8}}, "property": True,
-                   "effects": [{"id": MPE + "fear", "fallback": "minecraft:weakness", "seconds": 4}],
+    "bleed":      {"requires": "more_potion_effects", "modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
+                   "effects": [{"id": MPE + "bleeding", "seconds": 5}]},
+    "poison":     {"requires": "more_potion_effects", "modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
+                   "effects": [{"id": MPE + "highly_toxic", "seconds": 4}]},
+    "corrosion":  {"requires": "more_potion_effects", "modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
+                   "effects": [{"id": MPE + "corrosion", "seconds": 6}, {"id": MPE + "armor_broken", "seconds": 6}]},
+    "fear":       {"requires": "more_potion_effects", "modifiers": {"damage": {"multiplier": 0.8}}, "property": True,
+                   "effects": [{"id": MPE + "fear", "seconds": 4}],
                    "caliber_area": {"40mm": {"type": "burst", "radius": 4}}},
-    "bind":       {"modifiers": {"damage": {"multiplier": 0.8}}, "property": True,
-                   "effects": [{"id": MPE + "imprison", "fallback": "minecraft:slowness", "seconds": 1.5, "amplifier": 4}],
+    "wither":     {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
+                   "effects": [{"id": "minecraft:wither", "seconds": 5}]},
+    "weakness":   {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
+                   "effects": [{"id": "minecraft:weakness", "seconds": 8}],
+                   "caliber_area": {"40mm": {"type": "burst", "radius": 4}}},
+    "bind":       {"requires": "more_potion_effects", "modifiers": {"damage": {"multiplier": 0.8}}, "property": True,
+                   "effects": [{"id": MPE + "imprison", "seconds": 1.5, "amplifier": 4}],
                    "caliber_area": {"40mm": {"type": "burst", "radius": 3.5}}},
 }
 
@@ -238,6 +254,8 @@ def icon(sil, band_key, cal_id, kind_id):
                             base, dark, light = MAT[mat]
                             if mat in ("case", "rim") and cal_id in CASE_COLOR:
                                 base, dark, light = CASE_COLOR[cal_id]
+                            if mat in ("case", "rim") and cal_id in TWO_TONE and h < TWO_TONE[cal_id][0]:
+                                base, dark, light = TWO_TONE[cal_id][1]
                             if mat == BAND_MAT[sil] or (sil == "shell" and 15 <= h < 19):
                                 base = bcol; dark = shade(bcol, 0.72); light = shade(bcol, 1.25)
                                 if band_key == "ap":
@@ -311,15 +329,20 @@ def main():
     ko["tooltip.roundshift.caliber"] = "구경: %s"
     en["tooltip.roundshift.kind"] = "Type: %s"
     ko["tooltip.roundshift.kind"] = "종류: %s"
+    en["tooltip.roundshift.disabled"] = "Disabled: needs mod '%s'"
+    ko["tooltip.roundshift.disabled"] = "꺼짐: '%s' 모드가 필요함"
     w(os.path.join(A, "lang", "en_us.json"), en)
     w(os.path.join(A, "lang", "ko_kr.json"), ko)
     # Java 목록(손으로 고치지 말 것)
-    lines = ",\n".join(f'        new V("{i}", "{c}", "{k}", {s})' for i, c, k, s in variants)
+    lines = ",\n".join(f'        new V("{i}", "{c}", "{k}", {s}, "{KIND_DATA[k].get('requires', '')}")' for i, c, k, s in variants)
     java = f"""package roundshift;
 
 /** 변형탄 목록 — tools/make_assets.py가 만듦(손으로 고치지 말 것). {len(variants)}종 */
 public final class Variants {{
-    public record V(String id, String caliber, String kind, int stack) {{}}
+    /** requires = 이 탄이 쓰는 효과를 가진 모드 id(없으면 ""). 그 모드가 없으면 탄이 꺼짐(0.2.4) */
+    public record V(String id, String caliber, String kind, int stack, String requires) {{
+        public boolean enabled() {{ return requires.isEmpty() || net.neoforged.fml.ModList.get().isLoaded(requires); }}
+    }}
 
     public static final V[] ALL = {{
 {lines}

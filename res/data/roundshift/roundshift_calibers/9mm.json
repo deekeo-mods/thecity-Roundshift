@@ -9,6 +9,8 @@
     "roundshift:plusp_9mm",
     "roundshift:bleed_9mm",
     "roundshift:poison_9mm",
-    "roundshift:fear_9mm"
+    "roundshift:fear_9mm",
+    "roundshift:wither_9mm",
+    "roundshift:weakness_9mm"
   ]
 }

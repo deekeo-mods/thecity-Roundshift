@@ -8,6 +8,8 @@
     "roundshift:incendiary_12g",
     "roundshift:poison_12g",
     "roundshift:fear_12g",
-    "roundshift:bind_12g"
+    "roundshift:bind_12g",
+    "roundshift:wither_12g",
+    "roundshift:weakness_12g"
   ]
 }

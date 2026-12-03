@@ -10,6 +10,7 @@
     "roundshift:smoke_40mm",
     "roundshift:decoy_40mm",
     "roundshift:fear_40mm",
-    "roundshift:bind_40mm"
+    "roundshift:bind_40mm",
+    "roundshift:weakness_40mm"
   ]
 }
