@@ -14,5 +14,5 @@
     }
   },
   "suppressor_noise": 0.5,
-  "alone_noise": 0.65
+  "alone_noise": 0.55
 }
