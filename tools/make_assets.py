@@ -336,6 +336,105 @@ def icon(sil, band_key, cal_id, kind_id):
     return out
 
 
+# ── 0.2.13(D 12-05): 256×256 고화질 그림 ──
+# 위 icon()과 같은 모양·색 규칙(32칸 좌표 그대로)을 매끈하게 다시 그림: 512로 그려서 256으로 줄임(계단 없음),
+# 탄은 둥근 명암(왼쪽 밝게 → 오른쪽 어둡게 + 하이라이트 줄), 테두리, 이름표 글자는 DejaVu Sans Condensed Bold.
+HD_N = 256
+HD_SS = 2
+HD_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf"
+
+
+def icon_hd(sil, band_key, cal_id, kind_id, N=HD_N):
+    import numpy as np
+    from PIL import ImageDraw, ImageFont
+    from scipy import ndimage
+    R = N * HD_SS
+    S = R / 32.0                       # 32칸 1칸 = S픽셀
+    rgb = np.zeros((R, R, 3), np.float32)
+    mask = np.zeros((R, R), bool)
+    bcol = BAND[band_key]
+    shape = CAL_SHAPE.get(cal_id, (PROFILE[sil], STAND[sil]))
+    prof, stand = shape[0], shape[1]
+    base_y = shape[2] if len(shape) > 2 else 26
+    xc = (np.arange(R) + 0.5) / S
+    def smooth(a, b, x):
+        t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+    for cx in stand:
+        t = xc - cx
+        for Y in range(R):
+            h = base_y + 1 - (Y + 0.5) / S
+            for s0, s1, r0, r1, mat in prof:
+                if not (s0 <= h < s1):
+                    continue
+                r = r0 + (r1 - r0) * (h - s0) / max(1e-6, s1 - s0)
+                inside = np.abs(t) <= r
+                if not inside.any():
+                    break
+                base, dark, light = MAT[mat]
+                if mat in ("case", "rim") and cal_id in CASE_COLOR:
+                    base, dark, light = CASE_COLOR[cal_id]
+                if mat in ("case", "rim") and cal_id in TWO_TONE and h < TWO_TONE[cal_id][0]:
+                    base, dark, light = TWO_TONE[cal_id][1]
+                if mat == BAND_MAT[sil] or (sil == "shell" and 14 <= h < 18):
+                    base = bcol; dark = shade(bcol, 0.72); light = shade(bcol, 1.25)
+                    if band_key == "ap":
+                        light = (85, 85, 92)
+                if sil == "shell" and mat == "hull" and (13 <= h < 13.7 or 18 <= h < 18.7):
+                    base = dark = light = (60, 14, 12)
+                if sil == "shell" and band_key == "inc" and 14 <= h < 18:
+                    base, dark, light = (255, 150, 40), (200, 100, 20), (255, 200, 110)
+                if mat == "rim":
+                    base = light = dark
+                k = t / max(r, 0.3)
+                B, D, L = (np.array(c, np.float32) for c in (base, dark, light))
+                col = B + (L - B)[None, :] * smooth(0.0, 0.75, -k)[:, None] + (D - B)[None, :] * smooth(0.15, 1.0, k)[:, None]
+                hl = np.exp(-((k + 0.42) / 0.12) ** 2)[:, None] * 0.35          # 하이라이트 줄
+                col = col + (255 - col) * hl
+                rgb[Y, inside] = col[inside]
+                mask[Y, inside] = True
+                break
+    # 테두리(바깥으로 약 0.9칸)
+    rad = max(1, int(round(S * 0.9)))
+    yy, xx = np.ogrid[-rad:rad + 1, -rad:rad + 1]
+    ring = ndimage.binary_dilation(mask, structure=(xx * xx + yy * yy) <= rad * rad) & ~mask
+    img = np.zeros((R, R, 4), np.uint8)
+    img[ring, :3] = OUT; img[ring, 3] = 255
+    img[mask, :3] = np.clip(rgb[mask], 0, 255).astype(np.uint8); img[mask, 3] = 255
+    out = Image.fromarray(img, "RGBA")
+    d = ImageDraw.Draw(out)
+    # 이름표: 테두리 줄 → 어두운 판 → 맨 아래 2칸 종류 색
+    y0, y1 = TAG_Y0 * S, (TAG_Y1 + 1) * S
+    d.rectangle([0, (TAG_Y0 - 1) * S, R - 1, y1 + S - 1], fill=(*OUT, 255))
+    d.rectangle([0, y0, R - 1, y1 - 1], fill=(*TAG_BG, 255))
+    bc = (18, 18, 20) if band_key == "ap" else bcol
+    d.rectangle([0, (TAG_Y1 - 1) * S, R - 1, y1 - 1], fill=(*bc, 255))
+    d.rectangle([0, y0, R - 1, y0 + S * 0.45], fill=(78, 80, 90, 255))          # 판 위쪽 밝은 선
+    # 글자: 구경 + 종류, 판(위 6칸)에 맞게. 넘치면 줄인 구경 → 종류만
+    label = CAL_TAG[cal_id] + " " + KIND_TAG[kind_id]
+    box_w, box_h = R - 2 * S, (TAG_Y1 - 1 - TAG_Y0) * S
+    def fit(txt):
+        for px in range(int(box_h * 1.05), 4, -1):
+            f = ImageFont.truetype(HD_FONT, px)
+            bb = d.textbbox((0, 0), txt, font=f)
+            if bb[2] - bb[0] <= box_w and bb[3] - bb[1] <= box_h * 0.86:
+                return f, bb
+        return None, None
+    f, bb = fit(label)
+    if f is None or (bb[3] - bb[1]) < box_h * 0.62:
+        for alt in ((CAL_SHORT.get(cal_id, CAL_TAG[cal_id]) + " " + KIND_TAG[kind_id]), KIND_TAG[kind_id]):
+            f2, bb2 = fit(alt)
+            if f2 is not None and (bb2[3] - bb2[1]) > (0 if f is None else bb[3] - bb[1]):
+                label, f, bb = alt, f2, bb2
+                if (bb[3] - bb[1]) >= box_h * 0.62:
+                    break
+    tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    tx = (R - tw) / 2 - bb[0]
+    ty = y0 + (box_h - th) / 2 - bb[1]
+    d.text((tx + S * 0.25, ty + S * 0.25), label, font=f, fill=(15, 15, 18, 255))
+    d.text((tx, ty), label, font=f, fill=(*TAG_TXT, 255))
+    return out.resize((N, N), Image.LANCZOS)
+
+
 def w(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
@@ -354,7 +453,7 @@ def main():
             vlist.append(f"roundshift:{item}")
             en[f"item.roundshift.{item}"] = f"{cen} {ken}"
             ko[f"item.roundshift.{item}"] = f"{cko} {kko}"
-            icon(sil, bk, cid, k).save(os.path.join(A, "textures", "item", f"{item}.png")) if os.makedirs(os.path.join(A, "textures", "item"), exist_ok=True) is None else None
+            icon_hd(sil, bk, cid, k).save(os.path.join(A, "textures", "item", f"{item}.png")) if os.makedirs(os.path.join(A, "textures", "item"), exist_ok=True) is None else None
             w(os.path.join(A, "models", "item", f"{item}.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"roundshift:item/{item}"}})
         en[f"roundshift.caliber.{cid}"] = cen
         ko[f"roundshift.caliber.{cid}"] = cko
@@ -399,7 +498,7 @@ public final class Variants {{
     # 미리보기 시트
     sheet = Image.new("RGBA", (16 * 10 * 4, 16 * 9 * 4), (139, 139, 139, 255))
     for n, (i, *_r) in enumerate(variants):
-        im = Image.open(os.path.join(A, "textures", "item", f"{i}.png")).resize((64, 64), Image.NEAREST)
+        im = Image.open(os.path.join(A, "textures", "item", f"{i}.png")).resize((64, 64), Image.LANCZOS)
         sheet.alpha_composite(im, ((n % 10) * 64, (n // 10) * 64))
     sheet.save(os.path.join(ROOT, "tools", "preview_sheet.png"))
     print(len(variants), "variants")
