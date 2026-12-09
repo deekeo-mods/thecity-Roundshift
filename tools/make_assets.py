@@ -473,6 +473,109 @@ def icon_hd(sil, band_key, cal_id, kind_id, N=HD_N):
     return out.resize((N, N), Image.LANCZOS)
 
 
+# ── 0.3.3(D 12-09): 256 사실풍 — 32칸 그림과 같은 모양·색 규칙, 얇은 윤곽선·금속 반사·추출 홈·탄두 끝만 종류 색 ──
+def icon_real(sil, band_key, cal_id, kind_id, N=HD_N):
+    import numpy as np
+    from PIL import ImageDraw, ImageFont
+    from scipy import ndimage
+    R = N * HD_SS
+    S = R / 32.0                       # 32칸 1칸 = S픽셀
+    rgb = np.zeros((R, R, 3), np.float32)
+    mask = np.zeros((R, R), bool)
+    bcol = BAND[band_key]
+    shape = CAL_SHAPE.get(cal_id, (PROFILE[sil], STAND[sil]))
+    prof, stand = shape[0], shape[1]
+    base_y = shape[2] if len(shape) > 2 else 26
+    wide = 1.0 if sil in ("shell", "grenade") else PX_WIDE
+    tip0, tip1 = _tip_start(prof), _tip_end(prof)
+    xc = (np.arange(R) + 0.5) / S
+    def smooth(a, b, x):
+        t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+    for cx in stand:
+        t = xc - cx
+        for Y in range(R):
+            h = base_y + 1 - (Y + 0.5) / S
+            for s0, s1, r0, r1, mat in prof:
+                if not (s0 <= h < s1):
+                    continue
+                r = (r0 + (r1 - r0) * (h - s0) / max(1e-6, s1 - s0)) * wide
+                inside = np.abs(t) <= r
+                if not inside.any():
+                    break
+                base, dark, light = MAT[mat]
+                if mat in ("case", "rim") and cal_id in CASE_COLOR:
+                    base, dark, light = CASE_COLOR[cal_id]
+                if mat in ("case", "rim") and cal_id in TWO_TONE and h < TWO_TONE[cal_id][0]:
+                    base, dark, light = TWO_TONE[cal_id][1]
+                tipzone = mat == BAND_MAT[sil] and (sil == "grenade" or h >= tip0 + (tip1 - tip0) * 0.5)
+                if band_key != "base" and (tipzone or (sil == "shell" and 14 <= h < 18)):
+                    base = bcol; dark = shade(bcol, 0.72); light = shade(bcol, 1.25)
+                    if band_key == "ap":
+                        light = (85, 85, 92)
+                if band_key != "base" and sil == "shell" and mat == "hull" and (13 <= h < 13.7 or 18 <= h < 18.7):
+                    base = dark = light = (60, 14, 12)
+                if sil == "shell" and band_key == "inc" and 14 <= h < 18:
+                    base, dark, light = (255, 150, 40), (200, 100, 20), (255, 200, 110)
+                if mat == "rim":
+                    base = light = dark
+                k = t / max(r, 0.3)
+                B, D, L = (np.array(c, np.float32) for c in (base, dark, light))
+                col = B + (L - B)[None, :] * smooth(0.0, 0.75, -k)[:, None] + (D - B)[None, :] * smooth(0.15, 1.0, k)[:, None]
+                metal = mat in ("case", "rim", "tip", "steel", "tip_steel")
+                hl = np.exp(-((k + 0.45) / 0.07) ** 2)[:, None] * (0.6 if metal else 0.25)       # 가는 반사 줄
+                soft = np.exp(-((k + 0.2) / 0.3) ** 2)[:, None] * (0.12 if metal else 0.05)     # 넓은 은은한 반사
+                rimlt = smooth(0.78, 0.98, k)[:, None] * (0.18 if metal else 0.06)              # 오른쪽 가장자리 반사광
+                col = col * (1 - 0.25 * smooth(0.55, 1.0, k))[:, None]                          # 오른쪽으로 더 어둡게
+                col = col + (255 - col) * (hl + soft) + (np.array(light, np.float32) - col) * rimlt
+                if mat == "case" and sil in ("rifle", "pistol", "large") and 1.0 <= h < 1.55:
+                    col = col * 0.55                                                           # 추출 홈
+                if mat == "case" and h < s1 and s1 - h < 0.35 and s1 >= tip0 - 0.01 and tip0 > 0:
+                    col = col * 0.8                                                            # 탄피 입구(크림프) 줄
+                rgb[Y, inside] = col[inside]
+                mask[Y, inside] = True
+                break
+    # 테두리(0.3.3: 얇게 — 두꺼운 검은 선이 애니풍으로 보였음)
+    rad = max(1, int(round(S * 0.3)))
+    yy, xx = np.ogrid[-rad:rad + 1, -rad:rad + 1]
+    ring = ndimage.binary_dilation(mask, structure=(xx * xx + yy * yy) <= rad * rad) & ~mask
+    img = np.zeros((R, R, 4), np.uint8)
+    img[ring, :3] = (28, 24, 22); img[ring, 3] = 235
+    img[mask, :3] = np.clip(rgb[mask], 0, 255).astype(np.uint8); img[mask, 3] = 255
+    out = Image.fromarray(img, "RGBA")
+    d = ImageDraw.Draw(out)
+    # 이름표: 테두리 줄 → 어두운 판 → 맨 아래 2칸 종류 색
+    y0, y1 = TAG_Y0 * S, (TAG_Y1 + 1) * S
+    d.rectangle([0, (TAG_Y0 - 1) * S, R - 1, y1 + S - 1], fill=(*OUT, 255))
+    d.rectangle([0, y0, R - 1, y1 - 1], fill=(*TAG_BG, 255))
+    bc = (18, 18, 20) if band_key == "ap" else bcol
+    d.rectangle([0, (TAG_Y1 - 1) * S, R - 1, y1 - 1], fill=(*bc, 255))
+    d.rectangle([0, y0, R - 1, y0 + S * 0.45], fill=(78, 80, 90, 255))          # 판 위쪽 밝은 선
+    # 글자: 구경 + 종류, 판(위 6칸)에 맞게. 넘치면 줄인 구경 → 종류만
+    label = (CAL_TAG[cal_id] + " " + KIND_TAG[kind_id]).strip()
+    box_w, box_h = R - 2 * S, (TAG_Y1 - 1 - TAG_Y0) * S
+    def fit(txt):
+        for px in range(int(box_h * 1.05), 4, -1):
+            f = ImageFont.truetype(HD_FONT, px)
+            bb = d.textbbox((0, 0), txt, font=f)
+            if bb[2] - bb[0] <= box_w and bb[3] - bb[1] <= box_h * 0.86:
+                return f, bb
+        return None, None
+    f, bb = fit(label)
+    if f is None or (bb[3] - bb[1]) < box_h * 0.62:
+        for alt in [a for a in ((CAL_SHORT.get(cal_id, CAL_TAG[cal_id]) + " " + KIND_TAG[kind_id]).strip(), KIND_TAG[kind_id]) if a]:
+            f2, bb2 = fit(alt)
+            if f2 is not None and (bb2[3] - bb2[1]) > (0 if f is None else bb[3] - bb[1]):
+                label, f, bb = alt, f2, bb2
+                if (bb[3] - bb[1]) >= box_h * 0.62:
+                    break
+    tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    tx = (R - tw) / 2 - bb[0]
+    ty = y0 + (box_h - th) / 2 - bb[1]
+    d.text((tx + S * 0.25, ty + S * 0.25), label, font=f, fill=(15, 15, 18, 255))
+    d.text((tx, ty), label, font=f, fill=(*TAG_TXT, 255))
+    return out.resize((N, N), Image.LANCZOS)
+
+
 # ── 0.3.0(D 12-09): 탄약 작업대 제작법 ──
 # 변형탄 = 그 구경 TaCZ 기본 탄 제작법(구리 탄피 + 화약 + …)을 그대로 쓰고 종류 재료를 더함. 나오는 개수도 기본 탄과 같음.
 # 숫자는 베타용 임시(5단계 밸런스에서 팩 숫자와 같이 정함). 재료는 전부 바닐라·공통 태그라 다른 팩에서도 만들 수 있음.
@@ -660,12 +763,12 @@ def main():
             vlist.append(f"roundshift:{item}")
             en[f"item.roundshift.{item}"] = f"{cen} {ken}"
             ko[f"item.roundshift.{item}"] = f"{cko} {kko}"
-            icon_px(sil, bk, cid, k).save(os.path.join(A, "textures", "item", f"{item}.png")) if os.makedirs(os.path.join(A, "textures", "item"), exist_ok=True) is None else None
+            icon_real(sil, bk, cid, k).save(os.path.join(A, "textures", "item", f"{item}.png")) if os.makedirs(os.path.join(A, "textures", "item"), exist_ok=True) is None else None
             w(os.path.join(A, "models", "item", f"{item}.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"roundshift:item/{item}"}})
             w(os.path.join(D, "recipe", f"{item}.json"), recipe(cid, k, item, stack))
         # 0.3.0: 기본탄 그림(아이템이 아니라 TaCZ 탄 칸 그림으로 씀 → 아틀라스 밖 textures/base_ammo)
         os.makedirs(os.path.join(A, "textures", "base_ammo"), exist_ok=True)
-        icon_px(sil, "base", cid, "base").save(os.path.join(A, "textures", "base_ammo", f"{cid}.png"))
+        icon_real(sil, "base", cid, "base").save(os.path.join(A, "textures", "base_ammo", f"{cid}.png"))
         en[f"roundshift.caliber.{cid}"] = cen
         ko[f"roundshift.caliber.{cid}"] = cko
         # 구경 데이터: 기본탄(TaCZ 탄 id) → 이 구경의 변형탄 목록. 수치(stats)는 5단계 밸런스에서 채움
@@ -712,7 +815,7 @@ public final class Variants {{
     # 미리보기 시트
     sheet = Image.new("RGBA", (64 * 12, 64 * ((len(variants) + 11) // 12)), (139, 139, 139, 255))
     for n, (i, *_r) in enumerate(variants):
-        im = Image.open(os.path.join(A, "textures", "item", f"{i}.png")).resize((64, 64), Image.NEAREST)
+        im = Image.open(os.path.join(A, "textures", "item", f"{i}.png")).resize((64, 64), Image.LANCZOS)
         sheet.alpha_composite(im, ((n % 12) * 64, (n // 12) * 64))
     sheet.save(os.path.join(ROOT, "tools", "preview_sheet.png"))
     print(len(variants), "variants")
