@@ -1,0 +1,25 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "tag": "c:ingots/copper"
+      },
+      "count": 15
+    },
+    {
+      "item": {
+        "tag": "c:gunpowders"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "group": "roundshift:pistol",
+    "item": {
+      "id": "roundshift:hp_46x30",
+      "count": 48
+    }
+  }
+}

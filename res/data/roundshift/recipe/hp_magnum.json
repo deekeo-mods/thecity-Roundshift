@@ -1,0 +1,31 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "tag": "c:ingots/copper"
+      },
+      "count": 33
+    },
+    {
+      "item": {
+        "tag": "c:gunpowders"
+      },
+      "count": 7
+    },
+    {
+      "item": {
+        "tag": "c:gems/lapis"
+      },
+      "count": 5
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "group": "roundshift:pistol",
+    "item": {
+      "id": "roundshift:hp_magnum",
+      "count": 36
+    }
+  }
+}

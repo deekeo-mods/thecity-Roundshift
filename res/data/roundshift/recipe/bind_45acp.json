@@ -1,0 +1,37 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "tag": "c:ingots/copper"
+      },
+      "count": 10
+    },
+    {
+      "item": {
+        "tag": "c:gunpowders"
+      },
+      "count": 2
+    },
+    {
+      "item": {
+        "tag": "c:strings"
+      },
+      "count": 4
+    },
+    {
+      "item": {
+        "tag": "c:slime_balls"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "group": "roundshift:pistol",
+    "item": {
+      "id": "roundshift:bind_45acp",
+      "count": 30
+    }
+  }
+}

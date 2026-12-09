@@ -14,12 +14,15 @@
     "BulletHitMixin",
     "BulletAmountMixin",
     "GunNameMixin",
-    "MobSensesGunshotMixin"
+    "MobSensesGunshotMixin",
+    "WorkbenchTabsMixin"
   ],
   "client": [
     "ReloadKeyMixin",
     "GunTooltipMixin",
-    "MobSensesHudMixin"
+    "MobSensesHudMixin",
+    "AmmoRendererMixin",
+    "AmmoSlotTextureMixin"
   ],
   "injectors": {
     "defaultRequire": 0

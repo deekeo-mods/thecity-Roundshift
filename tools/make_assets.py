@@ -11,10 +11,10 @@ D = os.path.join(ROOT, "res", "data", "roundshift")
 
 # 구경: id, 영어 이름, 한국어 이름, 기본 TaCZ 탄 id(지금 팩 기준, 데이터 파일로 더 붙일 수 있음), 실루엣, 한 칸 개수, 변형 종류
 CALIBERS = [
-    ("9mm",    "9mm",       "9mm",       ["tacz:9mm"],         "pistol",  99, ["hp", "ap", "subsonic", "plusp", "bleed", "poison", "fear", "wither", "weakness"]),
-    ("45acp",  ".45 ACP",   ".45 ACP",   ["tacz:45acp"],       "pistol",  80, ["hp", "ap", "subsonic", "plusp", "bleed", "bind", "weakness"]),
+    ("9mm",    "9mm",       "9mm",       ["tacz:9mm"],         "pistol",  99, ["hp", "ap", "frag", "plusp", "bleed", "poison", "fear", "wither", "weakness"]),
+    ("45acp",  ".45 ACP",   ".45 ACP",   ["tacz:45acp"],       "pistol",  80, ["hp", "ap", "frag", "plusp", "bleed", "bind", "weakness"]),
     ("magnum", "Magnum",    "매그넘",     ["tacz:50ae"],        "pistol",  40, ["hp", "shot"]),
-    ("300blk", ".300 BLK",  ".300 BLK",  ["tacz:300blk"],      "rifle",   60, ["subsonic", "ap"]),
+    ("300blk", ".300 BLK",  ".300 BLK",  ["tacz:300blk"],      "rifle",   60, ["frag", "ap"]),
     ("57x28",  "5.7x28",    "5.7x28",    ["tacz:57x28"],       "pistol",  99, ["hp", "ap"]),
     ("46x30",  "4.6x30",    "4.6x30",    ["tacz:46x30"],       "pistol",  99, ["hp", "ap"]),
     ("556",    "5.56",      "5.56",      ["tacz:556x45"],      "rifle",   80, ["hp", "ap", "incendiary", "plusp", "tracer", "bleed", "poison", "corrosion", "wither", "weakness"]),
@@ -35,7 +35,8 @@ KINDS = {
     "hp":         ("Hollow Point", "할로포인트탄", "hp"),
     "ap":         ("Armor Piercing", "철갑탄", "ap"),
     "incendiary": ("Incendiary", "소이탄", "inc"),
-    "subsonic":   ("Subsonic", "아음속탄", "sub"),
+    # 0.3.0(D 12-09): 아음속탄 빼고 분열탄 — 맞으면 파편이 뒤쪽 원뿔로 튐
+    "frag":       ("Fragmenting", "분열탄", "frag"),
     "shot":       ("Shot Shell", "산탄", "spc"),
     "slug":       ("Slug", "슬러그탄", "slug"),
     "flechette":  ("Flechette", "플레셰트탄", "flec"),
@@ -57,14 +58,16 @@ KINDS = {
     "wither":     ("Withering", "시듦탄", "wither"),
     "weakness":   ("Weakening", "쇠약탄", "weak"),
 }
-# 색 띠 6종(설계 확정): HP 노랑 · AP 검정 · 소이 빨강 · 아음속 하늘 · 특수 초록 · 고폭 주황
-BAND = {"hp": (236, 200, 40), "ap": (40, 40, 44), "inc": (205, 45, 40), "sub": (110, 190, 235), "spc": (70, 170, 70), "he": (240, 130, 30),
+# 색 띠 6종(설계 확정): HP 노랑 · AP 검정 · 소이 빨강 · 분열 하늘(0.3.0, 옛 아음속 색) · 특수 초록 · 고폭 주황
+BAND = {"hp": (236, 200, 40), "ap": (40, 40, 44), "inc": (205, 45, 40), "frag": (110, 190, 235), "spc": (70, 170, 70), "he": (240, 130, 30),
         # 속성 5색 + +P 금색 · 예광 분홍 · 유인 갈색(설계 제안 색)
         "bleed": (140, 10, 40), "poison": (140, 60, 190), "corrosion": (120, 130, 40), "fear": (235, 235, 235), "bind": (30, 170, 160),
         "plusp": (250, 215, 90), "tracer": (255, 90, 190), "decoy": (120, 80, 45),
         # 0.2.2(D 12-03 19:53): 특수탄끼리 구분 — 슬러그 남색 · 플레셰트 연두 · 40mm 산탄 남색 · 최루 초록 · 연막 회색
         "slug": (45, 65, 170), "flec": (190, 230, 40), "buck": (45, 65, 170), "gas": (60, 190, 60), "smoke": (115, 115, 120),
-        "wither": (75, 55, 80), "weak": (110, 125, 165)}
+        "wither": (75, 55, 80), "weak": (110, 125, 165),
+        # 0.3.0: 기본탄 그림(TaCZ 기본 탄 아이콘 대신, 설정 base_ammo_icons) — 종류 색 없이 이름표 아래 줄만 회색
+        "base": (105, 105, 112)}
 
 BRASS = ((214, 170, 70), (170, 125, 45), (240, 205, 120))   # 기본, 그림자, 밝은 곳
 COPPER = ((180, 95, 60), (130, 62, 38), (220, 140, 100))
@@ -196,9 +199,9 @@ CAL_TAG = {"9mm": "9MM", "45acp": ".45", "magnum": "MAG", "300blk": ".300", "57x
            "545": "5.45", "58": "5.8", "762x39": "7.62", "308": ".308", "68x51": "6.8", "338": ".338", "50bmg": ".50",
            "416": ".416", "12g": "12G", "40mm": "40MM", "arrow": "ARW"}
 CAL_SHORT = {"9mm": "9", "40mm": "40", "magnum": "M", "12g": "12"}   # 이름표가 넘칠 때 줄인 구경
-KIND_TAG = {"hp": "HP", "ap": "AP", "incendiary": "INC", "subsonic": "SUB", "shot": "SHOT", "slug": "SLUG", "flechette": "FLEC",
+KIND_TAG = {"hp": "HP", "ap": "AP", "incendiary": "INC", "frag": "FRAG", "shot": "SHOT", "slug": "SLUG", "flechette": "FLEC",
             "buckshot": "BUCK", "tear_gas": "GAS", "smoke": "SMK", "he": "HE", "explosive": "EXP", "bleed": "BLD", "poison": "VEN",
-            "corrosion": "COR", "fear": "FEAR", "bind": "BIND", "plusp": "+P", "tracer": "TRC", "decoy": "DCY", "wither": "WTH", "weakness": "WEAK"}
+            "corrosion": "COR", "fear": "FEAR", "bind": "BIND", "plusp": "+P", "tracer": "TRC", "decoy": "DCY", "wither": "WTH", "weakness": "WEAK", "base": ""}
 
 
 # ── 종류 데이터(0.2.0): 사격 수치 = TaCZ 부착물 수치 형식. 숫자는 전부 임시(5단계 밸런스에서 정함) ──
@@ -208,7 +211,8 @@ KIND_DATA = {
     "ap":         {"modifiers": {"damage": {"multiplier": 1.03}, "armor_ignore": {"addend": 0.3}, "pierce": {"addend": 1}},
                    "caliber_modifiers": {c: {"pierce": {"addend": 2}} for c in ("338", "50bmg", "416")}, "pierce_falloff": 0.7},
     "incendiary": {"modifiers": {"damage": {"multiplier": 0.9}, "ignite": {"entity": True, "block": False}}},
-    "subsonic":   {"modifiers": {"damage": {"multiplier": 0.85}, "ammo_speed": {"multiplier": 0.75}, "inaccuracy": {"multiplier": 0.85}, "aim_inaccuracy": {"multiplier": 0.85}}, "suppressor_noise": 0.5, "alone_noise": 0.55},
+    "frag":       {"modifiers": {"damage": {"multiplier": 0.9}, "pierce": {"function": "y = 1"}},
+                   "fragment": {"count": 6, "range": 4.0, "cone": 35, "damage": 0.35}},
     "plusp":      {"modifiers": {"damage": {"multiplier": 1.25}, "ammo_speed": {"multiplier": 1.1}}, "shot_noise": "explode"},
     "tracer":     {"modifiers": {}, "effects": [{"id": "minecraft:glowing", "seconds": 2}]},
     "shot":       {"modifiers": {"damage": {"multiplier": 0.25}, "inaccuracy": {"multiplier": 3.0}, "aim_inaccuracy": {"multiplier": 6.0}}, "bullet_amount": 6},
@@ -257,6 +261,9 @@ UI_LANG = {
     "screen.roundshift.pierce": ("Pierce", "관통"),
     "screen.roundshift.head": ("Headshot", "헤드샷"),
     "screen.roundshift.blast": ("Blast / radius", "폭발 / 범위"),
+    # 0.3.0 분열탄 파편 피해(damage_type roundshift:fragment)
+    "death.attack.roundshift.fragment": ("%1$s was shredded by fragments", "%1$s이(가) 파편에 맞아 죽었습니다"),
+    "death.attack.roundshift.fragment.player": ("%1$s was shredded by fragments from %2$s", "%1$s이(가) %2$s의 파편에 맞아 죽었습니다"),
 }
 
 
@@ -318,7 +325,7 @@ def icon(sil, band_key, cal_id, kind_id):
                 out.putpixel((nx, ny), (*OUT, 255))
     out.alpha_composite(img)
     # 이름표: 어두운 판 + 흰 글자 + 맨 아래 2줄 = 종류 색
-    label = CAL_TAG[cal_id] + " " + KIND_TAG[kind_id]
+    label = (CAL_TAG[cal_id] + " " + KIND_TAG[kind_id]).strip()
     if text_width(label) > N - 2 and cal_id in CAL_SHORT:
         label = CAL_SHORT[cal_id] + " " + KIND_TAG[kind_id]
     if text_width(label) > N - 2:
@@ -375,11 +382,11 @@ def icon_hd(sil, band_key, cal_id, kind_id, N=HD_N):
                     base, dark, light = CASE_COLOR[cal_id]
                 if mat in ("case", "rim") and cal_id in TWO_TONE and h < TWO_TONE[cal_id][0]:
                     base, dark, light = TWO_TONE[cal_id][1]
-                if mat == BAND_MAT[sil] or (sil == "shell" and 14 <= h < 18):
+                if band_key != "base" and (mat == BAND_MAT[sil] or (sil == "shell" and 14 <= h < 18)):
                     base = bcol; dark = shade(bcol, 0.72); light = shade(bcol, 1.25)
                     if band_key == "ap":
                         light = (85, 85, 92)
-                if sil == "shell" and mat == "hull" and (13 <= h < 13.7 or 18 <= h < 18.7):
+                if band_key != "base" and sil == "shell" and mat == "hull" and (13 <= h < 13.7 or 18 <= h < 18.7):
                     base = dark = light = (60, 14, 12)
                 if sil == "shell" and band_key == "inc" and 14 <= h < 18:
                     base, dark, light = (255, 150, 40), (200, 100, 20), (255, 200, 110)
@@ -410,7 +417,7 @@ def icon_hd(sil, band_key, cal_id, kind_id, N=HD_N):
     d.rectangle([0, (TAG_Y1 - 1) * S, R - 1, y1 - 1], fill=(*bc, 255))
     d.rectangle([0, y0, R - 1, y0 + S * 0.45], fill=(78, 80, 90, 255))          # 판 위쪽 밝은 선
     # 글자: 구경 + 종류, 판(위 6칸)에 맞게. 넘치면 줄인 구경 → 종류만
-    label = CAL_TAG[cal_id] + " " + KIND_TAG[kind_id]
+    label = (CAL_TAG[cal_id] + " " + KIND_TAG[kind_id]).strip()
     box_w, box_h = R - 2 * S, (TAG_Y1 - 1 - TAG_Y0) * S
     def fit(txt):
         for px in range(int(box_h * 1.05), 4, -1):
@@ -421,7 +428,7 @@ def icon_hd(sil, band_key, cal_id, kind_id, N=HD_N):
         return None, None
     f, bb = fit(label)
     if f is None or (bb[3] - bb[1]) < box_h * 0.62:
-        for alt in ((CAL_SHORT.get(cal_id, CAL_TAG[cal_id]) + " " + KIND_TAG[kind_id]), KIND_TAG[kind_id]):
+        for alt in [a for a in ((CAL_SHORT.get(cal_id, CAL_TAG[cal_id]) + " " + KIND_TAG[kind_id]).strip(), KIND_TAG[kind_id]) if a]:
             f2, bb2 = fit(alt)
             if f2 is not None and (bb2[3] - bb2[1]) > (0 if f is None else bb[3] - bb[1]):
                 label, f, bb = alt, f2, bb2
@@ -433,6 +440,72 @@ def icon_hd(sil, band_key, cal_id, kind_id, N=HD_N):
     d.text((tx + S * 0.25, ty + S * 0.25), label, font=f, fill=(15, 15, 18, 255))
     d.text((tx, ty), label, font=f, fill=(*TAG_TXT, 255))
     return out.resize((N, N), Image.LANCZOS)
+
+
+# ── 0.3.0(D 12-09): 탄약 작업대 제작법 ──
+# 변형탄 = 그 구경 TaCZ 기본 탄 제작법(구리 탄피 + 화약 + …)을 그대로 쓰고 종류 재료를 더함. 나오는 개수도 기본 탄과 같음.
+# 숫자는 베타용 임시(5단계 밸런스에서 팩 숫자와 같이 정함). 재료는 전부 바닐라·공통 태그라 다른 팩에서도 만들 수 있음.
+CU, GP, LAPIS, FE_NUG, FE = "#c:ingots/copper", "#c:gunpowders", "#c:gems/lapis", "#c:nuggets/iron", "#c:ingots/iron"
+# 구경: (기본 탄 재료 [(재료, 개수)], 나오는 개수, 작업대 탭) — TaCZ 1.2.0 기본 탄 제작법과 같음(.416은 TaCZ에 없어서 .338 기준)
+CAL_RECIPE = {
+    "9mm":    ([(CU, 10), (GP, 2)], 50, "pistol"),
+    "45acp":  ([(CU, 10), (GP, 2)], 30, "pistol"),
+    "magnum": ([(CU, 30), (GP, 7), (LAPIS, 5)], 36, "pistol"),
+    "57x28":  ([(CU, 15), (LAPIS, 5), (GP, 2)], 48, "pistol"),
+    "46x30":  ([(CU, 12), (GP, 2)], 48, "pistol"),
+    "300blk": ([(CU, 15), (GP, 3)], 45, "rifle"),
+    "556":    ([(CU, 15), (GP, 3)], 45, "rifle"),
+    "545":    ([(CU, 13), (GP, 3)], 45, "rifle"),
+    "58":     ([(CU, 15), (GP, 3)], 40, "rifle"),
+    "762x39": ([(CU, 15), (GP, 3)], 35, "rifle"),
+    "308":    ([(CU, 30), (GP, 10), (LAPIS, 1)], 60, "rifle"),
+    "68x51":  ([(CU, 15), (GP, 5)], 40, "rifle"),
+    "338":    ([(CU, 25), (GP, 8), (LAPIS, 4)], 18, "large"),
+    "50bmg":  ([(CU, 110), (GP, 20), (LAPIS, 12), ("#c:rods/blaze", 1)], 24, "large"),
+    "416":    ([(CU, 25), (GP, 8), (LAPIS, 4)], 18, "large"),
+    "12g":    ([(CU, 15), (GP, 6), (FE_NUG, 18)], 18, "special"),
+    "40mm":   ([(FE, 3), (CU, 9), (GP, 9)], 6, "special"),
+}
+# 종류마다 더하는 재료(같은 재료가 기본에 있으면 개수를 더함)
+KIND_RECIPE = {
+    "hp":         [(CU, 3)],                                              # 무른 구리 탄두
+    "ap":         [(FE, 4)],                                              # 철심
+    "frag":       [(FE_NUG, 9), (GP, 1)],                                 # 파편이 될 철 조각
+    "plusp":      [(GP, 3), ("#c:dusts/redstone", 2)],                    # 화약 더 많이
+    "tracer":     [("#c:dusts/glowstone", 2)],
+    "incendiary": [("minecraft:blaze_powder", 1), (GP, 2)],
+    "shot":       [(FE_NUG, 9)],
+    "slug":       [(FE, 3)],
+    "flechette":  [(FE_NUG, 12), ("minecraft:flint", 2)],
+    "buckshot":   [(FE_NUG, 18)],
+    "he":         [("minecraft:tnt", 1)],
+    "tear_gas":   [("minecraft:fermented_spider_eye", 2), ("#c:dyes/green", 1)],
+    "smoke":      [("#minecraft:coals", 3)],
+    "decoy":      [("minecraft:note_block", 1), ("#c:dusts/redstone", 2)],
+    "bleed":      [("minecraft:flint", 3), (FE_NUG, 3)],
+    "poison":     [("minecraft:spider_eye", 3)],
+    "corrosion":  [("#c:slime_balls", 3)],
+    "fear":       [("minecraft:bone", 3)],
+    "bind":       [("#c:strings", 4), ("#c:slime_balls", 1)],
+    "wither":     [("minecraft:soul_sand", 2), ("minecraft:bone_meal", 2)],
+    "weakness":   [("minecraft:fermented_spider_eye", 2)],
+}
+TAB_LANG = {"pistol": ("Variants: Pistol / PDW", "변형탄: 권총·PDW"), "rifle": ("Variants: Rifle", "변형탄: 소총"),
+            "large": ("Variants: Large caliber", "변형탄: 대구경"), "special": ("Variants: Shell / Grenade", "변형탄: 산탄·유탄")}
+
+
+def recipe(cid, kind, item, stack):
+    mats, count, tab = CAL_RECIPE[cid]
+    count = min(count, stack)   # ItemStack 형식은 한 칸 최대 개수를 넘으면 안 됨(.308 60 → 40, .50 24 → 20)
+    merged = {}
+    for m, n in mats + KIND_RECIPE[kind]:
+        merged[m] = merged.get(m, 0) + n
+    def ing(m):
+        return {"tag": m[1:]} if m.startswith("#") else {"item": m}
+    return {"type": "tacz:gun_smith_table_crafting",
+            "materials": [{"item": ing(m), "count": n} for m, n in merged.items()],
+            # TaCZ "custom" 결과 = 아무 아이템(ItemStack 형식 {"id", "count"})
+            "result": {"type": "custom", "group": f"roundshift:{tab}", "item": {"id": f"roundshift:{item}", "count": count}}}
 
 
 def w(path, data):
@@ -455,6 +528,10 @@ def main():
             ko[f"item.roundshift.{item}"] = f"{cko} {kko}"
             icon_hd(sil, bk, cid, k).save(os.path.join(A, "textures", "item", f"{item}.png")) if os.makedirs(os.path.join(A, "textures", "item"), exist_ok=True) is None else None
             w(os.path.join(A, "models", "item", f"{item}.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"roundshift:item/{item}"}})
+            w(os.path.join(D, "recipe", f"{item}.json"), recipe(cid, k, item, stack))
+        # 0.3.0: 기본탄 그림(아이템이 아니라 TaCZ 탄 칸 그림으로 씀 → 아틀라스 밖 textures/base_ammo)
+        os.makedirs(os.path.join(A, "textures", "base_ammo"), exist_ok=True)
+        icon_hd(sil, "base", cid, "base").save(os.path.join(A, "textures", "base_ammo", f"{cid}.png"))
         en[f"roundshift.caliber.{cid}"] = cen
         ko[f"roundshift.caliber.{cid}"] = cko
         # 구경 데이터: 기본탄(TaCZ 탄 id) → 이 구경의 변형탄 목록. 수치(stats)는 5단계 밸런스에서 채움
@@ -462,6 +539,9 @@ def main():
     for k, (ken, kko, _) in KINDS.items():
         en[f"roundshift.kind.{k}"] = ken
         ko[f"roundshift.kind.{k}"] = kko
+    for k, (e_, k_) in TAB_LANG.items():
+        en[f"roundshift.tab.{k}"] = e_
+        ko[f"roundshift.tab.{k}"] = k_
     for k, (e_, k_) in UI_LANG.items():
         en[k] = e_
         ko[k] = k_

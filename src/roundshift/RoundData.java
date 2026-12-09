@@ -48,7 +48,7 @@ public final class RoundData {
 
     public record Caliber(String id, List<ResourceLocation> bases, List<ResourceLocation> variants) {}
     public record Eff(ResourceLocation id, ResourceLocation fallback, int ticks, int amp) {}
-    public record Kind(String id, JsonObject modifiers, JsonObject caliberModifiers, Integer bulletAmount, List<Eff> effects, float falloff, boolean property, JsonObject area, JsonObject caliberArea, String shotNoise, double suppressorNoise, double aloneNoise) {}
+    public record Kind(String id, JsonObject modifiers, JsonObject caliberModifiers, Integer bulletAmount, List<Eff> effects, float falloff, boolean property, JsonObject area, JsonObject caliberArea, String shotNoise, double suppressorNoise, double aloneNoise, JsonObject fragment) {}
 
     private static volatile Map<String, String> rawCal = Map.of(), rawKind = Map.of();
     private static volatile Map<ResourceLocation, Caliber> byBase = Map.of();
@@ -140,7 +140,8 @@ public final class RoundData {
                         o.has("caliber_area") ? o.getAsJsonObject("caliber_area") : new JsonObject(),
                         o.has("shot_noise") ? o.get("shot_noise").getAsString() : null,
                         o.has("suppressor_noise") ? o.get("suppressor_noise").getAsDouble() : 1.0,
-                        o.has("alone_noise") ? o.get("alone_noise").getAsDouble() : 0.0));
+                        o.has("alone_noise") ? o.get("alone_noise").getAsDouble() : 0.0,
+                        o.has("fragment") ? o.getAsJsonObject("fragment") : null));
             } catch (RuntimeException ex) {
                 Roundshift.LOG.warn("[roundshift] 종류 데이터 '{}' 읽기 실패: {}", en.getKey(), ex.toString());
             }
@@ -171,6 +172,12 @@ public final class RoundData {
     }
 
     public static Kind kind(String id) { return kinds.get(id); }
+
+    /** 0.3.0: TaCZ 기본 탄 id → 구경 id(구경 데이터 base에 있을 때만) */
+    public static String baseCaliber(ResourceLocation ammo) {
+        Caliber c = ammo == null ? null : byBase.get(ammo);
+        return c == null ? null : c.id();
+    }
 
     /**
      * 0.2.1: TaCZ가 탄 정보(한 묶음 개수 등)를 찾을 때. 변형탄은 TaCZ 탄 목록에 없어서 탄 빼기·버리기가 아무것도 안 하고 끝났음

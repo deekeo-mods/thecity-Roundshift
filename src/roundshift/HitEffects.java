@@ -20,6 +20,7 @@ import java.util.Arrays;
  * <ul>
  *   <li>총알 엔티티에 쏠 때 탄 id를 적어 둠(mixin/BulletMixin) → 여기서 읽음</li>
  *   <li>관통 감쇠(pierce_falloff): 같은 총알이 두 번째·세 번째 몹을 맞힐 때마다 피해 × 값(AP, D 12-03)</li>
+ *   <li>0.3.0 분열(fragment, D 12-09): 맞은 몹 뒤쪽으로 원뿔 모양 파편 → 근처 몹에 작은 피해(유사 산탄). 파편 피해는 직접 맞는 엔티티가 없어서 다시 분열하지 않음</li>
  *   <li>상태이상(effects): 맞은 몹에 걸기. 효과가 게임에 없으면 fallback(있을 때만). 0.2.4부터 MPE 효과 탄은 MPE가 없으면 아예 꺼짐(Variants.V.enabled). 보스(c:bosses)는 안 걸림</li>
  * </ul>
  */
@@ -65,7 +66,12 @@ public final class HitEffects {
         ResourceLocation id = ammoOf(e.getSource().getDirectEntity());
         if (id == null) return;
         RoundData.Kind k = RoundData.kindOf(id);
-        if (k == null || k.effects().isEmpty()) return;
+        if (k == null) return;
+        if (k.fragment() != null && !inFrag) {
+            try { fragment(target, e.getSource().getDirectEntity(), k.fragment(), e.getOriginalDamage()); }
+            catch (RuntimeException ex) { Roundshift.LOG.warn("[roundshift] 분열 파편 실패: {}", ex.toString()); }
+        }
+        if (k.effects().isEmpty()) return;
         if (target.getType().is(Tags.EntityTypes.BOSSES)) return;
         for (RoundData.Eff f : k.effects()) {
             Holder<MobEffect> h = holder(f.id());
@@ -74,6 +80,68 @@ public final class HitEffects {
             target.addEffect(new MobEffectInstance(h, f.ticks(), f.amp()), e.getSource().getEntity());
         }
     }
+
+    private static boolean inFrag;
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> FRAGMENT =
+            net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(Roundshift.ID, "fragment"));
+
+    /**
+     * 0.3.0 분열탄: 총알이 날아가던 방향(뒤쪽)으로 원뿔 모양 파편 count줄, 길이 range칸, 반각 cone도.
+     * 줄마다 처음 닿는 살아 있는 몹 하나에 (총알 원래 피해 × damage). 블록에 막힘. 쏜 사람·플레이어·이미 맞은 몹은 제외
+     */
+    private static void fragment(LivingEntity target, Entity bullet, com.google.gson.JsonObject f, float baseDamage) {
+        if (!(target.level() instanceof net.minecraft.server.level.ServerLevel sl) || bullet == null) return;
+        int count = f.has("count") ? f.get("count").getAsInt() : 6;
+        double range = f.has("range") ? f.get("range").getAsDouble() : 4.0;
+        double cone = Math.toRadians(f.has("cone") ? f.get("cone").getAsDouble() : 35.0);
+        float dmg = baseDamage * (f.has("damage") ? f.get("damage").getAsFloat() : 0.35f);
+        if (count <= 0 || range <= 0 || dmg <= 0) return;
+        net.minecraft.world.phys.Vec3 dir = bullet.getDeltaMovement();
+        if (dir.lengthSqr() < 1e-6) dir = target.position().subtract(bullet.position());
+        if (dir.lengthSqr() < 1e-6) return;
+        dir = dir.normalize();
+        net.minecraft.world.phys.Vec3 origin = target.getBoundingBox().getCenter().add(dir.scale(target.getBbWidth() * 0.5 + 0.05));
+        // 방향에 수직인 두 축
+        net.minecraft.world.phys.Vec3 up = Math.abs(dir.y) > 0.9 ? new net.minecraft.world.phys.Vec3(1, 0, 0) : new net.minecraft.world.phys.Vec3(0, 1, 0);
+        net.minecraft.world.phys.Vec3 u = dir.cross(up).normalize(), v = dir.cross(u).normalize();
+        Entity owner = bullet instanceof net.minecraft.world.entity.projectile.Projectile p ? p.getOwner() : null;
+        net.minecraft.world.damagesource.DamageSource src = new net.minecraft.world.damagesource.DamageSource(
+                sl.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getHolderOrThrow(FRAGMENT), null, owner);
+        java.util.Set<Integer> done = new java.util.HashSet<>();
+        done.add(target.getId());
+        net.minecraft.util.RandomSource r = sl.random;
+        int hits = 0;
+        for (int i = 0; i < count; i++) {
+            double a = cone * Math.sqrt(r.nextDouble()), ph = r.nextDouble() * Math.PI * 2;
+            net.minecraft.world.phys.Vec3 d = dir.scale(Math.cos(a)).add(u.scale(Math.cos(ph) * Math.sin(a))).add(v.scale(Math.sin(ph) * Math.sin(a)));
+            net.minecraft.world.phys.Vec3 end = origin.add(d.scale(range));
+            var bh = sl.clip(new net.minecraft.world.level.ClipContext(origin, end, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, bullet));
+            if (bh.getType() != net.minecraft.world.phys.HitResult.Type.MISS) end = bh.getLocation();
+            final Entity own = owner;
+            var eh = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(sl, bullet, origin, end,
+                    new net.minecraft.world.phys.AABB(origin, end).inflate(0.5),
+                    en -> en instanceof LivingEntity le && le.isAlive() && en != own && !(en instanceof net.minecraft.world.entity.player.Player) && !done.contains(en.getId()), 0.3f);
+            if (eh != null) end = eh.getLocation();
+            // 파편 줄 표시
+            double len = end.distanceTo(origin);
+            for (double t = 0.4; t < len; t += 0.6) {
+                net.minecraft.world.phys.Vec3 pt = origin.add(d.scale(t));
+                sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, pt.x, pt.y, pt.z, 1, 0, 0, 0, 0);
+            }
+            if (eh != null && eh.getEntity() instanceof LivingEntity le) {
+                done.add(le.getId());
+                le.invulnerableTime = 0;
+                inFrag = true;
+                try { if (le.hurt(src, dmg)) hits++; } finally { inFrag = false; }
+            }
+        }
+        if (DEBUG_LOGS > 0) {
+            DEBUG_LOGS--;
+            Roundshift.LOG.info("[roundshift] 분열: 파편 {}줄, 피해 {}씩, 맞은 몹 {}", count, String.format("%.2f", dmg), hits);
+        }
+    }
+
+    private static int DEBUG_LOGS = 3;
 
     private static Holder<MobEffect> holder(ResourceLocation id) {
         if (id == null) return null;

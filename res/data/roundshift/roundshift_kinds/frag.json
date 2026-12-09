@@ -1,0 +1,16 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 0.9
+    },
+    "pierce": {
+      "function": "y = 1"
+    }
+  },
+  "fragment": {
+    "count": 6,
+    "range": 4.0,
+    "cone": 35,
+    "damage": 0.35
+  }
+}

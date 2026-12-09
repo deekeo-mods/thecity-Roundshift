@@ -1,0 +1,43 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "tag": "c:ingots/iron"
+      },
+      "count": 3
+    },
+    {
+      "item": {
+        "tag": "c:ingots/copper"
+      },
+      "count": 9
+    },
+    {
+      "item": {
+        "tag": "c:gunpowders"
+      },
+      "count": 9
+    },
+    {
+      "item": {
+        "item": "minecraft:fermented_spider_eye"
+      },
+      "count": 2
+    },
+    {
+      "item": {
+        "tag": "c:dyes/green"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "group": "roundshift:special",
+    "item": {
+      "id": "roundshift:tear_gas_40mm",
+      "count": 6
+    }
+  }
+}

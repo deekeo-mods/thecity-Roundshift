@@ -10,8 +10,7 @@ import java.lang.reflect.Method;
 /**
  * 0.2.7: 팩의 소음 시스템(Mob Senses)에 소리 알리기. Mob Senses가 없으면 바닐라 진동 이벤트만.
  * <ul>
- *   <li>아음속: 따로 할 일 없음 — Mob Senses는 총 아이템 데이터에 "subsonic" 글자가 있으면 소음기 총으로 봄(총소리 44 → 16칸).
- *       고른 탄 id(roundshift:subsonic_…)가 총 데이터에 들어가므로 자동으로 조용해짐</li>
+ *   <li>(0.3.0에서 아음속탄을 뺌. 종류 데이터 suppressor_noise·alone_noise 칸은 데이터팩용으로 남겨 둠)</li>
  *   <li>+P: 쏠 때 쏜 자리에 "explode"(48칸) 소리를 하나 더 냄 → 일반 총소리(44칸)보다 멀리 들림</li>
  *   <li>유인 유탄: 박힌 막대에서 1.5초마다 "bell_ring"(40칸) 소리</li>
  * </ul>

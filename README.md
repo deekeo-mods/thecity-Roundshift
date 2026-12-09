@@ -2,7 +2,8 @@
 
 TaCZ 총의 **변형탄** 모드 (NeoForge 1.21.1, MIT). 모드 ID `roundshift`.
 
-## 지금 버전 0.2.0
+## 지금 버전 0.3.0 (아래 목록은 0.2.0 기준, 바뀐 것은 CHANGELOG)
+- 0.3.0: 아음속탄 → 분열탄, 기본탄 그림 설정 `base_ammo_icons`, 탄약 작업대 제작법 83개 + 변형탄 탭 4개
 - 변형탄 72종 아이템 `roundshift:<종류>_<구경>` — 할로포인트·철갑·소이·아음속·+P·예광 + 구경별 특수탄(산탄·슬러그·플레셰트·최루·연막·고폭·유인 유탄) + 속성탄 5종(출혈·맹독·부식·공포·속박)
 - 구경 데이터 `data/roundshift/roundshift_calibers/<구경>.json`: `{"base": [TaCZ 기본 탄 id...], "variants": [변형탄 id...]}` — 데이터팩으로 기본 탄 id를 더하거나 바꿀 수 있음
 - 종류 데이터 `data/roundshift/roundshift_kinds/<종류>.json`: `modifiers`(TaCZ 부착물 수치 형식: damage·armor_ignore·pierce·knockback·ammo_speed·inaccuracy·ignite·explosion…), `caliber_modifiers`({"구경": {…}} 덮어쓰기), `bullet_amount`, `effects`([{id, fallback, seconds, amplifier}]), `pierce_falloff`, `property`(속성탄 = 휠 2페이지)
@@ -22,8 +23,10 @@ python3 tools/make_assets.py      # 그림·모델·이름·데이터·Variants.
 |---|---|
 | `src/roundshift/Roundshift.java` | 시작점, 아이템·창작 탭 등록, 변형탄 아이템(TaCZ 탄으로 동작, 설명칸: 구경·종류) |
 | `src/roundshift/RoundData.java` | 구경·종류 데이터 읽기·보내기, 총에 고른 탄, 서버 탄 바꾸기, TaCZ 부착물 계산에 수치 넣기 |
-| `src/roundshift/HitEffects.java` | 맞았을 때: 관통 감쇠, 상태이상(보스 제외) |
+| `src/roundshift/HitEffects.java` | 맞았을 때: 관통 감쇠, 분열 파편(0.3.0), 상태이상(보스 제외) |
+| `src/roundshift/Workbench.java` | 탄약 작업대 변형탄 탭 4개(0.3.0) |
+| `src/roundshift/client/BaseAmmoIcons.java` | TaCZ 기본 탄 인벤토리 아이콘 → Roundshift 그림(설정 `base_ammo_icons`, 0.3.0) |
 | `src/roundshift/client/WheelClient.java` · `WheelScreen.java` | R 짧게/꾹, 원형 휠 2페이지 |
 | `src/roundshift/mixin/*` | TaCZ에 끼어드는 곳: 탄·탄박스 판정, 탄 아이템 만들기, 탄 빼기·버리기, 부착물 계산, 총알 표시, 펠릿 수, 총 이름, 설명칸, R 키 |
 | `src/roundshift/Variants.java` | 변형탄 목록(스크립트가 만듦) |
-| `tools/make_assets.py` | 목록 표(구경·종류·한 칸 개수)·그림·모델·한/영 이름·구경 데이터 |
+| `tools/make_assets.py` | 목록 표(구경·종류·한 칸 개수)·그림·모델·한/영 이름·구경 데이터·기본탄 그림·작업대 제작법(0.3.0) |

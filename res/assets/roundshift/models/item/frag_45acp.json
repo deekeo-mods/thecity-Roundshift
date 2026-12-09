@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "roundshift:item/subsonic_9mm"
+    "layer0": "roundshift:item/frag_45acp"
   }
 }

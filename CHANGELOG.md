@@ -1,5 +1,12 @@
 # Roundshift 변경 기록
 
+## 0.3.0 (2026-12-09) — 배포 준비
+- **아음속탄 빼고 분열탄**(D: 아음속은 체감이 어려움, .300 BLK는 원래 아음속탄이라 겹침): `frag_9mm`·`frag_45acp`·`frag_300blk`. 맞은 몹 뒤쪽(총알이 날아가던 방향)으로 원뿔 모양 파편 6줄(길이 4칸, 반각 35°) → 줄마다 처음 닿는 몹 하나에 총알 원래 피해 × 0.35. 블록에 막힘, 쏜 사람·플레이어·이미 맞은 몹 제외, 파편은 다시 분열 안 함. 새 피해 종류 `roundshift:fragment`(투사체 태그). 종류 데이터 `fragment: {count, range, cone, damage}`. 숫자 임시. 그림 = 하늘색 띠 + "FRAG"
+- **기본탄 그림 바꾸기(설정)**: `config/roundshift.properties`에 `base_ammo_icons=true`(기본) — 구경 데이터 `base`에 있는 TaCZ 기본 탄의 **인벤토리 아이콘**을 Roundshift 그림으로(`textures/base_ammo/<구경>.png`, 변형탄과 같은 스크립트, 종류 색 없이 구경 글자만). `false`면 TaCZ 그림. 손·바닥 모습은 TaCZ 3D 그대로. 옛 설정 파일에는 줄을 자동으로 덧붙임
+- **탄약 작업대 제작법 83개** `data/roundshift/recipe/<변형탄>.json`(`tacz:gun_smith_table_crafting`): 그 구경 TaCZ 기본 탄 제작법(구리 탄피 + 화약 …)에 종류 재료를 더함(HP 구리 · AP 철 · 분열 철 조각 · +P 화약·레드스톤 · 예광 발광석 가루 · 소이 블레이즈 가루 · 고폭 TNT · 최루 발효 거미 눈 · 연막 석탄 · 유인 소리 블록 · 속성탄 각자 재료). 나오는 개수 = 기본 탄과 같음(한 칸 최대를 넘으면 그 수까지). 재료는 바닐라·`c:` 태그만
+- **탄약 작업대에 변형탄 탭 4개**(권총·PDW / 소총 / 대구경 / 산탄·유탄): 탄 탭(`tacz:ammo` 또는 `tacz:pd_cartridges`)이 있는 작업대에만 뒤에 붙임(새 `WorkbenchTabsMixin` → `BlockData.getTabs`)
+- 새 믹스인: `AmmoRendererMixin`·`AmmoSlotTextureMixin`(클라이언트), `WorkbenchTabsMixin`
+
 ## 0.2.13 (2026-12-05)
 - **탄 그림 32×32 → 256×256**(D: 더 고퀄): 모양·색·실제 치수 규칙은 그대로, 512로 매끈하게 그려 256으로 줄임 — 둥근 명암(왼쪽 밝게, 오른쪽 어둡게, 하이라이트 줄)·테두리, 이름표 글자는 DejaVu Sans Condensed Bold(넘치면 줄인 구경 → 종류만)
 

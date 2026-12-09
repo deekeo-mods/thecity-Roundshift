@@ -1,0 +1,43 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "tag": "c:ingots/iron"
+      },
+      "count": 3
+    },
+    {
+      "item": {
+        "tag": "c:ingots/copper"
+      },
+      "count": 9
+    },
+    {
+      "item": {
+        "tag": "c:gunpowders"
+      },
+      "count": 9
+    },
+    {
+      "item": {
+        "item": "minecraft:note_block"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "tag": "c:dusts/redstone"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "group": "roundshift:special",
+    "item": {
+      "id": "roundshift:decoy_40mm",
+      "count": 6
+    }
+  }
+}

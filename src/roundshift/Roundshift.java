@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Roundshift — TaCZ 총의 변형탄(할로포인트·철갑·소이·아음속·+P·예광·구경별 특수탄·속성탄).
+ * Roundshift — TaCZ 총의 변형탄(할로포인트·철갑·소이·분열·+P·예광·구경별 특수탄·속성탄).
  * 0.1.0: 변형탄 아이템(roundshift:&lt;종류&gt;_&lt;구경&gt;)과 구경 데이터.
  * 0.2.0: 총에 넣고 쏘기 — R 꾹 휠(속성탄은 2페이지), 장전·탄 빼기·버리기, 사격 수치(종류 데이터), 맞으면 상태이상·AP 관통 감쇠.
  *        변형탄 아이템이 TaCZ 탄(IAmmo)으로 동작함.
@@ -28,7 +28,7 @@ import java.util.Map;
 @Mod(Roundshift.ID)
 public final class Roundshift {
     public static final String ID = "roundshift";
-    public static final String VERSION = "0.2.13";
+    public static final String VERSION = "0.3.0";
     public static final Logger LOG = LogUtils.getLogger();
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
