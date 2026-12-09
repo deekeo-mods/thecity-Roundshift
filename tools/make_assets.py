@@ -770,14 +770,14 @@ def _real_mat(mat, cal_id, h, sil, band_key, tipzone):
     if mat in ("case", "rim") and cal_id in TWO_TONE and h < TWO_TONE[cal_id][0]:
         base = TWO_TONE[cal_id][1][0]
     if band_key != "base" and (tipzone or (sil == "shell" and 14 <= h < 18)):
-        base = (38, 38, 42) if band_key == "ap" else _tone(BAND[band_key], 0.7, 0.82)   # 페인트 톤
+        base = (38, 38, 42) if band_key == "ap" else _tone(BAND[band_key], 0.85, 0.9)   # 페인트 톤(32칸에서도 보이게 조금만 낮춤)
         metal = band_key == "ap"
     if mat == "hull":
         base = _tone(base, 0.8, 0.8)
     return base, metal
 
 
-def icon_real2(sil, band_key, cal_id, kind_id, N=HD_N):
+def icon_real2(sil, band_key, cal_id, kind_id, N=HD_N, tex=1.0, label=True):
     import numpy as np, zlib
     from PIL import ImageDraw, ImageFont
     from scipy import ndimage
@@ -867,17 +867,17 @@ def icon_real2(sil, band_key, cal_id, kind_id, N=HD_N):
                 col[idx[:, 0], idx[:, 1]] = c
                 metal_m[idx[:, 0], idx[:, 1]] = met
         # 금속 반사(스튜디오 조명): 밝은 줄 · 넓은 반사 · 어두운 반사 띠 · 두 번째 밝은 줄 · 가장자리 어둡게
-        kw = k + 0.012 * wob[Yc]
+        kw = k + 0.012 * tex * wob[Yc]
         sharp = np.exp(-((kw + 0.5) / 0.09) ** 2)
         soft = np.exp(-((kw + 0.3) / 0.32) ** 2)
         darkb = np.exp(-((kw - 0.18) / 0.16) ** 2)
         second = np.exp(-((kw - 0.66) / 0.1) ** 2)
         edge = np.clip((np.abs(k) - 0.78) / 0.22, 0, 1) ** 1.5
         mt = metal_m.astype(np.float32)
-        mult = 1 + mt * (0.2 * soft - 0.3 * darkb + 0.14 * second) + (1 - mt) * (0.1 * soft - 0.12 * darkb) - 0.45 * edge
-        mult *= 1 + 0.012 * fine + mt * 0.01 * brush - 0.04 * np.clip(blot - 1.0, 0, 2)
+        mult = 1 + mt * (0.2 * soft - 0.3 * tex * darkb + 0.14 * tex * second) + (1 - mt) * (0.1 * soft - 0.12 * tex * darkb) - 0.45 * edge
+        mult *= 1 + 0.012 * tex * fine + mt * 0.01 * tex * brush - 0.04 * tex * np.clip(blot - 1.0, 0, 2)
         col = col * mult[..., None]
-        spec = (mt * 0.75 + (1 - mt) * 0.3) * sharp * (1 - edge)
+        spec = (mt * (0.75 if tex >= 1 else 0.35) + (1 - mt) * 0.3 * min(1, tex + 0.5)) * sharp * (1 - edge)
         col = col + (255 - col) * spec[..., None]
         # 림·추출 홈·탄피 입구 · 림 쪽 그을음
         if sil in ("rifle", "pistol", "large"):
@@ -886,7 +886,7 @@ def icon_real2(sil, band_key, cal_id, kind_id, N=HD_N):
             col[(hh < 1.0)] *= 0.82
             mouth = (hh < tip0) & (hh > tip0 - 0.35)
             col[mouth] *= 0.78
-            soot = np.clip(1 - hh / 3.0, 0, 1) * 0.18
+            soot = np.clip(1 - hh / 3.0, 0, 1) * 0.08
             col *= (1 - soot)[..., None]
         if sil == "shell":
             col[(hh >= 13) & (hh < 13.5)] *= 0.55              # 쉘 접힘 줄
@@ -905,6 +905,21 @@ def icon_real2(sil, band_key, cal_id, kind_id, N=HD_N):
     img[..., :3] = np.where(alpha[..., None] > 0, rgb, 0)
     img[..., 3] = a_out * 255
     out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGBA")
+    # 0.3.5(D 12-09): 탄은 32칸 픽셀로(면적 평균 → 알파는 3단계로 또렷하게) → 다시 키움. 이름표는 아래에서 큰 해상도로 그림
+    # 그림자는 32칸에서 다시 만듦(흐린 테두리 없이 오른쪽 아래 한 칸)
+    bullets = Image.fromarray(np.where(alpha[..., None] > 0, np.clip(img, 0, 255), 0).astype(np.uint8), "RGBA")
+    small = np.array(bullets.resize((32, 32), Image.BOX)).astype(np.float32)
+    solid = small[..., 3] >= 128
+    pxa = np.zeros((32, 32, 4), np.float32)
+    sh = np.zeros((32, 32), bool)
+    sh[1:, 1:] = solid[:-1, :-1]
+    sh &= ~solid
+    pxa[sh] = (20, 16, 14, 110)
+    pxa[solid, :3] = small[solid, :3]
+    pxa[solid, 3] = 255
+    out = Image.fromarray(np.clip(pxa, 0, 255).astype(np.uint8), "RGBA").resize((R, R), Image.NEAREST)
+    if not label:
+        return out.resize((N, N), Image.BOX)
     d = ImageDraw.Draw(out)
     # 이름표: 테두리 줄 → 어두운 판 → 맨 아래 2칸 종류 색
     y0, y1 = TAG_Y0 * S, (TAG_Y1 + 1) * S
@@ -939,6 +954,43 @@ def icon_real2(sil, band_key, cal_id, kind_id, N=HD_N):
     return out.resize((N, N), Image.LANCZOS)
 
 
+# ── 0.3.5(D 12-09): 32칸 + 질감 줄임 — 0.3.4의 줄무늬·반사 띠가 오히려 장난감 같음 ──
+# 탄은 256으로 깔끔하게 그린 뒤 32칸으로 줄임(어두운 반사 띠·두 번째 줄·잔무늬·얼룩 끔, 반사 줄 약하게), 이름표는 32칸 픽셀 글자(icon_px와 같음)
+def icon_32(sil, band_key, cal_id, kind_id):
+    N = 32
+    img = icon_real2(sil, band_key, cal_id, kind_id, N=256, tex=0.0, label=False).resize((N, N), Image.LANCZOS)
+    # 가장자리 반투명 정리: 탄 몸은 불투명, 그림자는 반투명으로 남김
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            r, g, b, a = px[x, y]
+            if a < 28:
+                px[x, y] = (0, 0, 0, 0)
+    out = img
+    line = (120, 122, 130) if band_key == "base" else ((22, 22, 24) if band_key == "ap" else _tone(BAND[band_key], 0.7, 0.82))
+    line = tuple(int(c) for c in line)
+    for y in range(PX_TAG_Y0 - 1, PX_TAG_Y1 + 2):
+        for x in range(N):
+            if y == PX_TAG_Y0 - 1 or y == PX_TAG_Y1 + 1:
+                c = PX_OUT
+            elif y == PX_TAG_Y0:
+                c = PX_TAG_TOP
+            elif y >= PX_TAG_Y1 - 1:
+                c = line
+            else:
+                c = PX_TAG_BG
+            out.putpixel((x, y), (*c, 255))
+    label = (CAL_TAG[cal_id] + " " + KIND_TAG[kind_id]).strip()
+    if text_width(label) > N and cal_id in CAL_SHORT:
+        label = (CAL_SHORT[cal_id] + " " + KIND_TAG[kind_id]).strip()
+    if text_width(label) > N:
+        label = (CAL_TAG[cal_id].replace(".", "") + " " + KIND_TAG[kind_id]).strip()
+    if text_width(label) > N:
+        label = KIND_TAG[kind_id] or CAL_TAG[cal_id]
+    draw_text(out, label, max(0, (N - text_width(label)) // 2), PX_TAG_Y0 + 1, PX_TAG_TXT)
+    return out
+
+
 def w(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
@@ -957,12 +1009,12 @@ def main():
             vlist.append(f"roundshift:{item}")
             en[f"item.roundshift.{item}"] = f"{cen} {ken}"
             ko[f"item.roundshift.{item}"] = f"{cko} {kko}"
-            icon_real2(sil, bk, cid, k).save(os.path.join(A, "textures", "item", f"{item}.png")) if os.makedirs(os.path.join(A, "textures", "item"), exist_ok=True) is None else None
+            icon_32(sil, bk, cid, k).save(os.path.join(A, "textures", "item", f"{item}.png")) if os.makedirs(os.path.join(A, "textures", "item"), exist_ok=True) is None else None
             w(os.path.join(A, "models", "item", f"{item}.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"roundshift:item/{item}"}})
             w(os.path.join(D, "recipe", f"{item}.json"), recipe(cid, k, item, stack))
         # 0.3.0: 기본탄 그림(아이템이 아니라 TaCZ 탄 칸 그림으로 씀 → 아틀라스 밖 textures/base_ammo)
         os.makedirs(os.path.join(A, "textures", "base_ammo"), exist_ok=True)
-        icon_real2(sil, "base", cid, "base").save(os.path.join(A, "textures", "base_ammo", f"{cid}.png"))
+        icon_32(sil, "base", cid, "base").save(os.path.join(A, "textures", "base_ammo", f"{cid}.png"))
         en[f"roundshift.caliber.{cid}"] = cen
         ko[f"roundshift.caliber.{cid}"] = cko
         # 구경 데이터: 기본탄(TaCZ 탄 id) → 이 구경의 변형탄 목록. 수치(stats)는 5단계 밸런스에서 채움
@@ -1009,7 +1061,7 @@ public final class Variants {{
     # 미리보기 시트
     sheet = Image.new("RGBA", (64 * 12, 64 * ((len(variants) + 11) // 12)), (139, 139, 139, 255))
     for n, (i, *_r) in enumerate(variants):
-        im = Image.open(os.path.join(A, "textures", "item", f"{i}.png")).resize((64, 64), Image.LANCZOS)
+        im = Image.open(os.path.join(A, "textures", "item", f"{i}.png")).resize((64, 64), Image.NEAREST)
         sheet.alpha_composite(im, ((n % 12) * 64, (n // 12) * 64))
     sheet.save(os.path.join(ROOT, "tools", "preview_sheet.png"))
     print(len(variants), "variants")
