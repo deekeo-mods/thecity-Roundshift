@@ -13,7 +13,7 @@ D = os.path.join(ROOT, "res", "data", "roundshift")
 CALIBERS = [
     ("9mm",    "9mm",       "9mm",       ["tacz:9mm"],         "pistol",  99, ["hp", "ap", "frag", "plusp", "bleed", "poison", "fear", "wither", "weakness"]),
     ("45acp",  ".45 ACP",   ".45 ACP",   ["tacz:45acp"],       "pistol",  80, ["hp", "ap", "frag", "plusp", "bleed", "bind", "weakness"]),
-    ("magnum", "Magnum",    "매그넘",     ["tacz:50ae"],        "pistol",  40, ["hp", "shot"]),
+    ("magnum", ".50 AE",    ".50 AE",     ["tacz:50ae"],        "pistol",  40, ["hp", "shot"]),
     ("300blk", ".300 BLK",  ".300 BLK",  ["tacz:300blk"],      "rifle",   60, ["frag", "ap"]),
     ("57x28",  "5.7x28",    "5.7x28",    ["tacz:57x28"],       "pistol",  99, ["hp", "ap"]),
     ("46x30",  "4.6x30",    "4.6x30",    ["tacz:46x30"],       "pistol",  99, ["hp", "ap"]),
@@ -65,7 +65,7 @@ BAND = {"hp": (236, 200, 40), "ap": (40, 40, 44), "inc": (205, 45, 40), "frag": 
         "plusp": (250, 215, 90), "tracer": (255, 90, 190), "decoy": (120, 80, 45),
         # 0.2.2(D 12-03 19:53): 특수탄끼리 구분 — 슬러그 남색 · 플레셰트 연두 · 40mm 산탄 남색 · 최루 초록 · 연막 회색
         "slug": (45, 65, 170), "flec": (190, 230, 40), "buck": (45, 65, 170), "gas": (60, 190, 60), "smoke": (115, 115, 120),
-        "wither": (75, 55, 80), "weak": (110, 125, 165),
+        "wither": (75, 55, 80), "weak": (190, 150, 240),   # 0.3.1(D 12-09): 속박 청록과 헷갈려서 회청색 → 연보라
         # 0.3.0: 기본탄 그림(TaCZ 기본 탄 아이콘 대신, 설정 base_ammo_icons) — 종류 색 없이 이름표 아래 줄만 회색
         "base": (105, 105, 112)}
 
@@ -195,10 +195,10 @@ FONT = {
     "U": ["#.#", "#.#", "#.#", "#.#", "###"], "V": ["#.#", "#.#", "#.#", "#.#", ".#."], "W": ["#...#", "#...#", "#.#.#", "##.##", "#...#"],
     "X": ["#.#", "#.#", ".#.", "#.#", "#.#"], "Y": ["#.#", "#.#", ".#.", ".#.", ".#."], "+": ["...", ".#.", "###", ".#.", "..."], " ": [".", ".", ".", ".", "."],
 }
-CAL_TAG = {"9mm": "9MM", "45acp": ".45", "magnum": "MAG", "300blk": ".300", "57x28": "5.7", "46x30": "4.6", "556": "5.56",
+CAL_TAG = {"9mm": "9MM", "45acp": ".45", "magnum": ".50AE", "300blk": ".300", "57x28": "5.7", "46x30": "4.6", "556": "5.56",
            "545": "5.45", "58": "5.8", "762x39": "7.62", "308": ".308", "68x51": "6.8", "338": ".338", "50bmg": ".50",
            "416": ".416", "12g": "12G", "40mm": "40MM", "arrow": "ARW"}
-CAL_SHORT = {"9mm": "9", "40mm": "40", "magnum": "M", "12g": "12"}   # 이름표가 넘칠 때 줄인 구경
+CAL_SHORT = {"9mm": "9", "40mm": "40", "magnum": "AE", "12g": "12"}   # 이름표가 넘칠 때 줄인 구경
 KIND_TAG = {"hp": "HP", "ap": "AP", "incendiary": "INC", "frag": "FRAG", "shot": "SHOT", "slug": "SLUG", "flechette": "FLEC",
             "buckshot": "BUCK", "tear_gas": "GAS", "smoke": "SMK", "he": "HE", "explosive": "EXP", "bleed": "BLD", "poison": "VEN",
             "corrosion": "COR", "fear": "FEAR", "bind": "BIND", "plusp": "+P", "tracer": "TRC", "decoy": "DCY", "wither": "WTH", "weakness": "WEAK", "base": ""}
@@ -261,6 +261,10 @@ UI_LANG = {
     "screen.roundshift.pierce": ("Pierce", "관통"),
     "screen.roundshift.head": ("Headshot", "헤드샷"),
     "screen.roundshift.blast": ("Blast / radius", "폭발 / 범위"),
+    # 0.3.1 JEI: 변형탄 → 쓸 수 있는 총
+    "jei.roundshift.variant_guns": ("Guns for this round", "이 탄을 쓰는 총"),
+    "jei.roundshift.guns_count": ("%s guns", "총 %s정"),
+    "jei.roundshift.page": ("Page %s/%s", "%s/%s쪽"),
     # 0.3.0 분열탄 파편 피해(damage_type roundshift:fragment)
     "death.attack.roundshift.fragment": ("%1$s was shredded by fragments", "%1$s이(가) 파편에 맞아 죽었습니다"),
     "death.attack.roundshift.fragment.player": ("%1$s was shredded by fragments from %2$s", "%1$s이(가) %2$s의 파편에 맞아 죽었습니다"),

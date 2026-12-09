@@ -173,6 +173,9 @@ public final class RoundData {
 
     public static Kind kind(String id) { return kinds.get(id); }
 
+    /** 0.3.1: 구경 id → 구경 데이터(서버에서 받기 전이면 null) */
+    public static Caliber caliberById(String id) { return byId.get(id); }
+
     /** 0.3.0: TaCZ 기본 탄 id → 구경 id(구경 데이터 base에 있을 때만) */
     public static String baseCaliber(ResourceLocation ammo) {
         Caliber c = ammo == null ? null : byBase.get(ammo);
