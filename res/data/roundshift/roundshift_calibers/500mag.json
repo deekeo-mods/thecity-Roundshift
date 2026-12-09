@@ -1,0 +1,10 @@
+{
+  "base": [
+    "tacz:500mag"
+  ],
+  "variants": [
+    "roundshift:hp_500mag",
+    "roundshift:ap_500mag",
+    "roundshift:plusp_500mag"
+  ]
+}

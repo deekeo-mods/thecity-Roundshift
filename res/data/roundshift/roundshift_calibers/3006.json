@@ -1,0 +1,11 @@
+{
+  "base": [
+    "tacz:30_06"
+  ],
+  "variants": [
+    "roundshift:hp_3006",
+    "roundshift:ap_3006",
+    "roundshift:incendiary_3006",
+    "roundshift:tracer_3006"
+  ]
+}

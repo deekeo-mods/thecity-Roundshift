@@ -1,0 +1,25 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "tag": "c:ingots/copper"
+      },
+      "count": 23
+    },
+    {
+      "item": {
+        "tag": "c:gunpowders"
+      },
+      "count": 6
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "group": "roundshift:rifle",
+    "item": {
+      "id": "roundshift:hp_3006",
+      "count": 32
+    }
+  }
+}

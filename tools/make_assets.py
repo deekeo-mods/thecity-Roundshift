@@ -26,6 +26,15 @@ CALIBERS = [
     ("338",    ".338",      ".338",      ["tacz:338"],         "large",   20, ["ap", "incendiary", "corrosion"]),
     ("50bmg",  ".50 BMG",   ".50 BMG",   ["tacz:50bmg"],       "large",   20, ["ap", "incendiary", "he", "tracer", "corrosion"]),
     ("416",    ".416",      ".416",      ["tacz:416barrett"],  "large",   20, ["ap", "incendiary"]),
+    # 0.3.2(D 12-09): TaCZ 기본 총기팩의 나머지 구경 8개(우리 팩은 꺼 두지만 다른 팩은 씀)
+    ("357mag", ".357 Magnum", ".357 매그넘", ["tacz:357mag"], "pistol", 48, ["hp", "ap", "frag", "plusp", "bleed", "weakness"]),
+    ("500mag", ".500 Magnum", ".500 매그넘", ["tacz:500mag"], "pistol", 42, ["hp", "ap", "plusp"]),
+    ("762x25", "7.62x25",   "7.62x25",   ["tacz:762x25"],      "pistol",  60, ["hp", "ap", "frag"]),
+    ("22wmr",  ".22 WMR",   ".22 WMR",   ["tacz:22wmr"],       "pistol",  64, ["hp", "frag"]),
+    ("3006",   ".30-06",    ".30-06",    ["tacz:30_06"],       "rifle",   36, ["hp", "ap", "incendiary", "tracer"]),
+    ("4570",   ".45-70",    ".45-70",    ["tacz:45_70"],       "rifle",   48, ["hp", "ap", "incendiary"]),
+    ("762x54", "7.62x54R",  "7.62x54R",  ["tacz:762x54"],      "rifle",   60, ["hp", "ap", "incendiary", "tracer", "corrosion"]),
+    ("792x57", "7.92x57",   "7.92x57",   ["tacz:792x57"],      "rifle",   36, ["hp", "ap", "incendiary"]),
     ("12g",    "12 Gauge",  "12게이지",   ["tacz:12g"],         "shell",   30, ["slug", "flechette", "incendiary", "poison", "fear", "bind", "wither", "weakness"]),
     ("40mm",   "40mm",      "40mm",      ["tacz:40mm"],        "grenade", 20, ["he", "buckshot", "incendiary", "tear_gas", "smoke", "decoy", "fear", "bind", "weakness"]),
 ]
@@ -107,7 +116,10 @@ CASE_COLOR = {"545": ((112, 128, 78), (80, 92, 55), (150, 166, 110)),
               "45acp": ((196, 198, 204), (140, 142, 150), (232, 234, 240)),
               "46x30": ((190, 112, 72), (140, 78, 48), (228, 150, 110)),
               "416": ((178, 135, 55), (130, 95, 35), (215, 175, 95)),
-              "40mm": ((172, 176, 182), (120, 124, 130), (215, 218, 222))}
+              "40mm": ((172, 176, 182), (120, 124, 130), (215, 218, 222)),
+              # 0.3.2: .500 니켈 도금, 7.62x54R 칠한 강철(회녹색)
+              "500mag": ((196, 198, 204), (140, 142, 150), (232, 234, 240)),
+              "762x54": ((128, 136, 112), (90, 96, 78), (170, 178, 150))}
 # 6.8x51(실제 하이브리드 탄피): 아랫부분 강철 + 윗부분 황동
 TWO_TONE = {"68x51": (9, ((150, 155, 162), (105, 110, 118), (195, 200, 208)))}
 # ── 0.2.6(D 12-03 20:29): 실제 크기 맞추기 ──
@@ -133,12 +145,25 @@ REAL = {  # oal, case, rim, body0, body1, sh0, sh1, neck, bullet, nose
     "338":    (93.5, 69.2, 14.93, 14.91, 13.82, 54.6, 60.0, 9.4, 8.6, "sharp"),
     "416":    (116.0, 83.3, 20.4, 20.4, 18.9, 66.0, 72.0, 11.6, 10.6, "sharp"),
     "50bmg":  (138.0, 99.3, 20.4, 20.4, 18.9, 78.0, 85.0, 14.2, 13.0, "ogive"),
+    # 0.3.2: 추가 8구경
+    "357mag": (40.0, 33.0, 11.2, 9.6, 9.6, None, None, None, 9.1, "flat"),
+    "500mag": (57.2, 41.3, 14.2, 13.4, 13.4, None, None, None, 12.7, "flat"),
+    "762x25": (34.9, 25.1, 9.98, 9.8, 9.5, 20.0, 22.0, 8.5, 7.85, "round"),
+    "22wmr":  (34.0, 26.8, 7.5, 6.1, 6.1, None, None, None, 5.7, "round"),
+    "3006":   (84.8, 63.3, 12.0, 11.95, 11.2, 49.5, 53.6, 8.6, 7.82, "ogive"),
+    "4570":   (64.8, 53.5, 15.2, 12.7, 12.2, None, None, None, 11.6, "flat"),
+    "762x54": (77.2, 53.6, 14.5, 12.4, 11.6, 45.0, 48.0, 8.5, 7.92, "sharp"),
+    "792x57": (82.0, 57.0, 12.0, 11.95, 11.1, 45.5, 49.5, 9.1, 8.2, "ogive"),
 }
 GROUP = {**{c: (0.489, 1.15, 21) for c in ("9mm", "45acp", "magnum", "57x28", "46x30")},
          **{c: (0.366, 1.35, 26) for c in ("300blk", "556", "545", "58", "762x39", "308", "68x51")},
-         **{c: (0.188, 1.6, 26) for c in ("338", "416", "50bmg")}}
+         **{c: (0.188, 1.6, 26) for c in ("338", "416", "50bmg")},
+         # 0.3.2: 추가 구경 — 권총 묶음 배율, 긴 것은 32칸에 들어가게 따로 줄임
+         **{c: (0.489, 1.15, 21) for c in ("357mag", "762x25", "22wmr")}, "500mag": (0.37, 1.15, 21),
+         "4570": (0.366, 1.35, 26), "762x54": (0.33, 1.35, 26), "3006": (0.30, 1.4, 26), "792x57": (0.31, 1.4, 26)}
 STAND_OF = {"9mm": [7, 16, 25], "45acp": [6, 16, 26], "magnum": [6, 16, 26], "57x28": [8, 16, 24], "46x30": [8, 16, 24],
-            "50bmg": [10, 22], "416": [10, 22], "338": [7, 16, 25]}
+            "50bmg": [10, 22], "416": [10, 22], "338": [7, 16, 25],
+            "357mag": [6, 16, 26], "500mag": [6.5, 16, 25.5], "762x25": [7, 16, 25], "22wmr": [8, 16, 24], "4570": [6.5, 16, 25.5]}
 
 
 def real_profile(cid):
@@ -193,12 +218,14 @@ FONT = {
     "N": ["##.", "#.#", "#.#", "#.#", "#.#"], "O": [".#.", "#.#", "#.#", "#.#", ".#."], "P": ["##.", "#.#", "##.", "#..", "#.."],
     "R": ["##.", "#.#", "##.", "#.#", "#.#"], "S": [".##", "#..", ".#.", "..#", "##."], "T": ["###", ".#.", ".#.", ".#.", ".#."],
     "U": ["#.#", "#.#", "#.#", "#.#", "###"], "V": ["#.#", "#.#", "#.#", "#.#", ".#."], "W": ["#...#", "#...#", "#.#.#", "##.##", "#...#"],
-    "X": ["#.#", "#.#", ".#.", "#.#", "#.#"], "Y": ["#.#", "#.#", ".#.", ".#.", ".#."], "+": ["...", ".#.", "###", ".#.", "..."], " ": [".", ".", ".", ".", "."],
+    "X": ["#.#", "#.#", ".#.", "#.#", "#.#"], "Y": ["#.#", "#.#", ".#.", ".#.", ".#."], "+": ["...", ".#.", "###", ".#.", "..."], "-": ["..", "..", "##", "..", ".."], " ": [".", ".", ".", ".", "."],
 }
 CAL_TAG = {"9mm": "9MM", "45acp": ".45", "magnum": ".50AE", "300blk": ".300", "57x28": "5.7", "46x30": "4.6", "556": "5.56",
            "545": "5.45", "58": "5.8", "762x39": "7.62", "308": ".308", "68x51": "6.8", "338": ".338", "50bmg": ".50",
-           "416": ".416", "12g": "12G", "40mm": "40MM", "arrow": "ARW"}
-CAL_SHORT = {"9mm": "9", "40mm": "40", "magnum": "AE", "12g": "12"}   # 이름표가 넘칠 때 줄인 구경
+           "416": ".416", "12g": "12G", "40mm": "40MM", "arrow": "ARW",
+           "357mag": ".357", "500mag": ".500", "762x25": "7.62T", "22wmr": ".22", "3006": "30-06", "4570": "45-70",
+           "762x54": "7.62R", "792x57": "7.92"}
+CAL_SHORT = {"9mm": "9", "40mm": "40", "magnum": "AE", "12g": "12", "762x25": "TT", "3006": "3006", "4570": "4570", "762x54": "54R", "357mag": "357", "500mag": "500"}   # 이름표가 넘칠 때 줄인 구경
 KIND_TAG = {"hp": "HP", "ap": "AP", "incendiary": "INC", "frag": "FRAG", "shot": "SHOT", "slug": "SLUG", "flechette": "FLEC",
             "buckshot": "BUCK", "tear_gas": "GAS", "smoke": "SMK", "he": "HE", "explosive": "EXP", "bleed": "BLD", "poison": "VEN",
             "corrosion": "COR", "fear": "FEAR", "bind": "BIND", "plusp": "+P", "tracer": "TRC", "decoy": "DCY", "wither": "WTH", "weakness": "WEAK", "base": ""}
@@ -467,6 +494,14 @@ CAL_RECIPE = {
     "338":    ([(CU, 25), (GP, 8), (LAPIS, 4)], 18, "large"),
     "50bmg":  ([(CU, 110), (GP, 20), (LAPIS, 12), ("#c:rods/blaze", 1)], 24, "large"),
     "416":    ([(CU, 25), (GP, 8), (LAPIS, 4)], 18, "large"),
+    "357mag": ([(CU, 25), (GP, 6)], 48, "pistol"),
+    "500mag": ([(CU, 40), (GP, 10), (LAPIS, 5)], 32, "pistol"),
+    "762x25": ([(CU, 10), (GP, 2)], 45, "pistol"),
+    "22wmr":  ([(CU, 10), (GP, 2)], 100, "pistol"),
+    "3006":   ([(CU, 20), (GP, 6)], 32, "rifle"),
+    "4570":   ([(CU, 30), (GP, 7), (LAPIS, 5)], 36, "rifle"),
+    "762x54": ([(CU, 25), (GP, 8)], 60, "rifle"),
+    "792x57": ([(CU, 20), (GP, 6)], 48, "rifle"),
     "12g":    ([(CU, 15), (GP, 6), (FE_NUG, 18)], 18, "special"),
     "40mm":   ([(FE, 3), (CU, 9), (GP, 9)], 6, "special"),
 }
@@ -512,6 +547,101 @@ def recipe(cid, kind, item, stack):
             "result": {"type": "custom", "group": f"roundshift:{tab}", "item": {"id": f"roundshift:{item}", "count": count}}}
 
 
+# ── 0.3.2(D 12-09): 32×32 픽셀 그림(사실풍) ──
+# 256 매끈한 그림이 TaCZ·총기팩의 사실적인 픽셀 그림 사이에서 '애니풍'으로 튀어서 32칸 픽셀로 돌아옴.
+# 표절 방지(TaCZ 그림은 CC BY-NC-ND 4.0): TaCZ 그림 파일·색 값·이름표 배치를 쓰지 않음.
+#   색 = 우리 재질 색(MAT·CASE_COLOR)에서 5단 명암을 계산, 이름표 = 우리 0.1.0 디자인(아래쪽 판 + 맨 아래 종류 색 줄), 글꼴 = 우리 3×5 FONT.
+PX_OUT = (34, 30, 30)
+PX_TAG_BG, PX_TAG_TOP, PX_TAG_TXT = (52, 54, 62), (84, 87, 98), (240, 240, 240)
+PX_TAG_Y0, PX_TAG_Y1 = 23, 30            # 이름표 판(포함), 맨 아래 2줄(29·30) = 종류 색
+PX_WIDE = 1.3                            # 32칸에서는 탄을 조금 더 굵게(묶음 안 비율은 그대로)
+
+
+def px_ramp(base, dark, light):
+    """밝은 반사 → 밝음 → 기본 → 어둠 → 가장 어둠(오른쪽 가장자리)"""
+    hl = tuple(min(255, int(l + (255 - l) * 0.45)) for l in light)
+    return (hl, light, base, dark, shade(dark, 0.7))
+
+
+def icon_px(sil, band_key, cal_id, kind_id):
+    N = 32
+    img = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    filled = set()
+    bcol = BAND[band_key]
+    shape = CAL_SHAPE.get(cal_id, (PROFILE[sil], STAND[sil]))
+    prof, stand = shape[0], shape[1]
+    base_y = min(shape[2] if len(shape) > 2 else 26, 27)
+    for cx in stand:
+        for y in range(N):
+            h = base_y + 1 - (y + 0.5)
+            for s0, s1, r0, r1, mat in prof:
+                if not (s0 <= h < s1):
+                    continue
+                r = (r0 + (r1 - r0) * (h - s0) / max(1e-6, s1 - s0)) * (1.0 if sil in ("shell", "grenade") else PX_WIDE)
+                for x in range(N):
+                    t = x + 0.5 - cx
+                    if abs(t) > max(r, 0.5):
+                        continue
+                    base, dark, light = MAT[mat]
+                    if mat in ("case", "rim") and cal_id in CASE_COLOR:
+                        base, dark, light = CASE_COLOR[cal_id]
+                    if mat in ("case", "rim") and cal_id in TWO_TONE and h < TWO_TONE[cal_id][0]:
+                        base, dark, light = TWO_TONE[cal_id][1]
+                    if band_key != "base":
+                        tip = mat == BAND_MAT[sil] and (sil == "grenade" or h >= s0 + 0.0 and h >= _tip_start(prof) + (_tip_end(prof) - _tip_start(prof)) * 0.5)
+                        if tip or (sil == "shell" and 14 <= h < 18):
+                            c0 = (40, 40, 44) if band_key == "ap" else bcol
+                            base, dark, light = c0, shade(c0, 0.7), ((90, 90, 98) if band_key == "ap" else shade(c0, 1.3))
+                    if sil == "shell" and mat == "hull" and int(h) in (13, 18) and band_key != "base":
+                        base = dark = light = (60, 14, 12)
+                    ramp = px_ramp(base, dark, light)
+                    k = t / max(r, 0.5)
+                    c = ramp[1] if k < -0.55 else ramp[0] if k < -0.2 else ramp[2] if k < 0.3 else ramp[3] if k < 0.7 else ramp[4]
+                    if mat == "rim":
+                        c = ramp[3]
+                    img.putpixel((x, y), (*c, 255))
+                    filled.add((x, y))
+                break
+    out = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    for (x, y) in filled:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < N and 0 <= ny < N and (nx, ny) not in filled:
+                out.putpixel((nx, ny), (*PX_OUT, 255))
+    out.alpha_composite(img)
+    # 이름표: 테두리 → 위쪽 밝은 줄 → 어두운 판 → 맨 아래 2줄 종류 색(기본탄은 회색)
+    line = (120, 122, 130) if band_key == "base" else ((22, 22, 24) if band_key == "ap" else bcol)
+    for y in range(PX_TAG_Y0 - 1, PX_TAG_Y1 + 2):
+        for x in range(N):
+            if y == PX_TAG_Y0 - 1 or y == PX_TAG_Y1 + 1:
+                c = PX_OUT
+            elif y == PX_TAG_Y0:
+                c = PX_TAG_TOP
+            elif y >= PX_TAG_Y1 - 1:
+                c = line
+            else:
+                c = PX_TAG_BG
+            out.putpixel((x, y), (*c, 255))
+    label = (CAL_TAG[cal_id] + " " + KIND_TAG[kind_id]).strip()
+    if text_width(label) > N and cal_id in CAL_SHORT:
+        label = (CAL_SHORT[cal_id] + " " + KIND_TAG[kind_id]).strip()
+    if text_width(label) > N:
+        label = (CAL_TAG[cal_id].replace(".", "") + " " + KIND_TAG[kind_id]).strip()
+    if text_width(label) > N:
+        label = KIND_TAG[kind_id] or CAL_TAG[cal_id]
+    tx = max(0, (N - text_width(label)) // 2)
+    draw_text(out, label, tx, PX_TAG_Y0 + 1, PX_TAG_TXT)
+    return out
+
+
+def _tip_start(prof):
+    return min(s0 for s0, s1, r0, r1, m in prof if m in ("tip", "steel", "fletch")) if any(m in ("tip", "steel", "fletch") for *_, m in prof) else 0
+
+
+def _tip_end(prof):
+    return max(s1 for s0, s1, r0, r1, m in prof if m in ("tip", "steel", "fletch")) if any(m in ("tip", "steel", "fletch") for *_, m in prof) else 0
+
+
 def w(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
@@ -530,12 +660,12 @@ def main():
             vlist.append(f"roundshift:{item}")
             en[f"item.roundshift.{item}"] = f"{cen} {ken}"
             ko[f"item.roundshift.{item}"] = f"{cko} {kko}"
-            icon_hd(sil, bk, cid, k).save(os.path.join(A, "textures", "item", f"{item}.png")) if os.makedirs(os.path.join(A, "textures", "item"), exist_ok=True) is None else None
+            icon_px(sil, bk, cid, k).save(os.path.join(A, "textures", "item", f"{item}.png")) if os.makedirs(os.path.join(A, "textures", "item"), exist_ok=True) is None else None
             w(os.path.join(A, "models", "item", f"{item}.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"roundshift:item/{item}"}})
             w(os.path.join(D, "recipe", f"{item}.json"), recipe(cid, k, item, stack))
         # 0.3.0: 기본탄 그림(아이템이 아니라 TaCZ 탄 칸 그림으로 씀 → 아틀라스 밖 textures/base_ammo)
         os.makedirs(os.path.join(A, "textures", "base_ammo"), exist_ok=True)
-        icon_hd(sil, "base", cid, "base").save(os.path.join(A, "textures", "base_ammo", f"{cid}.png"))
+        icon_px(sil, "base", cid, "base").save(os.path.join(A, "textures", "base_ammo", f"{cid}.png"))
         en[f"roundshift.caliber.{cid}"] = cen
         ko[f"roundshift.caliber.{cid}"] = cko
         # 구경 데이터: 기본탄(TaCZ 탄 id) → 이 구경의 변형탄 목록. 수치(stats)는 5단계 밸런스에서 채움
@@ -580,10 +710,10 @@ public final class Variants {{
 """
     open(os.path.join(ROOT, "src", "roundshift", "Variants.java"), "w", encoding="utf-8").write(java)
     # 미리보기 시트
-    sheet = Image.new("RGBA", (16 * 10 * 4, 16 * 9 * 4), (139, 139, 139, 255))
+    sheet = Image.new("RGBA", (64 * 12, 64 * ((len(variants) + 11) // 12)), (139, 139, 139, 255))
     for n, (i, *_r) in enumerate(variants):
-        im = Image.open(os.path.join(A, "textures", "item", f"{i}.png")).resize((64, 64), Image.LANCZOS)
-        sheet.alpha_composite(im, ((n % 10) * 64, (n // 10) * 64))
+        im = Image.open(os.path.join(A, "textures", "item", f"{i}.png")).resize((64, 64), Image.NEAREST)
+        sheet.alpha_composite(im, ((n % 12) * 64, (n // 12) * 64))
     sheet.save(os.path.join(ROOT, "tools", "preview_sheet.png"))
     print(len(variants), "variants")
 

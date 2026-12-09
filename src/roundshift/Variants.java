@@ -1,6 +1,6 @@
 package roundshift;
 
-/** 변형탄 목록 — tools/make_assets.py가 만듦(손으로 고치지 말 것). 83종 */
+/** 변형탄 목록 — tools/make_assets.py가 만듦(손으로 고치지 말 것). 112종 */
 public final class Variants {
     /** requires = 이 탄이 쓰는 효과를 가진 모드 id(없으면 ""). 그 모드가 없으면 탄이 꺼짐(0.2.4) */
     public record V(String id, String caliber, String kind, int stack, String requires) {
@@ -74,6 +74,35 @@ public final class Variants {
         new V("corrosion_50bmg", "50bmg", "corrosion", 20, "more_potion_effects"),
         new V("ap_416", "416", "ap", 20, ""),
         new V("incendiary_416", "416", "incendiary", 20, ""),
+        new V("hp_357mag", "357mag", "hp", 48, ""),
+        new V("ap_357mag", "357mag", "ap", 48, ""),
+        new V("frag_357mag", "357mag", "frag", 48, ""),
+        new V("plusp_357mag", "357mag", "plusp", 48, ""),
+        new V("bleed_357mag", "357mag", "bleed", 48, "more_potion_effects"),
+        new V("weakness_357mag", "357mag", "weakness", 48, ""),
+        new V("hp_500mag", "500mag", "hp", 42, ""),
+        new V("ap_500mag", "500mag", "ap", 42, ""),
+        new V("plusp_500mag", "500mag", "plusp", 42, ""),
+        new V("hp_762x25", "762x25", "hp", 60, ""),
+        new V("ap_762x25", "762x25", "ap", 60, ""),
+        new V("frag_762x25", "762x25", "frag", 60, ""),
+        new V("hp_22wmr", "22wmr", "hp", 64, ""),
+        new V("frag_22wmr", "22wmr", "frag", 64, ""),
+        new V("hp_3006", "3006", "hp", 36, ""),
+        new V("ap_3006", "3006", "ap", 36, ""),
+        new V("incendiary_3006", "3006", "incendiary", 36, ""),
+        new V("tracer_3006", "3006", "tracer", 36, ""),
+        new V("hp_4570", "4570", "hp", 48, ""),
+        new V("ap_4570", "4570", "ap", 48, ""),
+        new V("incendiary_4570", "4570", "incendiary", 48, ""),
+        new V("hp_762x54", "762x54", "hp", 60, ""),
+        new V("ap_762x54", "762x54", "ap", 60, ""),
+        new V("incendiary_762x54", "762x54", "incendiary", 60, ""),
+        new V("tracer_762x54", "762x54", "tracer", 60, ""),
+        new V("corrosion_762x54", "762x54", "corrosion", 60, "more_potion_effects"),
+        new V("hp_792x57", "792x57", "hp", 36, ""),
+        new V("ap_792x57", "792x57", "ap", 36, ""),
+        new V("incendiary_792x57", "792x57", "incendiary", 36, ""),
         new V("slug_12g", "12g", "slug", 30, ""),
         new V("flechette_12g", "12g", "flechette", 30, ""),
         new V("incendiary_12g", "12g", "incendiary", 30, ""),

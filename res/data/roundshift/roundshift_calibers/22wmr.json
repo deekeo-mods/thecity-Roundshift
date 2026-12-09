@@ -1,0 +1,9 @@
+{
+  "base": [
+    "tacz:22wmr"
+  ],
+  "variants": [
+    "roundshift:hp_22wmr",
+    "roundshift:frag_22wmr"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "base": [
+    "tacz:357mag"
+  ],
+  "variants": [
+    "roundshift:hp_357mag",
+    "roundshift:ap_357mag",
+    "roundshift:frag_357mag",
+    "roundshift:plusp_357mag",
+    "roundshift:bleed_357mag",
+    "roundshift:weakness_357mag"
+  ]
+}
