@@ -7,5 +7,16 @@
       "entity": true,
       "block": false
     }
+  },
+  "fire_seconds": 6,
+  "caliber_area": {
+    "40mm": {
+      "type": "burst",
+      "radius": 4
+    },
+    "aa_grenade": {
+      "type": "burst",
+      "radius": 4
+    }
   }
 }

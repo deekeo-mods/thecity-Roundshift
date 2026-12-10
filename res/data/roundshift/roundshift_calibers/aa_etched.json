@@ -1,0 +1,12 @@
+{
+  "base": [
+    "applied_armorer:etched_quartz_bullet"
+  ],
+  "variants": [
+    "roundshift:hp_aa_etched",
+    "roundshift:ap_aa_etched",
+    "roundshift:frag_aa_etched",
+    "roundshift:plusp_aa_etched",
+    "roundshift:incendiary_aa_etched"
+  ]
+}

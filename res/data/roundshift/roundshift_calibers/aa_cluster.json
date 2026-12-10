@@ -1,0 +1,10 @@
+{
+  "base": [
+    "applied_armorer:cluster_quartz_bullet"
+  ],
+  "variants": [
+    "roundshift:slug_aa_cluster",
+    "roundshift:flechette_aa_cluster",
+    "roundshift:incendiary_aa_cluster"
+  ]
+}

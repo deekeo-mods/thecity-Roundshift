@@ -1,10 +1,12 @@
 package roundshift;
 
-/** 변형탄 목록 — tools/make_assets.py가 만듦(손으로 고치지 말 것). 112종 */
+/** 변형탄 목록 — tools/make_assets.py가 만듦(손으로 고치지 말 것). 128종 */
 public final class Variants {
     /** requires = 이 탄이 쓰는 효과를 가진 모드 id(없으면 ""). 그 모드가 없으면 탄이 꺼짐(0.2.4) */
     public record V(String id, String caliber, String kind, int stack, String requires) {
-        public boolean enabled() { return requires.isEmpty() || net.neoforged.fml.ModList.get().isLoaded(requires); }
+        public boolean modOk() { return requires.isEmpty() || net.neoforged.fml.ModList.get().isLoaded(requires); }
+        /** 0.3.7: 필요한 모드가 있고, 그 구경의 기본 탄(총기팩)이 게임에 있을 때만 켜짐 */
+        public boolean enabled() { return modOk() && BaseAmmoCheck.present(caliber); }
     }
 
     public static final V[] ALL = {
@@ -119,7 +121,23 @@ public final class Variants {
         new V("decoy_40mm", "40mm", "decoy", 20, ""),
         new V("fear_40mm", "40mm", "fear", 20, "more_potion_effects"),
         new V("bind_40mm", "40mm", "bind", 20, "more_potion_effects"),
-        new V("weakness_40mm", "40mm", "weakness", 20, "")
+        new V("weakness_40mm", "40mm", "weakness", 20, ""),
+        new V("hp_aa_etched", "aa_etched", "hp", 60, ""),
+        new V("ap_aa_etched", "aa_etched", "ap", 60, ""),
+        new V("frag_aa_etched", "aa_etched", "frag", 60, ""),
+        new V("plusp_aa_etched", "aa_etched", "plusp", 60, ""),
+        new V("incendiary_aa_etched", "aa_etched", "incendiary", 60, ""),
+        new V("ap_aa_hardcore", "aa_hardcore", "ap", 24, ""),
+        new V("incendiary_aa_hardcore", "aa_hardcore", "incendiary", 24, ""),
+        new V("tracer_aa_hardcore", "aa_hardcore", "tracer", 24, ""),
+        new V("slug_aa_cluster", "aa_cluster", "slug", 24, ""),
+        new V("flechette_aa_cluster", "aa_cluster", "flechette", 24, ""),
+        new V("incendiary_aa_cluster", "aa_cluster", "incendiary", 24, ""),
+        new V("incendiary_aa_grenade", "aa_grenade", "incendiary", 24, ""),
+        new V("tear_gas_aa_grenade", "aa_grenade", "tear_gas", 24, ""),
+        new V("smoke_aa_grenade", "aa_grenade", "smoke", 24, ""),
+        new V("weakness_aa_grenade", "aa_grenade", "weakness", 24, ""),
+        new V("plusp_aa_battery", "aa_battery", "plusp", 20, "")
     };
 
     private Variants() {}

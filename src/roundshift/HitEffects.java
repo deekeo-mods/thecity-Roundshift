@@ -71,6 +71,10 @@ public final class HitEffects {
             try { fragment(target, e.getSource().getDirectEntity(), k.fragment(), e.getOriginalDamage()); }
             catch (RuntimeException ex) { Roundshift.LOG.warn("[roundshift] 분열 파편 실패: {}", ex.toString()); }
         }
+        // 0.3.7(D 12-10): 소이탄 불이 금방 꺼짐 → TaCZ ignite(짧게 붙음) 뒤에 fire_seconds만큼 이어서 탐(이미 더 오래 타면 그대로)
+        if (k.fireTicks() > 0 && !target.fireImmune() && target.isAlive()) {
+            target.setRemainingFireTicks(Math.max(target.getRemainingFireTicks(), k.fireTicks()));
+        }
         if (k.effects().isEmpty()) return;
         if (target.getType().is(Tags.EntityTypes.BOSSES)) return;
         for (RoundData.Eff f : k.effects()) {

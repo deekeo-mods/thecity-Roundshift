@@ -1,0 +1,11 @@
+{
+  "base": [
+    "applied_armorer:fluix_infused_grenade"
+  ],
+  "variants": [
+    "roundshift:incendiary_aa_grenade",
+    "roundshift:tear_gas_aa_grenade",
+    "roundshift:smoke_aa_grenade",
+    "roundshift:weakness_aa_grenade"
+  ]
+}

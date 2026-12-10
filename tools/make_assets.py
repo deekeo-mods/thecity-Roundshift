@@ -37,6 +37,12 @@ CALIBERS = [
     ("792x57", "7.92x57",   "7.92x57",   ["tacz:792x57"],      "rifle",   36, ["hp", "ap", "incendiary"]),
     ("12g",    "12 Gauge",  "12게이지",   ["tacz:12g"],         "shell",   30, ["slug", "flechette", "incendiary", "poison", "fear", "bind", "wither", "weakness"]),
     ("40mm",   "40mm",      "40mm",      ["tacz:40mm"],        "grenade", 20, ["he", "buckshot", "incendiary", "tear_gas", "smoke", "decoy", "fear", "bind", "weakness"]),
+    # 0.3.7(D 12-10): Applied Armorer(AE2 총기팩) 탄 — 그 총기팩이 없으면 숨김
+    ("aa_etched",   "Etched Quartz",   "식각 석영탄",     ["applied_armorer:etched_quartz_bullet"],    "pistol",  60, ["hp", "ap", "frag", "plusp", "incendiary"]),
+    ("aa_hardcore", "Hard Core Quartz", "하드코어 석영탄", ["applied_armorer:hard_core_quartz_bullet"], "rifle",   24, ["ap", "incendiary", "tracer"]),
+    ("aa_cluster",  "Cluster Quartz",  "클러스터 석영탄", ["applied_armorer:cluster_quartz_bullet"],   "shell",   24, ["slug", "flechette", "incendiary"]),
+    ("aa_grenade",  "Fluix Grenade",   "플럭스 유탄",     ["applied_armorer:fluix_infused_grenade"],   "grenade", 24, ["incendiary", "tear_gas", "smoke", "weakness"]),
+    ("aa_battery",  "Fluix Battery",   "플럭스 배터리",   ["applied_armorer:fluix_battery"],           "grenade", 20, ["plusp"]),
 ]
 
 # 종류: id → (영어, 한국어, 색 띠 묶음)
@@ -119,7 +125,12 @@ CASE_COLOR = {"545": ((112, 128, 78), (80, 92, 55), (150, 166, 110)),
               "40mm": ((172, 176, 182), (120, 124, 130), (215, 218, 222)),
               # 0.3.2: .500 니켈 도금, 7.62x54R 칠한 강철(회녹색)
               "500mag": ((196, 198, 204), (140, 142, 150), (232, 234, 240)),
-              "762x54": ((128, 136, 112), (90, 96, 78), (170, 178, 150))}
+              "762x54": ((128, 136, 112), (90, 96, 78), (170, 178, 150)),
+              # 0.3.7 Applied Armorer: 석영탄 탄피 = 밝은 청회색 강철 / 짙은 강철, 플럭스 = 보라
+              "aa_etched": ((176, 186, 200), (126, 134, 148), (214, 222, 234)),
+              "aa_hardcore": ((100, 106, 118), (70, 74, 84), (140, 146, 160)),
+              "aa_grenade": ((128, 78, 178), (88, 50, 130), (170, 120, 220)),
+              "aa_battery": ((120, 70, 175), (82, 44, 128), (162, 112, 216))}
 # 6.8x51(실제 하이브리드 탄피): 아랫부분 강철 + 윗부분 황동
 TWO_TONE = {"68x51": (9, ((150, 155, 162), (105, 110, 118), (195, 200, 208)))}
 # ── 0.2.6(D 12-03 20:29): 실제 크기 맞추기 ──
@@ -154,13 +165,17 @@ REAL = {  # oal, case, rim, body0, body1, sh0, sh1, neck, bullet, nose
     "4570":   (64.8, 53.5, 15.2, 12.7, 12.2, None, None, None, 11.6, "flat"),
     "762x54": (77.2, 53.6, 14.5, 12.4, 11.6, 45.0, 48.0, 8.5, 7.92, "sharp"),
     "792x57": (82.0, 57.0, 12.0, 11.95, 11.1, 45.5, 49.5, 9.1, 8.2, "ogive"),
+    # 0.3.7: Applied Armorer 석영탄(가상의 탄 — 우리가 정한 치수)
+    "aa_etched":   (32.0, 20.0, 10.2, 10.0, 9.8, None, None, None, 9.2, "round"),
+    "aa_hardcore": (62.0, 45.0, 11.5, 11.0, 10.4, 36.0, 39.0, 7.8, 7.4, "sharp"),
 }
 GROUP = {**{c: (0.489, 1.15, 21) for c in ("9mm", "45acp", "magnum", "57x28", "46x30")},
          **{c: (0.366, 1.35, 26) for c in ("300blk", "556", "545", "58", "762x39", "308", "68x51")},
          **{c: (0.188, 1.6, 26) for c in ("416", "50bmg")}, "338": (0.25, 1.5, 26),   # 0.3.6: .338은 너무 작아서 키움
          # 0.3.2: 추가 구경 — 권총 묶음 배율, 긴 것은 32칸에 들어가게 따로 줄임
          **{c: (0.489, 1.15, 21) for c in ("357mag", "762x25", "22wmr")}, "500mag": (0.37, 1.15, 21),
-         "4570": (0.366, 1.35, 26), "762x54": (0.33, 1.35, 26), "3006": (0.30, 1.4, 26), "792x57": (0.31, 1.4, 26)}
+         "4570": (0.366, 1.35, 26), "762x54": (0.33, 1.35, 26), "3006": (0.30, 1.4, 26), "792x57": (0.31, 1.4, 26),
+         "aa_etched": (0.489, 1.15, 21), "aa_hardcore": (0.366, 1.35, 26)}
 STAND_OF = {"9mm": [7, 16, 25], "45acp": [6, 16, 26], "magnum": [6, 16, 26], "57x28": [8, 16, 24], "46x30": [8, 16, 24],
             "50bmg": [10, 22], "416": [10, 22], "338": [7, 16, 25],
             "357mag": [6, 16, 26], "500mag": [6.5, 16, 25.5], "762x25": [7, 16, 25], "22wmr": [8, 16, 24], "4570": [6.5, 16, 25.5]}
@@ -192,8 +207,13 @@ CAL_SHAPE = {c: real_profile(c) for c in REAL}
 # 12게이지(70mm, 림 22.8mm): 빨간 쉘 + 바닥 황동 — 0.2.5(D)
 CAL_SHAPE["12g"] = ([(0, 1, 4.6, 4.6, "rim"), (1, 9, 4.3, 4.3, "case"), (9, 22, 4.2, 4.2, "hull"), (22, 23, 3.9, 3.1, "hull")], [10, 22], 23)
 # 40x46mm 유탄(지름 40, 전체 약 100mm → 길이 2.5배): 알루미늄 탄피 + 둥근 탄두
+# 0.3.7 Applied Armorer: 클러스터 석영탄 = 산탄 모양(흰 석영 몸통), 플럭스 유탄 = 40mm 모양(보라), 플럭스 배터리 = 원통 전지
+CAL_SHAPE["aa_cluster"] = CAL_SHAPE["12g"]
+CAL_SHAPE["aa_battery"] = ([(0, 1, 5.6, 5.6, "rim"), (1, 2, 4.8, 4.8, "steel"), (2, 19, 5.6, 5.6, "case"), (19, 20, 4.8, 4.8, "steel"),
+                            (20, 22, 2.4, 2.4, "steel")], [16], 24)
 CAL_SHAPE["40mm"] = ([(0, 1, 5.0, 5.0, "rim"), (1, 11, 4.9, 4.9, "case"), (11, 17, 4.9, 4.8, "steel")]
                      + [(17 + i, 18 + i, 4.8 * max(0.2, 1 - (i / 7) ** 2) ** 0.5, 4.8 * max(0.2, 1 - ((i + 1) / 7) ** 2) ** 0.5, "steel") for i in range(7)], [16], 26)
+CAL_SHAPE["aa_grenade"] = CAL_SHAPE["40mm"]
 # 몇 발을 어디에 세우나(가운데 x)
 STAND = {"pistol": [6.5, 16, 25.5], "rifle": [8, 16, 24], "large": [10.5, 21.5], "shell": [10, 22],
          "grenade": [16], "arrow": [9, 16, 23]}
@@ -224,7 +244,8 @@ CAL_TAG = {"9mm": "9MM", "45acp": ".45", "magnum": ".50AE", "300blk": ".300", "5
            "545": "5.45", "58": "5.8", "762x39": "7.62", "308": ".308", "68x51": "6.8", "338": ".338", "50bmg": ".50",
            "416": ".416", "12g": "12G", "40mm": "40MM", "arrow": "ARW",
            "357mag": ".357", "500mag": ".500", "762x25": "7.62T", "22wmr": ".22", "3006": "30-06", "4570": "45-70",
-           "762x54": "7.62R", "792x57": "7.92"}
+           "762x54": "7.62R", "792x57": "7.92",
+           "aa_etched": "ETCH", "aa_hardcore": "HCORE", "aa_cluster": "CLUST", "aa_grenade": "FLUIX", "aa_battery": "BATT"}
 CAL_SHORT = {"9mm": "9", "40mm": "40", "magnum": "AE", "12g": "12", "762x25": "TT", "3006": "3006", "4570": "4570", "762x54": "54R", "357mag": "357", "500mag": "500"}   # 이름표가 넘칠 때 줄인 구경
 KIND_TAG = {"hp": "HP", "ap": "AP", "incendiary": "INC", "frag": "FRAG", "shot": "SHOT", "slug": "SLUG", "flechette": "FLEC",
             "buckshot": "BUCK", "tear_gas": "GAS", "smoke": "SMK", "he": "HE", "explosive": "EXP", "bleed": "BLD", "poison": "VEN",
@@ -237,7 +258,9 @@ KIND_DATA = {
     "hp":         {"modifiers": {"damage": {"multiplier": 1.1}, "armor_ignore": {"multiplier": 0.5}, "pierce": {"function": "y = 1"}, "knockback": {"addend": 0.25}}},
     "ap":         {"modifiers": {"damage": {"multiplier": 1.03}, "armor_ignore": {"addend": 0.3}, "pierce": {"addend": 1}},
                    "caliber_modifiers": {c: {"pierce": {"addend": 2}} for c in ("338", "50bmg", "416")}, "pierce_falloff": 0.7},
-    "incendiary": {"modifiers": {"damage": {"multiplier": 0.9}, "ignite": {"entity": True, "block": False}}},
+    # 0.3.7: fire_seconds = 맞은 몹이 타는 시간(TaCZ ignite만으로는 금방 꺼짐, D 12-10). 숫자 임시
+    "incendiary": {"modifiers": {"damage": {"multiplier": 0.9}, "ignite": {"entity": True, "block": False}}, "fire_seconds": 6,
+                   "caliber_area": {"40mm": {"type": "burst", "radius": 4}, "aa_grenade": {"type": "burst", "radius": 4}}},
     "frag":       {"modifiers": {"damage": {"multiplier": 0.9}, "pierce": {"function": "y = 1"}},
                    "fragment": {"count": 6, "range": 4.0, "cone": 35, "damage": 0.35}},
     "plusp":      {"modifiers": {"damage": {"multiplier": 1.25}, "ammo_speed": {"multiplier": 1.1}}, "shot_noise": "explode"},
@@ -264,15 +287,15 @@ KIND_DATA = {
                    "effects": [{"id": MPE + "corrosion", "seconds": 6}, {"id": MPE + "armor_broken", "seconds": 6}]},
     "fear":       {"requires": "more_potion_effects", "modifiers": {"damage": {"multiplier": 0.8}}, "property": True,
                    "effects": [{"id": MPE + "fear", "seconds": 4}],
-                   "caliber_area": {"40mm": {"type": "burst", "radius": 4}}},
+                   "caliber_area": {"40mm": {"type": "burst", "radius": 4}, "aa_grenade": {"type": "burst", "radius": 4}}},
     "wither":     {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
                    "effects": [{"id": "minecraft:wither", "seconds": 5}]},
     "weakness":   {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
                    "effects": [{"id": "minecraft:weakness", "seconds": 8}],
-                   "caliber_area": {"40mm": {"type": "burst", "radius": 4}}},
+                   "caliber_area": {"40mm": {"type": "burst", "radius": 4}, "aa_grenade": {"type": "burst", "radius": 4}}},
     "bind":       {"requires": "more_potion_effects", "modifiers": {"damage": {"multiplier": 0.8}}, "property": True,
                    "effects": [{"id": MPE + "imprison", "seconds": 1.5, "amplifier": 4}],
-                   "caliber_area": {"40mm": {"type": "burst", "radius": 3.5}}},
+                   "caliber_area": {"40mm": {"type": "burst", "radius": 3.5}, "aa_grenade": {"type": "burst", "radius": 3.5}}},
 }
 
 UI_LANG = {
@@ -605,6 +628,11 @@ CAL_RECIPE = {
     "4570":   ([(CU, 30), (GP, 7), (LAPIS, 5)], 36, "rifle"),
     "762x54": ([(CU, 25), (GP, 8)], 60, "rifle"),
     "792x57": ([(CU, 20), (GP, 6)], 48, "rifle"),
+    "aa_etched":   ([(CU, 8), (LAPIS, 2), (GP, 2)], 60, "pistol"),
+    "aa_hardcore": ([(CU, 12), (LAPIS, 4), (GP, 4)], 24, "rifle"),
+    "aa_cluster":  ([(CU, 12), (LAPIS, 2), (GP, 4)], 24, "special"),
+    "aa_grenade":  ([(CU, 8), (LAPIS, 4), ("#c:dusts/redstone", 6), (GP, 6)], 12, "special"),
+    "aa_battery":  ([(FE, 4), ("#c:dusts/redstone", 16)], 4, "special"),
     "12g":    ([(CU, 15), (GP, 6), (FE_NUG, 18)], 18, "special"),
     "40mm":   ([(FE, 3), (CU, 9), (GP, 9)], 6, "special"),
 }
@@ -997,11 +1025,14 @@ def icon_32(sil, band_key, cal_id, kind_id):
 C_BRASS, C_COPPER, C_STEEL = (178, 142, 78), (166, 98, 62), (142, 146, 152)
 C_LINE, C_LINE_W, C_TIP, C_PAINT, C_NOISE = (12, 10, 10), 0.45, 0.25, 0.7, 3
 C_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf"
+C_TIPCOL = {"aa_etched": (226, 214, 232), "aa_hardcore": (206, 226, 244)}   # 0.3.7 석영 탄두(흰 수정빛)
+C_HULL = {"aa_cluster": (200, 200, 218)}                                    # 0.3.7 석영 산탄 몸통
 C_CAT = {**{c: "small" for c in ("9mm", "45acp", "762x25", "22wmr", "57x28", "46x30")},
          **{c: "magnum" for c in ("magnum", "357mag", "500mag")},
          **{c: "five" for c in ("556", "545", "58", "300blk")},
          **{c: "mid" for c in ("762x39", "308", "68x51", "762x54", "792x57", "3006", "4570")},
-         **{c: "large" for c in ("338", "50bmg", "416")}, "12g": "shell", "40mm": "grenade"}
+         **{c: "large" for c in ("338", "50bmg", "416")}, "12g": "shell", "40mm": "grenade",
+         "aa_etched": "small", "aa_hardcore": "mid", "aa_cluster": "shell", "aa_grenade": "grenade", "aa_battery": "grenade"}
 C_ARR = {"small": ([7, 16, 25], True, 20.8), "magnum": ([10, 21.5], True, 20.6), "five": ([8, 16, 24], False, 0),
          "mid": ([10.5, 21.5], False, 0), "large": ([21], True, 20.6), "shell": ([10, 22], False, 0), "grenade": ([16], False, 0)}
 
@@ -1035,11 +1066,11 @@ def _c_round(sil, band_key, cal, cx, base_y, rng, R, S):
                 if cal in TWO_TONE and h < TWO_TONE[cal][0]:
                     base = TWO_TONE[cal][1][0]
             elif mat == "tip":
-                base = C_COPPER
+                base = C_TIPCOL.get(cal, C_COPPER)
             elif mat in ("steel", "tip_steel"):
                 base = C_STEEL
             elif mat == "hull":
-                base = (150, 40, 36)
+                base = C_HULL.get(cal, (150, 40, 36))
             else:
                 base = MAT[mat][0]
             paint = False
@@ -1172,6 +1203,8 @@ def main():
     ko["tooltip.roundshift.kind"] = "종류: %s"
     en["tooltip.roundshift.disabled"] = "Disabled: needs mod '%s'"
     ko["tooltip.roundshift.disabled"] = "꺼짐: '%s' 모드가 필요함"
+    en["tooltip.roundshift.no_base"] = "Disabled: its base ammo (gun pack) is not installed"
+    ko["tooltip.roundshift.no_base"] = "꺼짐: 기본 탄(총기팩)이 없음"
     w(os.path.join(A, "lang", "en_us.json"), en)
     w(os.path.join(A, "lang", "ko_kr.json"), ko)
     # Java 목록(손으로 고치지 말 것)
@@ -1182,7 +1215,9 @@ def main():
 public final class Variants {{
     /** requires = 이 탄이 쓰는 효과를 가진 모드 id(없으면 ""). 그 모드가 없으면 탄이 꺼짐(0.2.4) */
     public record V(String id, String caliber, String kind, int stack, String requires) {{
-        public boolean enabled() {{ return requires.isEmpty() || net.neoforged.fml.ModList.get().isLoaded(requires); }}
+        public boolean modOk() {{ return requires.isEmpty() || net.neoforged.fml.ModList.get().isLoaded(requires); }}
+        /** 0.3.7: 필요한 모드가 있고, 그 구경의 기본 탄(총기팩)이 게임에 있을 때만 켜짐 */
+        public boolean enabled() {{ return modOk() && BaseAmmoCheck.present(caliber); }}
     }}
 
     public static final V[] ALL = {{

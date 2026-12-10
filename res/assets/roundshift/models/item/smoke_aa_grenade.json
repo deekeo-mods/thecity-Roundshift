@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "roundshift:item/smoke_aa_grenade"
+  }
+}

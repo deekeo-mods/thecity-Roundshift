@@ -1,0 +1,10 @@
+{
+  "base": [
+    "applied_armorer:hard_core_quartz_bullet"
+  ],
+  "variants": [
+    "roundshift:ap_aa_hardcore",
+    "roundshift:incendiary_aa_hardcore",
+    "roundshift:tracer_aa_hardcore"
+  ]
+}

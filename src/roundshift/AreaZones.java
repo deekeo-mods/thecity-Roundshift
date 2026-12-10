@@ -44,7 +44,7 @@ import java.util.List;
  * <ul>
  *   <li>cloud(최루): 하얀 가스 구름, 안에 있는 몹(players=true면 사람도)에게 1초마다 효과</li>
  *   <li>smoke(연막): 짙은 연기, 안에 있는 몹은 눈이 가려지고 목표를 잃음, 밖의 몹도 연기 안의 목표를 놓침</li>
- *   <li>burst(공포·속박 유탄): 떨어진 순간 범위 안에 한 번 효과</li>
+ *   <li>burst(공포·속박·소이 유탄): 떨어진 순간 범위 안에 한 번 효과(소이는 불, 0.3.7)</li>
  *   <li>lure(유인): 떨어진 자리에 막대(피뢰침 모양)가 박혀 삑삑 소리 → 범위 안 적대 몹이 그쪽으로 걸어감(가까이 붙은 목표가 없는 몹만)</li>
  * </ul>
  * 보스(c:bosses)는 효과 안 받음. 박힌 막대는 시간이 끝나면 사라지고, 서버를 껐다 켜서 남은 것도 지움.
@@ -53,7 +53,7 @@ public final class AreaZones {
     public static final String MARKER_TAG = "roundshift_marker", DONE = "roundshift_area_done";
 
     private record Zone(ServerLevel level, Vec3 pos, String type, double radius, int end, List<RoundData.Eff> effects,
-                        boolean players, double lureRadius, Entity owner, Entity marker) {}
+                        boolean players, double lureRadius, Entity owner, Entity marker, int fireTicks) {}
 
     private static final List<Zone> ZONES = new ArrayList<>();
     private static final ParticleOptions GAS = new DustParticleOptions(new Vector3f(0.45f, 0.85f, 0.25f), 3.0f);
@@ -112,7 +112,7 @@ public final class AreaZones {
         double lure = a.has("lure_radius") ? a.get("lure_radius").getAsDouble() : 40;
         Entity owner = bullet instanceof net.minecraft.world.entity.projectile.Projectile p ? p.getOwner() : null;
         Entity marker = type.equals("lure") ? spawnMarker(sl, at) : null;
-        Zone z = new Zone(sl, at, type, r, now + Math.max(1, ticks), k.effects(), players, lure, owner, marker);
+        Zone z = new Zone(sl, at, type, r, now + Math.max(1, ticks), k.effects(), players, lure, owner, marker, k.fireTicks());
         if (type.equals("burst")) {
             apply(z);
             puff(z, ParticleTypes.EXPLOSION, 3);
@@ -166,6 +166,8 @@ public final class AreaZones {
     private static void apply(Zone z) {
         for (LivingEntity e : inside(z, z.radius())) {
             if (e instanceof Player p && (!z.players() || p.isCreative() || p.isSpectator())) continue;
+            if (z.fireTicks() > 0 && !e.fireImmune() && !immune(e))   // 0.3.7: 소이 유탄 = 떨어진 곳 범위 안 몹에 불
+                e.setRemainingFireTicks(Math.max(e.getRemainingFireTicks(), z.fireTicks()));
             for (RoundData.Eff f : z.effects()) {
                 Holder<MobEffect> h = holder(f.id());
                 if (h == null) h = holder(f.fallback());
@@ -202,6 +204,7 @@ public final class AreaZones {
     }
 
     private static ParticleOptions colored(RoundData.Kind k) {
+        if (k.fireTicks() > 0) return ParticleTypes.FLAME;   // 0.3.7 소이 유탄
         return k.id().equals("bind") ? new DustParticleOptions(new Vector3f(0.1f, 0.7f, 0.65f), 1.5f)
                 : new DustParticleOptions(new Vector3f(0.92f, 0.92f, 0.92f), 1.5f);
     }

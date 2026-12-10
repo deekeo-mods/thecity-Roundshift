@@ -1,0 +1,8 @@
+{
+  "base": [
+    "applied_armorer:fluix_battery"
+  ],
+  "variants": [
+    "roundshift:plusp_aa_battery"
+  ]
+}

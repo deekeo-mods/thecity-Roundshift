@@ -28,7 +28,7 @@ import java.util.Map;
 @Mod(Roundshift.ID)
 public final class Roundshift {
     public static final String ID = "roundshift";
-    public static final String VERSION = "0.3.6";
+    public static final String VERSION = "0.3.7";
     public static final Logger LOG = LogUtils.getLogger();
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
@@ -82,7 +82,8 @@ public final class Roundshift {
         public void appendHoverText(ItemStack s, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
             tip.add(Component.translatable("tooltip.roundshift.caliber", Component.translatable("roundshift.caliber." + v.caliber())).withStyle(ChatFormatting.GRAY));
             tip.add(Component.translatable("tooltip.roundshift.kind", Component.translatable("roundshift.kind." + v.kind())).withStyle(ChatFormatting.GRAY));
-            if (!v.enabled()) tip.add(Component.translatable("tooltip.roundshift.disabled", v.requires()).withStyle(ChatFormatting.RED));
+            if (!v.modOk()) tip.add(Component.translatable("tooltip.roundshift.disabled", v.requires()).withStyle(ChatFormatting.RED));
+            else if (!v.enabled()) tip.add(Component.translatable("tooltip.roundshift.no_base").withStyle(ChatFormatting.RED));
         }
     }
 }

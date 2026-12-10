@@ -16,6 +16,10 @@
     "40mm": {
       "type": "burst",
       "radius": 4
+    },
+    "aa_grenade": {
+      "type": "burst",
+      "radius": 4
     }
   }
 }

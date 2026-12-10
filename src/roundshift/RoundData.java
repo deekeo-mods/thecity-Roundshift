@@ -48,7 +48,7 @@ public final class RoundData {
 
     public record Caliber(String id, List<ResourceLocation> bases, List<ResourceLocation> variants) {}
     public record Eff(ResourceLocation id, ResourceLocation fallback, int ticks, int amp) {}
-    public record Kind(String id, JsonObject modifiers, JsonObject caliberModifiers, Integer bulletAmount, List<Eff> effects, float falloff, boolean property, JsonObject area, JsonObject caliberArea, String shotNoise, double suppressorNoise, double aloneNoise, JsonObject fragment) {}
+    public record Kind(String id, JsonObject modifiers, JsonObject caliberModifiers, Integer bulletAmount, List<Eff> effects, float falloff, boolean property, JsonObject area, JsonObject caliberArea, String shotNoise, double suppressorNoise, double aloneNoise, JsonObject fragment, int fireTicks) {}
 
     private static volatile Map<String, String> rawCal = Map.of(), rawKind = Map.of();
     private static volatile Map<ResourceLocation, Caliber> byBase = Map.of();
@@ -141,7 +141,8 @@ public final class RoundData {
                         o.has("shot_noise") ? o.get("shot_noise").getAsString() : null,
                         o.has("suppressor_noise") ? o.get("suppressor_noise").getAsDouble() : 1.0,
                         o.has("alone_noise") ? o.get("alone_noise").getAsDouble() : 0.0,
-                        o.has("fragment") ? o.getAsJsonObject("fragment") : null));
+                        o.has("fragment") ? o.getAsJsonObject("fragment") : null,
+                        o.has("fire_seconds") ? (int) Math.round(o.get("fire_seconds").getAsDouble() * 20) : 0));
             } catch (RuntimeException ex) {
                 Roundshift.LOG.warn("[roundshift] 종류 데이터 '{}' 읽기 실패: {}", en.getKey(), ex.toString());
             }
