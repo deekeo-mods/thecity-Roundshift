@@ -104,6 +104,7 @@ public final class Variants {
         new V("ap_aa_hardcore", "aa_hardcore", "ap", 24, ""),
         new V("tracer_aa_hardcore", "aa_hardcore", "tracer", 24, ""),
         new V("incendiary_aa_hardcore", "aa_hardcore", "incendiary", 24, ""),
+        new V("plusp_aa_battery", "aa_battery", "plusp", 20, ""),
         new V("ap_338", "338", "ap", 20, ""),
         new V("incendiary_338", "338", "incendiary", 20, ""),
         new V("corrosion_338", "338", "corrosion", 20, "more_potion_effects"),
@@ -137,8 +138,7 @@ public final class Variants {
         new V("incendiary_aa_grenade", "aa_grenade", "incendiary", 24, ""),
         new V("tear_gas_aa_grenade", "aa_grenade", "tear_gas", 24, ""),
         new V("smoke_aa_grenade", "aa_grenade", "smoke", 24, ""),
-        new V("weakness_aa_grenade", "aa_grenade", "weakness", 24, ""),
-        new V("plusp_aa_battery", "aa_battery", "plusp", 20, "")
+        new V("weakness_aa_grenade", "aa_grenade", "weakness", 24, "")
     };
 
     private Variants() {}

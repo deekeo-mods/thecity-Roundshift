@@ -40,7 +40,7 @@
   ],
   "result": {
     "type": "custom",
-    "group": "roundshift:special",
+    "group": "roundshift:grenade",
     "item": {
       "id": "roundshift:tear_gas_aa_grenade",
       "count": 12

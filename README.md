@@ -24,7 +24,7 @@ python3 tools/make_assets.py      # 그림·모델·이름·데이터·Variants.
 | `src/roundshift/Roundshift.java` | 시작점, 아이템·창작 탭 등록, 변형탄 아이템(TaCZ 탄으로 동작, 설명칸: 구경·종류) |
 | `src/roundshift/RoundData.java` | 구경·종류 데이터 읽기·보내기, 총에 고른 탄, 서버 탄 바꾸기, TaCZ 부착물 계산에 수치 넣기 |
 | `src/roundshift/HitEffects.java` | 맞았을 때: 관통 감쇠, 분열 파편(0.3.0), 상태이상(보스 제외) |
-| `src/roundshift/Workbench.java` | 탄약 작업대 변형탄 탭 4개(0.3.0) |
+| `src/roundshift/Workbench.java` | 탄약 작업대 변형탄 탭 5개(0.3.0, 유탄 탭 0.3.8) |
 | `src/roundshift/client/BaseAmmoIcons.java` | TaCZ 기본 탄 인벤토리 아이콘 → Roundshift 그림(설정 `base_ammo_icons`, 0.3.0) |
 | `src/roundshift/client/WheelClient.java` · `WheelScreen.java` | R 짧게/꾹, 원형 휠 2페이지 |
 | `src/roundshift/mixin/*` | TaCZ에 끼어드는 곳: 탄·탄박스 판정, 탄 아이템 만들기, 탄 빼기·버리기, 부착물 계산, 총알 표시, 펠릿 수, 총 이름, 설명칸, R 키 |

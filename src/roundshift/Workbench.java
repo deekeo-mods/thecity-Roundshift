@@ -22,6 +22,7 @@ public final class Workbench {
             {"rifle", "roundshift.tab.rifle", "ap_556"},
             {"large", "roundshift.tab.large", "ap_50bmg"},
             {"special", "roundshift.tab.special", "slug_12g"},
+            {"grenade", "roundshift.tab.grenade", "he_40mm"},   // 0.3.8: 유탄을 산탄 탭에서 뺌
     };
     private static final ResourceLocation AMMO = ResourceLocation.fromNamespaceAndPath("tacz", "ammo"),
             PISTOL_AMMO = ResourceLocation.fromNamespaceAndPath("tacz", "pd_cartridges");

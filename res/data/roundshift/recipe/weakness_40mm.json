@@ -28,7 +28,7 @@
   ],
   "result": {
     "type": "custom",
-    "group": "roundshift:special",
+    "group": "roundshift:grenade",
     "item": {
       "id": "roundshift:weakness_40mm",
       "count": 6

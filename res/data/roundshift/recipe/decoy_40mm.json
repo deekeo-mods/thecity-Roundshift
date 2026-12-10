@@ -34,7 +34,7 @@
   ],
   "result": {
     "type": "custom",
-    "group": "roundshift:special",
+    "group": "roundshift:grenade",
     "item": {
       "id": "roundshift:decoy_40mm",
       "count": 6

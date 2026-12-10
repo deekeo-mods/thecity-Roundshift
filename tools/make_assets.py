@@ -46,11 +46,11 @@ CALIBERS = [
     ("aa_battery",  "Fluix Battery",   "플럭스 배터리",   ["applied_armorer:fluix_battery"],           "grenade", 20, ["plusp"]),
 ]
 
-# 0.3.8(D 12-10): 창작 탭·작업대·JEI에 나오는 순서 = 권총 → PDW → 소총 → 대구경 → 산탄 → 유탄(작은 것부터), 구경 안에서는 KIND_ORDER
+# 0.3.8(D 12-10): 창작 탭·작업대·JEI에 나오는 순서 = 권총 → PDW → 소총(+ 플럭스 배터리) → 대구경 → 산탄 → 유탄(작은 것부터), 구경 안에서는 KIND_ORDER
 CAL_ORDER = ["9mm", "45acp", "762x25", "22wmr", "357mag", "magnum", "500mag", "57x28", "46x30", "aa_etched",
-             "556", "545", "58", "300blk", "762x39", "68x51", "308", "762x54", "792x57", "3006", "4570", "aa_hardcore",
+             "556", "545", "58", "300blk", "762x39", "68x51", "308", "762x54", "792x57", "3006", "4570", "aa_hardcore", "aa_battery",
              "338", "416", "50bmg",
-             "12g", "aa_cluster", "40mm", "aa_grenade", "aa_battery"]
+             "12g", "aa_cluster", "40mm", "aa_grenade"]
 KIND_ORDER = ["hp", "ap", "frag", "plusp", "tracer", "incendiary", "snake", "slug", "flechette", "buckshot", "he",
               "tear_gas", "smoke", "decoy", "bleed", "poison", "corrosion", "fear", "bind", "wither", "weakness"]
 # 0.3.8(D 12-10): 해금 랭크(우리 팩 전용 — 설정 unlock_prefix가 비어 있으면 안 씀 = 전부 열림)
@@ -696,10 +696,10 @@ CAL_RECIPE = {
     "aa_etched":   ([(CU, 8), (LAPIS, 2), (GP, 2)], 60, "pistol"),
     "aa_hardcore": ([(CU, 12), (LAPIS, 4), (GP, 4)], 24, "rifle"),
     "aa_cluster":  ([(CU, 12), (LAPIS, 2), (GP, 4)], 24, "special"),
-    "aa_grenade":  ([(CU, 8), (LAPIS, 4), ("#c:dusts/redstone", 6), (GP, 6)], 12, "special"),
-    "aa_battery":  ([(FE, 4), ("#c:dusts/redstone", 16)], 4, "special"),
+    "aa_grenade":  ([(CU, 8), (LAPIS, 4), ("#c:dusts/redstone", 6), (GP, 6)], 12, "grenade"),
+    "aa_battery":  ([(FE, 4), ("#c:dusts/redstone", 16)], 4, "rifle"),   # 0.3.8: 산탄 탭 → 소총 탭(유탄 탭을 나누면서)
     "12g":    ([(CU, 15), (GP, 6), (FE_NUG, 18)], 18, "special"),
-    "40mm":   ([(FE, 3), (CU, 9), (GP, 9)], 6, "special"),
+    "40mm":   ([(FE, 3), (CU, 9), (GP, 9)], 6, "grenade"),
 }
 # 종류마다 더하는 재료(같은 재료가 기본에 있으면 개수를 더함)
 KIND_RECIPE = {
@@ -726,7 +726,9 @@ KIND_RECIPE = {
     "weakness":   [("minecraft:fermented_spider_eye", 2)],
 }
 TAB_LANG = {"pistol": ("Variants: Pistol / PDW", "변형탄: 권총·PDW"), "rifle": ("Variants: Rifle", "변형탄: 소총"),
-            "large": ("Variants: Large caliber", "변형탄: 대구경"), "special": ("Variants: Shell / Grenade", "변형탄: 산탄·유탄")}
+            "large": ("Variants: Large caliber", "변형탄: 대구경"), "special": ("Variants: Shotgun Shell", "변형탄: 산탄"),
+            # 0.3.8(D 12-10): 유탄을 산탄 탭에서 따로 뺌(같이 있어서 없는 줄 알았음)
+            "grenade": ("Variants: Grenade", "변형탄: 유탄")}
 
 
 def recipe(cid, kind, item, stack):

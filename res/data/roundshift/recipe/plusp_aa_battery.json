@@ -22,7 +22,7 @@
   ],
   "result": {
     "type": "custom",
-    "group": "roundshift:special",
+    "group": "roundshift:rifle",
     "item": {
       "id": "roundshift:plusp_aa_battery",
       "count": 4
