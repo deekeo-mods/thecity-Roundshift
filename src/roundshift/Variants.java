@@ -1,6 +1,6 @@
 package roundshift;
 
-/** 변형탄 목록 — tools/make_assets.py가 만듦(손으로 고치지 말 것). 128종 */
+/** 변형탄 목록 — tools/make_assets.py가 만듦(손으로 고치지 말 것). 129종 */
 public final class Variants {
     /** requires = 이 탄이 쓰는 효과를 가진 모드 id(없으면 ""). 그 모드가 없으면 탄이 꺼짐(0.2.4) */
     public record V(String id, String caliber, String kind, int stack, String requires) {
@@ -27,7 +27,6 @@ public final class Variants {
         new V("bind_45acp", "45acp", "bind", 80, "more_potion_effects"),
         new V("weakness_45acp", "45acp", "weakness", 80, ""),
         new V("hp_magnum", "magnum", "hp", 40, ""),
-        new V("shot_magnum", "magnum", "shot", 40, ""),
         new V("frag_300blk", "300blk", "frag", 60, ""),
         new V("ap_300blk", "300blk", "ap", 60, ""),
         new V("hp_57x28", "57x28", "hp", 99, ""),
@@ -80,11 +79,13 @@ public final class Variants {
         new V("ap_357mag", "357mag", "ap", 48, ""),
         new V("frag_357mag", "357mag", "frag", 48, ""),
         new V("plusp_357mag", "357mag", "plusp", 48, ""),
+        new V("snake_357mag", "357mag", "snake", 48, ""),
         new V("bleed_357mag", "357mag", "bleed", 48, "more_potion_effects"),
         new V("weakness_357mag", "357mag", "weakness", 48, ""),
         new V("hp_500mag", "500mag", "hp", 42, ""),
         new V("ap_500mag", "500mag", "ap", 42, ""),
         new V("plusp_500mag", "500mag", "plusp", 42, ""),
+        new V("snake_500mag", "500mag", "snake", 42, ""),
         new V("hp_762x25", "762x25", "hp", 60, ""),
         new V("ap_762x25", "762x25", "ap", 60, ""),
         new V("frag_762x25", "762x25", "frag", 60, ""),

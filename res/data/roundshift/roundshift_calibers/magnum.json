@@ -3,7 +3,6 @@
     "tacz:50ae"
   ],
   "variants": [
-    "roundshift:hp_magnum",
-    "roundshift:shot_magnum"
+    "roundshift:hp_magnum"
   ]
 }

@@ -4,3 +4,4 @@ jar/
 *.class
 __pycache__/
 tools/preview_sheet.png
+javac.*.args

@@ -5,6 +5,7 @@
   "variants": [
     "roundshift:hp_500mag",
     "roundshift:ap_500mag",
-    "roundshift:plusp_500mag"
+    "roundshift:plusp_500mag",
+    "roundshift:snake_500mag"
   ]
 }

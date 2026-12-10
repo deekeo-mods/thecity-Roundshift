@@ -5,13 +5,13 @@
       "item": {
         "tag": "c:ingots/copper"
       },
-      "count": 30
+      "count": 40
     },
     {
       "item": {
         "tag": "c:gunpowders"
       },
-      "count": 7
+      "count": 10
     },
     {
       "item": {
@@ -30,8 +30,8 @@
     "type": "custom",
     "group": "roundshift:pistol",
     "item": {
-      "id": "roundshift:shot_magnum",
-      "count": 36
+      "id": "roundshift:snake_500mag",
+      "count": 32
     }
   }
 }

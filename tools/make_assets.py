@@ -6,6 +6,7 @@ import json, os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
+MOD_VERSION = "0.3.8"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
 A = os.path.join(ROOT, "res", "assets", "roundshift")
 D = os.path.join(ROOT, "res", "data", "roundshift")
 
@@ -13,7 +14,7 @@ D = os.path.join(ROOT, "res", "data", "roundshift")
 CALIBERS = [
     ("9mm",    "9mm",       "9mm",       ["tacz:9mm"],         "pistol",  99, ["hp", "ap", "frag", "plusp", "bleed", "poison", "fear", "wither", "weakness"]),
     ("45acp",  ".45 ACP",   ".45 ACP",   ["tacz:45acp"],       "pistol",  80, ["hp", "ap", "frag", "plusp", "bleed", "bind", "weakness"]),
-    ("magnum", ".50 AE",    ".50 AE",     ["tacz:50ae"],        "pistol",  40, ["hp", "shot"]),
+    ("magnum", ".50 AE",    ".50 AE",     ["tacz:50ae"],        "pistol",  40, ["hp"]),   # 0.3.8(D 12-10): 산탄 빼고 스네이크샷은 .357·.500으로
     ("300blk", ".300 BLK",  ".300 BLK",  ["tacz:300blk"],      "rifle",   60, ["frag", "ap"]),
     ("57x28",  "5.7x28",    "5.7x28",    ["tacz:57x28"],       "pistol",  99, ["hp", "ap"]),
     ("46x30",  "4.6x30",    "4.6x30",    ["tacz:46x30"],       "pistol",  99, ["hp", "ap"]),
@@ -27,8 +28,8 @@ CALIBERS = [
     ("50bmg",  ".50 BMG",   ".50 BMG",   ["tacz:50bmg"],       "large",   20, ["ap", "incendiary", "he", "tracer", "corrosion"]),
     ("416",    ".416",      ".416",      ["tacz:416barrett"],  "large",   20, ["ap", "incendiary"]),
     # 0.3.2(D 12-09): TaCZ 기본 총기팩의 나머지 구경 8개(우리 팩은 꺼 두지만 다른 팩은 씀)
-    ("357mag", ".357 Magnum", ".357 매그넘", ["tacz:357mag"], "pistol", 48, ["hp", "ap", "frag", "plusp", "bleed", "weakness"]),
-    ("500mag", ".500 Magnum", ".500 매그넘", ["tacz:500mag"], "pistol", 42, ["hp", "ap", "plusp"]),
+    ("357mag", ".357 Magnum", ".357 매그넘", ["tacz:357mag"], "pistol", 48, ["hp", "ap", "frag", "plusp", "snake", "bleed", "weakness"]),
+    ("500mag", ".500 Magnum", ".500 매그넘", ["tacz:500mag"], "pistol", 42, ["hp", "ap", "plusp", "snake"]),
     ("762x25", "7.62x25",   "7.62x25",   ["tacz:762x25"],      "pistol",  60, ["hp", "ap", "frag"]),
     ("22wmr",  ".22 WMR",   ".22 WMR",   ["tacz:22wmr"],       "pistol",  64, ["hp", "frag"]),
     ("3006",   ".30-06",    ".30-06",    ["tacz:30_06"],       "rifle",   36, ["hp", "ap", "incendiary", "tracer"]),
@@ -52,7 +53,8 @@ KINDS = {
     "incendiary": ("Incendiary", "소이탄", "inc"),
     # 0.3.0(D 12-09): 아음속탄 빼고 분열탄 — 맞으면 파편이 뒤쪽 원뿔로 튐
     "frag":       ("Fragmenting", "분열탄", "frag"),
-    "shot":       ("Shot Shell", "산탄", "spc"),
+    # 0.3.8(D 12-10): .50 AE 산탄 → 리볼버 매그넘(.357·.500) 스네이크샷
+    "snake":      ("Snake Shot", "스네이크샷", "spc"),
     "slug":       ("Slug", "슬러그탄", "slug"),
     "flechette":  ("Flechette", "플레셰트탄", "flec"),
     "buckshot":   ("Buckshot", "산탄", "buck"),
@@ -247,7 +249,7 @@ CAL_TAG = {"9mm": "9MM", "45acp": ".45", "magnum": ".50AE", "300blk": ".300", "5
            "762x54": "7.62R", "792x57": "7.92",
            "aa_etched": "ETCH", "aa_hardcore": "HCORE", "aa_cluster": "CLUST", "aa_grenade": "FLUIX", "aa_battery": "BATT"}
 CAL_SHORT = {"9mm": "9", "40mm": "40", "magnum": "AE", "12g": "12", "762x25": "TT", "3006": "3006", "4570": "4570", "762x54": "54R", "357mag": "357", "500mag": "500"}   # 이름표가 넘칠 때 줄인 구경
-KIND_TAG = {"hp": "HP", "ap": "AP", "incendiary": "INC", "frag": "FRAG", "shot": "SHOT", "slug": "SLUG", "flechette": "FLEC",
+KIND_TAG = {"hp": "HP", "ap": "AP", "incendiary": "INC", "frag": "FRAG", "snake": "SNAKE", "slug": "SLUG", "flechette": "FLEC",
             "buckshot": "BUCK", "tear_gas": "GAS", "smoke": "SMK", "he": "HE", "explosive": "EXP", "bleed": "BLD", "poison": "VEN",
             "corrosion": "COR", "fear": "FEAR", "bind": "BIND", "plusp": "+P", "tracer": "TRC", "decoy": "DCY", "wither": "WTH", "weakness": "WEAK", "base": ""}
 
@@ -265,7 +267,7 @@ KIND_DATA = {
                    "fragment": {"count": 6, "range": 4.0, "cone": 35, "damage": 0.35}},
     "plusp":      {"modifiers": {"damage": {"multiplier": 1.25}, "ammo_speed": {"multiplier": 1.1}}, "shot_noise": "explode"},
     "tracer":     {"modifiers": {}, "effects": [{"id": "minecraft:glowing", "seconds": 2}]},
-    "shot":       {"modifiers": {"damage": {"multiplier": 0.25}, "inaccuracy": {"multiplier": 3.0}, "aim_inaccuracy": {"multiplier": 6.0}}, "bullet_amount": 6},
+    "snake":      {"modifiers": {"damage": {"multiplier": 0.25}, "inaccuracy": {"multiplier": 3.0}, "aim_inaccuracy": {"multiplier": 6.0}}, "bullet_amount": 6},
     "slug":       {"modifiers": {"damage": {"multiplier": 5.0}, "inaccuracy": {"multiplier": 0.3}, "aim_inaccuracy": {"multiplier": 0.2}}, "bullet_amount": 1},
     "flechette":  {"modifiers": {"damage": {"multiplier": 0.8}, "armor_ignore": {"addend": 0.3}, "pierce": {"addend": 1}}},
     "buckshot":   {"modifiers": {"damage": {"multiplier": 0.2}, "explosion": {"explode": False}, "inaccuracy": {"multiplier": 4.0}, "aim_inaccuracy": {"multiplier": 8.0}}, "bullet_amount": 10},
@@ -644,7 +646,7 @@ KIND_RECIPE = {
     "plusp":      [(GP, 3), ("#c:dusts/redstone", 2)],                    # 화약 더 많이
     "tracer":     [("#c:dusts/glowstone", 2)],
     "incendiary": [("minecraft:blaze_powder", 1), (GP, 2)],
-    "shot":       [(FE_NUG, 9)],
+    "snake":      [(FE_NUG, 9)],
     "slug":       [(FE, 3)],
     "flechette":  [(FE_NUG, 12), ("minecraft:flint", 2)],
     "buckshot":   [(FE_NUG, 18)],
@@ -1205,6 +1207,14 @@ def main():
     ko["tooltip.roundshift.disabled"] = "꺼짐: '%s' 모드가 필요함"
     en["tooltip.roundshift.no_base"] = "Disabled: its base ammo (gun pack) is not installed"
     ko["tooltip.roundshift.no_base"] = "꺼짐: 기본 탄(총기팩)이 없음"
+    # 0.3.8: TaCZ 탄약 작업대 오른쪽 "팩 정보" 칸. 이 파일이 없으면 변형탄마다 빨간 "오류 / ID: roundshift:…"가 뜸(D 12-10)
+    w(os.path.join(A, "gunpack_info.json"), {"version": MOD_VERSION, "name": "pack.roundshift.name", "desc": "pack.roundshift.desc",
+                                             "license": "MIT", "authors": ["D"], "date": "2026-12-10",
+                                             "url": "https://github.com/deekeo-mods/thecity-Roundshift"})
+    en["pack.roundshift.name"] = "Roundshift"
+    ko["pack.roundshift.name"] = "Roundshift"
+    en["pack.roundshift.desc"] = "Ammo variants for TaCZ guns (hold R to switch)."
+    ko["pack.roundshift.desc"] = "TaCZ 총의 변형탄 (R 꾹 눌러 바꾸기)."
     w(os.path.join(A, "lang", "en_us.json"), en)
     w(os.path.join(A, "lang", "ko_kr.json"), ko)
     # Java 목록(손으로 고치지 말 것)

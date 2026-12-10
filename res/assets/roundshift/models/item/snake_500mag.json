@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "roundshift:item/shot_magnum"
+    "layer0": "roundshift:item/snake_500mag"
   }
 }
