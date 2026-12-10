@@ -59,6 +59,55 @@ UNLOCK_BY_TAB = {"pistol": 0, "rifle": 1, "large": 2}
 UNLOCK = {"12g": 0, "aa_cluster": 0, "40mm": 3, "aa_grenade": 3, "aa_battery": 1}
 UNLOCK_ITEM = {"he_50bmg": 3}
 
+# 0.3.8(D 12-10): 아이템 이름 = TaCZ(총기팩) 기본 탄 이름을 따름: "<색><구경 이름> <종류> <꼬리>" (예: §e5.56x45mm 소이 탄약 / §e5.56x45mm Incendiary Bullet)
+# 구경: (한국어 구경, 한국어 꼬리, 한국어 색, 영어 구경, 영어 꼬리, 영어 색) — TaCZ 기본 팩 lang, .416 = CCRP(classicr), Applied Armorer = 그 팩 영어(한국어는 우리가 옮김)
+NAMES = {
+    "9mm": ("9mm", "탄약", "§a", "9mm", "Bullet", "§a"),
+    "45acp": (".45 ACP", "탄약", "§a", ".45 ACP", "Bullet", "§a"),
+    "762x25": ("7.62x25mm 토카레프", "탄약", "§a", "7.62x25mm Tokarev", "Bullet", "§a"),
+    "22wmr": (".22 윈체스터 매그넘", "", "§a", ".22 Winchester Magnum", "", "§a"),
+    "357mag": (".357 매그넘", "탄약", "§c", ".357 Magnum", "", "§c"),
+    "magnum": (".50 AE", "탄약", "§c", ".50 AE", "", "§c"),
+    "500mag": (".500 매그넘", "", "§c", ".500 Magnum", "", "§c"),
+    "57x28": ("5.7x28mm", "탄약", "§6", "5.7x28mm", "Bullet", "§6"),
+    "46x30": ("4.6mm", "탄약", "§6", "4.6mm", "Bullet", "§6"),
+    "aa_etched": ("식각 석영", "탄약", "", "Etched Quartz", "Bullet", ""),
+    "556": ("5.56x45mm", "탄약", "§e", "5.56x45mm", "Bullet", "§e"),
+    "545": ("5.45x39mm", "탄약", "§e", "5.45x39mm", "Bullet", "§e"),
+    "58": ("5.8mm DBP87", "탄약", "§e", "5.8mm DBP87", "Bullet", "§e"),
+    "300blk": (".300 블랙아웃", "탄약", "§e", ".300BLK", "Bullet", "§e"),
+    "762x39": ("7.62x39mm", "탄약", "§e", "7.62x39mm", "Bullet", "§e"),
+    "68x51": ("6.8x51mm 퓨리", "탄약", "§b", "6.8×51mm Fury", "Bullet", "§b"),
+    "308": (".308 윈체스터", "탄약", "§b", ".308 Winchester", "Bullet", "§b"),
+    "762x54": ("7.62x54mm", "탄약", "§b", "7.62x54mm", "Bullet", "§b"),
+    "792x57": ("8mm 마우저", "탄약", "§b", "8mm Mauser", "Bullet", "§b"),
+    "3006": (".30-06 스프링필드", "탄약", "§c", ".30-06 Springfield", "Bullet", "§c"),
+    "4570": ("45-70", "탄약", "§e", ".45-70", "Bullet", "§c"),
+    "aa_hardcore": ("하드코어 석영", "탄약", "§b", "Hard Core Quartz", "Bullet", "§b"),
+    "338": (".338 라푸아 매그넘", "탄약", "§c", ".338 Lapua", "Bullet", "§c"),
+    "416": (".416 Barrett", "", "§6", ".416 Barrett", "", "§6"),
+    "50bmg": (".50 BMG", "탄약", "§c", ".50 BMG", "", "§c"),
+    "12g": ("12 게이지", "산탄", "§9", "12 Gauge", "Bullet", "§9"),
+    "aa_cluster": ("클러스터 석영", "탄약", "", "Cluster Quartz", "Bullet", ""),
+    "40mm": ("40mm", "유탄", "§d", "40mm", "Grenade", "§d"),
+    "aa_grenade": ("플럭스 주입", "유탄", "§b", "Fluix Infused", "Grenade", "§b"),
+    "aa_battery": ("플럭스 배터리", "", "§b", "Fluix Battery", "", "§b"),
+}
+# 이름 안에 들어가는 종류 낱말(한국어, 영어)
+KIND_WORD = {"hp": ("할로포인트", "Hollow Point"), "ap": ("철갑", "AP"), "frag": ("분열", "Fragmenting"), "plusp": ("+P", "+P"),
+             "tracer": ("예광", "Tracer"), "incendiary": ("소이", "Incendiary"), "snake": ("스네이크샷", "Snake Shot"),
+             "slug": ("슬러그", "Slug"), "flechette": ("플레셰트", "Flechette"), "buckshot": ("산탄", "Buckshot"), "he": ("고폭", "HE"),
+             "tear_gas": ("최루", "Tear Gas"), "smoke": ("연막", "Smoke"), "decoy": ("유인", "Decoy"), "bleed": ("출혈", "Bleeding"),
+             "poison": ("맹독", "Venom"), "corrosion": ("부식", "Corrosive"), "fear": ("공포", "Fear"), "bind": ("속박", "Binding"),
+             "wither": ("시듦", "Withering"), "weakness": ("쇠약", "Weakening")}
+
+
+def item_names(cid, k):
+    kp, ks, kc, ep, es, ec = NAMES[cid]
+    kk, ek = KIND_WORD[k]
+    return (ec + " ".join(x for x in (ep, ek, es) if x)), (kc + " ".join(x for x in (kp, kk, ks) if x))
+
+
 # 종류: id → (영어, 한국어, 색 띠 묶음)
 KINDS = {
     "hp":         ("Hollow Point", "할로포인트탄", "hp"),
@@ -1189,16 +1238,15 @@ def main():
             ken, kko, bk = KINDS[k]
             variants.append((item, cid, k, stack))
             vlist.append(f"roundshift:{item}")
-            en[f"item.roundshift.{item}"] = f"{cen} {ken}"
-            ko[f"item.roundshift.{item}"] = f"{cko} {kko}"
+            en[f"item.roundshift.{item}"], ko[f"item.roundshift.{item}"] = item_names(cid, k)
             icon_c(sil, bk, cid, k).save(os.path.join(A, "textures", "item", f"{item}.png")) if os.makedirs(os.path.join(A, "textures", "item"), exist_ok=True) is None else None
             w(os.path.join(A, "models", "item", f"{item}.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"roundshift:item/{item}"}})
             w(os.path.join(D, "recipe", f"{item}.json"), recipe(cid, k, item, stack))
         # 0.3.0: 기본탄 그림(아이템이 아니라 TaCZ 탄 칸 그림으로 씀 → 아틀라스 밖 textures/base_ammo)
         os.makedirs(os.path.join(A, "textures", "base_ammo"), exist_ok=True)
         icon_c(sil, "base", cid, "base").save(os.path.join(A, "textures", "base_ammo", f"{cid}.png"))
-        en[f"roundshift.caliber.{cid}"] = cen
-        ko[f"roundshift.caliber.{cid}"] = cko
+        en[f"roundshift.caliber.{cid}"] = NAMES[cid][3]   # 0.3.8: 설명칸·휠의 구경 이름도 TaCZ 이름(색 없이)
+        ko[f"roundshift.caliber.{cid}"] = NAMES[cid][0]
         # 구경 데이터: 기본탄(TaCZ 탄 id) → 이 구경의 변형탄 목록. 수치(stats)는 5단계 밸런스에서 채움
         # 0.3.8: unlock = 해금 랭크(설정 unlock_prefix를 켰을 때만), unlock_variants = 탄 하나만 다른 랭크
         rank = UNLOCK.get(cid, UNLOCK_BY_TAB.get(CAL_RECIPE[cid][2], 0))
