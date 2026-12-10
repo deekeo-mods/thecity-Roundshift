@@ -5,5 +5,6 @@
   "variants": [
     "roundshift:hp_58",
     "roundshift:ap_58"
-  ]
+  ],
+  "unlock": 1
 }

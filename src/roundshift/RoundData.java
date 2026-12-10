@@ -54,6 +54,8 @@ public final class RoundData {
     private static volatile Map<ResourceLocation, Caliber> byBase = Map.of();
     private static volatile Map<String, Kind> kinds = Map.of();
     private static volatile Map<String, Caliber> byId = Map.of();
+    /** 0.3.8: 변형탄 → 해금 랭크(구경 데이터 unlock · unlock_variants). 없으면 0 */
+    private static volatile Map<ResourceLocation, Integer> unlock = Map.of();
     /** 변형탄 id → 부착물 수치(TaCZ가 읽은 값). 처음 쓸 때 만듦 */
     private static final Map<ResourceLocation, Map<String, Object>> PARSED = new ConcurrentHashMap<>();
     private static final ThreadLocal<Boolean> SKIP = ThreadLocal.withInitial(() -> false);
@@ -74,6 +76,7 @@ public final class RoundData {
         var r = e.registrar("1");
         r.playToServer(SelectPayload.TYPE, SelectPayload.CODEC, RoundData::onSelect);
         r.playToClient(DataPayload.TYPE, DataPayload.CODEC, (p, ctx) -> ctx.enqueueWork(() -> build(p.cal(), p.kind())));
+        Unlocks.registerPayload(r);
     }
 
     // ------------------------------------------------------------------ 데이터 읽기
@@ -106,6 +109,7 @@ public final class RoundData {
         Map<ResourceLocation, Caliber> bb = new HashMap<>();
         Map<String, Caliber> bi = new HashMap<>();
         Map<String, Kind> kk = new HashMap<>();
+        Map<ResourceLocation, Integer> ul = new HashMap<>();
         for (var en : cal.entrySet()) {
             try {
                 JsonObject o = JsonParser.parseString(en.getValue()).getAsJsonObject();
@@ -113,6 +117,12 @@ public final class RoundData {
                 for (ResourceLocation v : ids(o.get("variants"))) if (BuiltInRegistries.ITEM.containsKey(v)) vars.add(v);
                 Caliber c = new Caliber(en.getKey(), List.copyOf(bases), List.copyOf(vars));
                 for (ResourceLocation b : bases) bb.put(b, c);
+                int rank = o.has("unlock") ? o.get("unlock").getAsInt() : 0;
+                for (ResourceLocation v : vars) ul.put(v, rank);
+                if (o.has("unlock_variants")) for (var uv : o.getAsJsonObject("unlock_variants").entrySet()) {
+                    ResourceLocation v = ResourceLocation.tryParse(uv.getKey());
+                    if (v != null) ul.put(v, uv.getValue().getAsInt());
+                }
                 bi.put(en.getKey(), c);
             } catch (RuntimeException ex) {
                 Roundshift.LOG.warn("[roundshift] 구경 데이터 '{}' 읽기 실패: {}", en.getKey(), ex.toString());
@@ -152,6 +162,7 @@ public final class RoundData {
         byBase = Map.copyOf(bb);
         byId = Map.copyOf(bi);
         kinds = Map.copyOf(kk);
+        unlock = Map.copyOf(ul);
         PARSED.clear();
         Roundshift.LOG.info("[roundshift] 데이터: 구경 {}개(기본 탄 {}개), 종류 {}개", cal.size(), bb.size(), kk.size());
     }
@@ -165,6 +176,9 @@ public final class RoundData {
     }
 
     // ------------------------------------------------------------------ 묻기
+
+    /** 0.3.8: 이 변형탄을 만들려면 필요한 해금 랭크(0 = 퍽 없이) */
+    public static int unlockRank(ResourceLocation variant) { return unlock.getOrDefault(variant, 0); }
 
     /** 변형탄 아이템이면 그 정보 */
     public static Variants.V variantInfo(ResourceLocation id) {

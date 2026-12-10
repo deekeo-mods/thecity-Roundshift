@@ -52,6 +52,7 @@ public final class Roundshift {
         RoundData.init(modBus);
         HitEffects.init();
         AreaZones.init();
+        Unlocks.init();
         RoundConfig.noise(); // 설정 파일 만들기·읽기
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) roundshift.client.WheelClient.init();
         LOG.info("[roundshift] {} 시작 — 변형탄 {}종", VERSION, Variants.ALL.length);

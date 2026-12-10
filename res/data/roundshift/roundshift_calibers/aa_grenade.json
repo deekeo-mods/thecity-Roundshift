@@ -7,5 +7,6 @@
     "roundshift:tear_gas_aa_grenade",
     "roundshift:smoke_aa_grenade",
     "roundshift:weakness_aa_grenade"
-  ]
+  ],
+  "unlock": 3
 }

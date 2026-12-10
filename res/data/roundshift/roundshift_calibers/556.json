@@ -5,13 +5,14 @@
   "variants": [
     "roundshift:hp_556",
     "roundshift:ap_556",
-    "roundshift:incendiary_556",
     "roundshift:plusp_556",
     "roundshift:tracer_556",
+    "roundshift:incendiary_556",
     "roundshift:bleed_556",
     "roundshift:poison_556",
     "roundshift:corrosion_556",
     "roundshift:wither_556",
     "roundshift:weakness_556"
-  ]
+  ],
+  "unlock": 1
 }

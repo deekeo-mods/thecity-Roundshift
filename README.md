@@ -3,7 +3,7 @@
 TaCZ 총의 **변형탄** 모드 (NeoForge 1.21.1, MIT). 모드 ID `roundshift`.
 
 ## 지금 버전 0.3.8 (아래 목록은 0.2.0 기준, 바뀐 것은 CHANGELOG)
-- 0.3.8: 작업대 "오류" 고침(`gunpack_info.json`), .50 AE 산탄 → .357·.500 스네이크샷(129종) · 0.3.5: 탄 32칸 픽셀 + 이름표 256, 질감 줄임 · 0.3.4: 그림 256 사실풍 2(색 톤·그림자·각도·질감) · 0.3.3: 그림 256 사실풍 · 0.3.2: 그림 32×32 픽셀, 구경 25개·변형탄 112종 · 0.3.1: JEI 변형탄 → 총 · 0.3.0: 아음속탄 → 분열탄, 기본탄 그림 설정 `base_ammo_icons`, 탄약 작업대 제작법 83개 + 변형탄 탭 4개
+- 0.3.8: 작업대 "오류" 고침(`gunpack_info.json`), .50 AE 산탄 → .357·.500 스네이크샷(129종), 순서 정리(작업대·창작 탭), 대구경 그림 구분, 해금 표(설정 `unlock_prefix`, 기본 꺼짐, 랭크 = 구경 데이터 `unlock`) · 0.3.5: 탄 32칸 픽셀 + 이름표 256, 질감 줄임 · 0.3.4: 그림 256 사실풍 2(색 톤·그림자·각도·질감) · 0.3.3: 그림 256 사실풍 · 0.3.2: 그림 32×32 픽셀, 구경 25개·변형탄 112종 · 0.3.1: JEI 변형탄 → 총 · 0.3.0: 아음속탄 → 분열탄, 기본탄 그림 설정 `base_ammo_icons`, 탄약 작업대 제작법 83개 + 변형탄 탭 4개
 - 변형탄 72종 아이템 `roundshift:<종류>_<구경>` — 할로포인트·철갑·소이·아음속·+P·예광 + 구경별 특수탄(산탄·슬러그·플레셰트·최루·연막·고폭·유인 유탄) + 속성탄 5종(출혈·맹독·부식·공포·속박)
 - 구경 데이터 `data/roundshift/roundshift_calibers/<구경>.json`: `{"base": [TaCZ 기본 탄 id...], "variants": [변형탄 id...]}` — 데이터팩으로 기본 탄 id를 더하거나 바꿀 수 있음
 - 종류 데이터 `data/roundshift/roundshift_kinds/<종류>.json`: `modifiers`(TaCZ 부착물 수치 형식: damage·armor_ignore·pierce·knockback·ammo_speed·inaccuracy·ignite·explosion…), `caliber_modifiers`({"구경": {…}} 덮어쓰기), `bullet_amount`, `effects`([{id, fallback, seconds, amplifier}]), `pierce_falloff`, `property`(속성탄 = 휠 2페이지)

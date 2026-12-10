@@ -5,7 +5,8 @@
   "variants": [
     "roundshift:hp_3006",
     "roundshift:ap_3006",
-    "roundshift:incendiary_3006",
-    "roundshift:tracer_3006"
-  ]
+    "roundshift:tracer_3006",
+    "roundshift:incendiary_3006"
+  ],
+  "unlock": 1
 }

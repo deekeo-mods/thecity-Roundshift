@@ -3,8 +3,9 @@
     "applied_armorer:cluster_quartz_bullet"
   ],
   "variants": [
+    "roundshift:incendiary_aa_cluster",
     "roundshift:slug_aa_cluster",
-    "roundshift:flechette_aa_cluster",
-    "roundshift:incendiary_aa_cluster"
-  ]
+    "roundshift:flechette_aa_cluster"
+  ],
+  "unlock": 0
 }

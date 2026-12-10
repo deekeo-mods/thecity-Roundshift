@@ -15,7 +15,8 @@
     "BulletAmountMixin",
     "GunNameMixin",
     "MobSensesGunshotMixin",
-    "WorkbenchTabsMixin"
+    "WorkbenchTabsMixin",
+    "CraftLockMixin"
   ],
   "client": [
     "ReloadKeyMixin",
@@ -23,7 +24,8 @@
     "MobSensesHudMixin",
     "AmmoRendererMixin",
     "AmmoSlotTextureMixin",
-    "WorkbenchHideMixin"
+    "WorkbenchHideMixin",
+    "WorkbenchSortMixin"
   ],
   "injectors": {
     "defaultRequire": 0

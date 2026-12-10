@@ -5,5 +5,6 @@
   "variants": [
     "roundshift:ap_416",
     "roundshift:incendiary_416"
-  ]
+  ],
+  "unlock": 2
 }

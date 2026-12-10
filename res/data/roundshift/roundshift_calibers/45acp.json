@@ -10,5 +10,6 @@
     "roundshift:bleed_45acp",
     "roundshift:bind_45acp",
     "roundshift:weakness_45acp"
-  ]
+  ],
+  "unlock": 0
 }

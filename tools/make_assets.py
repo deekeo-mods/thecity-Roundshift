@@ -46,6 +46,19 @@ CALIBERS = [
     ("aa_battery",  "Fluix Battery",   "플럭스 배터리",   ["applied_armorer:fluix_battery"],           "grenade", 20, ["plusp"]),
 ]
 
+# 0.3.8(D 12-10): 창작 탭·작업대·JEI에 나오는 순서 = 권총 → PDW → 소총 → 대구경 → 산탄 → 유탄(작은 것부터), 구경 안에서는 KIND_ORDER
+CAL_ORDER = ["9mm", "45acp", "762x25", "22wmr", "357mag", "magnum", "500mag", "57x28", "46x30", "aa_etched",
+             "556", "545", "58", "300blk", "762x39", "68x51", "308", "762x54", "792x57", "3006", "4570", "aa_hardcore",
+             "338", "416", "50bmg",
+             "12g", "aa_cluster", "40mm", "aa_grenade", "aa_battery"]
+KIND_ORDER = ["hp", "ap", "frag", "plusp", "tracer", "incendiary", "snake", "slug", "flechette", "buckshot", "he",
+              "tear_gas", "smoke", "decoy", "bleed", "poison", "corrosion", "fear", "bind", "wither", "weakness"]
+# 0.3.8(D 12-10): 해금 랭크(우리 팩 전용 — 설정 unlock_prefix가 비어 있으면 안 씀 = 전부 열림)
+#   0 = 퍽 없이(권총·PDW·12게이지) · 1 = 소총 · 2 = 대구경 · 3 = 폭발(40mm·플럭스 유탄 전부 + .50 BMG 고폭)
+UNLOCK_BY_TAB = {"pistol": 0, "rifle": 1, "large": 2}
+UNLOCK = {"12g": 0, "aa_cluster": 0, "40mm": 3, "aa_grenade": 3, "aa_battery": 1}
+UNLOCK_ITEM = {"he_50bmg": 3}
+
 # 종류: id → (영어, 한국어, 색 띠 묶음)
 KINDS = {
     "hp":         ("Hollow Point", "할로포인트탄", "hp"),
@@ -173,7 +186,8 @@ REAL = {  # oal, case, rim, body0, body1, sh0, sh1, neck, bullet, nose
 }
 GROUP = {**{c: (0.489, 1.15, 21) for c in ("9mm", "45acp", "magnum", "57x28", "46x30")},
          **{c: (0.366, 1.35, 26) for c in ("300blk", "556", "545", "58", "762x39", "308", "68x51")},
-         **{c: (0.188, 1.6, 26) for c in ("416", "50bmg")}, "338": (0.25, 1.5, 26),   # 0.3.6: .338은 너무 작아서 키움
+         "416": (0.188, 1.6, 26), "338": (0.25, 1.5, 26),   # 0.3.6: .338은 너무 작아서 키움
+         "50bmg": (0.196, 2.0, 28),   # 0.3.8(D): 대구경 3종이 비슷해 보여서 .50은 크게 1발
          # 0.3.2: 추가 구경 — 권총 묶음 배율, 긴 것은 32칸에 들어가게 따로 줄임
          **{c: (0.489, 1.15, 21) for c in ("357mag", "762x25", "22wmr")}, "500mag": (0.37, 1.15, 21),
          "4570": (0.366, 1.35, 26), "762x54": (0.33, 1.35, 26), "3006": (0.30, 1.4, 26), "792x57": (0.31, 1.4, 26),
@@ -1033,10 +1047,10 @@ C_CAT = {**{c: "small" for c in ("9mm", "45acp", "762x25", "22wmr", "57x28", "46
          **{c: "magnum" for c in ("magnum", "357mag", "500mag")},
          **{c: "five" for c in ("556", "545", "58", "300blk")},
          **{c: "mid" for c in ("762x39", "308", "68x51", "762x54", "792x57", "3006", "4570")},
-         **{c: "large" for c in ("338", "50bmg", "416")}, "12g": "shell", "40mm": "grenade",
+         "338": "large", "416": "large_pair", "50bmg": "huge", "12g": "shell", "40mm": "grenade",   # 0.3.8: 대구경 3종 배치를 다르게
          "aa_etched": "small", "aa_hardcore": "mid", "aa_cluster": "shell", "aa_grenade": "grenade", "aa_battery": "grenade"}
 C_ARR = {"small": ([7, 16, 25], True, 20.8), "magnum": ([10, 21.5], True, 20.6), "five": ([8, 16, 24], False, 0),
-         "mid": ([10.5, 21.5], False, 0), "large": ([21], True, 20.6), "shell": ([10, 22], False, 0), "grenade": ([16], False, 0)}
+         "mid": ([10.5, 21.5], False, 0), "large": ([21], True, 20.6), "large_pair": ([10, 22], False, 0), "huge": ([16], False, 0), "shell": ([10, 22], False, 0), "grenade": ([16], False, 0)}
 
 
 def _desat(c, k):
@@ -1168,9 +1182,9 @@ def w(path, data):
 def main():
     en, ko = {"itemGroup.roundshift": "Roundshift"}, {"itemGroup.roundshift": "Roundshift"}
     variants = []
-    for cid, cen, cko, base, sil, stack, kinds in CALIBERS:
+    for cid, cen, cko, base, sil, stack, kinds in sorted(CALIBERS, key=lambda c: CAL_ORDER.index(c[0])):
         vlist = []
-        for k in kinds:
+        for k in sorted(kinds, key=KIND_ORDER.index):
             item = f"{k}_{cid}"
             ken, kko, bk = KINDS[k]
             variants.append((item, cid, k, stack))
@@ -1186,7 +1200,13 @@ def main():
         en[f"roundshift.caliber.{cid}"] = cen
         ko[f"roundshift.caliber.{cid}"] = cko
         # 구경 데이터: 기본탄(TaCZ 탄 id) → 이 구경의 변형탄 목록. 수치(stats)는 5단계 밸런스에서 채움
-        w(os.path.join(D, "roundshift_calibers", f"{cid}.json"), {"base": base, "variants": vlist})
+        # 0.3.8: unlock = 해금 랭크(설정 unlock_prefix를 켰을 때만), unlock_variants = 탄 하나만 다른 랭크
+        rank = UNLOCK.get(cid, UNLOCK_BY_TAB.get(CAL_RECIPE[cid][2], 0))
+        cdata = {"base": base, "variants": vlist, "unlock": rank}
+        over = {f"roundshift:{i}": r for i, r in UNLOCK_ITEM.items() if i.endswith("_" + cid) and f"roundshift:{i}" in vlist}
+        if over:
+            cdata["unlock_variants"] = over
+        w(os.path.join(D, "roundshift_calibers", f"{cid}.json"), cdata)
     for k, (ken, kko, _) in KINDS.items():
         en[f"roundshift.kind.{k}"] = ken
         ko[f"roundshift.kind.{k}"] = kko
