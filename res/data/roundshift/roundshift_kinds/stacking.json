@@ -1,0 +1,12 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 0.95
+    }
+  },
+  "stack": {
+    "per_hit": 0.1,
+    "max": 0.5,
+    "reset_seconds": 1
+  }
+}

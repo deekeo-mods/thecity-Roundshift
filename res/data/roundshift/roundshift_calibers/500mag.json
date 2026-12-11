@@ -6,7 +6,14 @@
     "roundshift:hp_500mag",
     "roundshift:ap_500mag",
     "roundshift:plusp_500mag",
-    "roundshift:snake_500mag"
+    "roundshift:hardcast_500mag",
+    "roundshift:snake_500mag",
+    "roundshift:explosive_500mag",
+    "roundshift:bleed_500mag",
+    "roundshift:execute_500mag"
   ],
-  "unlock": 0
+  "unlock": 0,
+  "unlock_variants": {
+    "roundshift:explosive_500mag": 3
+  }
 }

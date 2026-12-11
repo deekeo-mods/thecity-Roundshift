@@ -1,0 +1,19 @@
+{
+  "modifiers": {
+    "head_shot": {
+      "multiplier": 1.5
+    },
+    "armor_ignore": {
+      "addend": 0.15
+    },
+    "inaccuracy": {
+      "multiplier": 0.6
+    },
+    "aim_inaccuracy": {
+      "multiplier": 0.5
+    },
+    "ammo_speed": {
+      "multiplier": 1.1
+    }
+  }
+}

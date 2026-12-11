@@ -8,9 +8,9 @@
     }
   },
   "fragment": {
-    "count": 6,
+    "count": 7,
     "range": 4.0,
     "cone": 35,
-    "damage": 0.35
+    "damage": 0.5
   }
 }

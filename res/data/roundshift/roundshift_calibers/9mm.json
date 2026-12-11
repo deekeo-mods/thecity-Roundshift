@@ -8,10 +8,9 @@
     "roundshift:frag_9mm",
     "roundshift:plusp_9mm",
     "roundshift:bleed_9mm",
-    "roundshift:poison_9mm",
-    "roundshift:fear_9mm",
-    "roundshift:wither_9mm",
-    "roundshift:weakness_9mm"
+    "roundshift:venom_9mm",
+    "roundshift:slow_9mm",
+    "roundshift:shock_9mm"
   ],
   "unlock": 0
 }

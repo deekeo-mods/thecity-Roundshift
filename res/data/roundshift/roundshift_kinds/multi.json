@@ -1,0 +1,28 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 1.1
+    },
+    "armor_ignore": {
+      "addend": 0.3
+    },
+    "pierce": {
+      "addend": 1
+    },
+    "ignite": {
+      "entity": true,
+      "block": false
+    },
+    "explosion": {
+      "explode": true,
+      "radius": {
+        "function": "y = 1.2"
+      },
+      "damage": {
+        "function": "y = 4"
+      }
+    }
+  },
+  "fire_seconds": 4,
+  "pierce_falloff": 0.7
+}

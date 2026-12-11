@@ -1,0 +1,55 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "tag": "c:ingots/copper"
+      },
+      "count": 110
+    },
+    {
+      "item": {
+        "tag": "c:gunpowders"
+      },
+      "count": 20
+    },
+    {
+      "item": {
+        "tag": "c:gems/lapis"
+      },
+      "count": 12
+    },
+    {
+      "item": {
+        "tag": "c:rods/blaze"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "minecraft:tnt"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "tag": "c:ingots/iron"
+      },
+      "count": 2
+    },
+    {
+      "item": {
+        "item": "minecraft:blaze_powder"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "group": "roundshift:large",
+    "item": {
+      "id": "roundshift:multi_50bmg",
+      "count": 20
+    }
+  }
+}

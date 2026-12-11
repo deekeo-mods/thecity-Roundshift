@@ -4,7 +4,9 @@
   ],
   "variants": [
     "roundshift:hp_46x30",
-    "roundshift:ap_46x30"
+    "roundshift:frag_46x30",
+    "roundshift:light_46x30",
+    "roundshift:penetrator_46x30"
   ],
   "unlock": 0
 }

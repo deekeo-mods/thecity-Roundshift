@@ -1,0 +1,43 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "tag": "c:ingots/copper"
+      },
+      "count": 30
+    },
+    {
+      "item": {
+        "tag": "c:gunpowders"
+      },
+      "count": 7
+    },
+    {
+      "item": {
+        "tag": "c:gems/lapis"
+      },
+      "count": 5
+    },
+    {
+      "item": {
+        "item": "minecraft:flint"
+      },
+      "count": 3
+    },
+    {
+      "item": {
+        "tag": "c:nuggets/iron"
+      },
+      "count": 3
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "group": "roundshift:rifle",
+    "item": {
+      "id": "roundshift:bleed_4570",
+      "count": 36
+    }
+  }
+}

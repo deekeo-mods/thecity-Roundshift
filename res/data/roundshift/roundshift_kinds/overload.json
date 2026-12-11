@@ -1,0 +1,26 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 1.6
+    },
+    "armor_ignore": {
+      "addend": 0.2
+    },
+    "pierce": {
+      "addend": 2
+    },
+    "ammo_speed": {
+      "multiplier": 1.3
+    },
+    "recoil": {
+      "pitch": {
+        "multiplier": 2.0
+      },
+      "yaw": {
+        "multiplier": 2.0
+      }
+    }
+  },
+  "shot_noise": "explode",
+  "pierce_falloff": 0.85
+}

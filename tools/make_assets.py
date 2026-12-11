@@ -6,43 +6,43 @@ import json, os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-MOD_VERSION = "0.3.8"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
+MOD_VERSION = "0.4.0"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
 A = os.path.join(ROOT, "res", "assets", "roundshift")
 D = os.path.join(ROOT, "res", "data", "roundshift")
 
 # 구경: id, 영어 이름, 한국어 이름, 기본 TaCZ 탄 id(지금 팩 기준, 데이터 파일로 더 붙일 수 있음), 실루엣, 한 칸 개수, 변형 종류
 CALIBERS = [
-    ("9mm",    "9mm",       "9mm",       ["tacz:9mm"],         "pistol",  99, ["hp", "ap", "frag", "plusp", "bleed", "poison", "fear", "wither", "weakness"]),
-    ("45acp",  ".45 ACP",   ".45 ACP",   ["tacz:45acp"],       "pistol",  80, ["hp", "ap", "frag", "plusp", "bleed", "bind", "weakness"]),
-    ("magnum", ".50 AE",    ".50 AE",     ["tacz:50ae"],        "pistol",  40, ["hp"]),   # 0.3.8(D 12-10): 산탄 빼고 스네이크샷은 .357·.500으로
-    ("300blk", ".300 BLK",  ".300 BLK",  ["tacz:300blk"],      "rifle",   60, ["frag", "ap"]),
-    ("57x28",  "5.7x28",    "5.7x28",    ["tacz:57x28"],       "pistol",  99, ["hp", "ap"]),
-    ("46x30",  "4.6x30",    "4.6x30",    ["tacz:46x30"],       "pistol",  99, ["hp", "ap"]),
-    ("556",    "5.56",      "5.56",      ["tacz:556x45"],      "rifle",   80, ["hp", "ap", "incendiary", "plusp", "tracer", "bleed", "poison", "corrosion", "wither", "weakness"]),
-    ("545",    "5.45",      "5.45",      ["tacz:545x39"],      "rifle",   80, ["hp", "ap"]),
-    ("58",     "5.8",       "5.8",       ["tacz:58x42"],       "rifle",   80, ["hp", "ap"]),
-    ("762x39", "7.62x39",   "7.62x39",   ["tacz:762x39"],      "rifle",   60, ["hp", "ap", "incendiary", "plusp", "tracer", "bleed", "corrosion", "wither"]),
-    ("308",    ".308",      ".308",      ["tacz:308"],         "rifle",   40, ["hp", "ap", "incendiary", "tracer", "bleed", "poison", "corrosion", "wither"]),
-    ("68x51",  "6.8x51",    "6.8x51",    ["tacz:68x51fury"],   "rifle",   40, ["hp", "ap"]),
-    ("338",    ".338",      ".338",      ["tacz:338"],         "large",   20, ["ap", "incendiary", "corrosion"]),
-    ("50bmg",  ".50 BMG",   ".50 BMG",   ["tacz:50bmg"],       "large",   20, ["ap", "incendiary", "he", "tracer", "corrosion"]),
-    ("416",    ".416",      ".416",      ["tacz:416barrett"],  "large",   20, ["ap", "incendiary"]),
+    ("9mm",    "9mm",       "9mm",       ["tacz:9mm"],         "pistol",  99, ["hp", "ap", "frag", "plusp", "bleed", "venom", "slow", "shock"]),
+    ("45acp",  ".45 ACP",   ".45 ACP",   ["tacz:45acp"],       "pistol",  80, ["hp", "ap", "frag", "plusp", "bleed", "slow", "shock"]),
+    ("magnum", ".50 AE",    ".50 AE",     ["tacz:50ae"],        "pistol",  40, ["hp", "ap", "plusp", "hardcast", "overload", "execute"]),   # 0.3.8(D 12-10): 산탄 빼고 스네이크샷은 .357·.500으로
+    ("300blk", ".300 BLK",  ".300 BLK",  ["tacz:300blk"],      "rifle",   60, ["hp", "api", "frag", "match", "bleed", "venom"]),
+    ("57x28",  "5.7x28",    "5.7x28",    ["tacz:57x28"],       "pistol",  99, ["hp", "frag", "stacking", "swift"]),
+    ("46x30",  "4.6x30",    "4.6x30",    ["tacz:46x30"],       "pistol",  99, ["hp", "frag", "light", "penetrator"]),
+    ("556",    "5.56",      "5.56",      ["tacz:556x45"],      "rifle",   80, ["hp", "ap", "plusp", "tracer", "incendiary", "bleed", "venom", "vuln", "slow"]),
+    ("545",    "5.45",      "5.45",      ["tacz:545x39"],      "rifle",   80, ["hp", "ap", "frag", "tracer", "bleed"]),
+    ("58",     "5.8",       "5.8",       ["tacz:58x42"],       "rifle",   80, ["hp", "ap", "plusp", "tracer", "match"]),
+    ("762x39", "7.62x39",   "7.62x39",   ["tacz:762x39"],      "rifle",   60, ["hp", "api", "plusp", "tracer", "bleed", "venom", "vuln"]),
+    ("308",    ".308",      ".308",      ["tacz:308"],         "rifle",   40, ["hp", "api", "tracer", "match", "overload", "bleed", "venom", "vuln"]),
+    ("68x51",  "6.8x51",    "6.8x51",    ["tacz:68x51fury"],   "rifle",   40, ["hp", "api", "plusp", "match", "tracer", "overload"]),
+    ("338",    ".338",      ".338",      ["tacz:338"],         "large",   20, ["ap", "api", "match", "vuln", "execute"]),
+    ("50bmg",  ".50 BMG",   ".50 BMG",   ["tacz:50bmg"],       "large",   20, ["ap", "tracer", "api", "multi", "overload", "vuln"]),
+    ("416",    ".416",      ".416",      ["tacz:416barrett"],  "large",   20, ["ap", "api", "match", "execute"]),
     # 0.3.2(D 12-09): TaCZ 기본 총기팩의 나머지 구경 8개(우리 팩은 꺼 두지만 다른 팩은 씀)
-    ("357mag", ".357 Magnum", ".357 매그넘", ["tacz:357mag"], "pistol", 48, ["hp", "ap", "frag", "plusp", "snake", "bleed", "weakness"]),
-    ("500mag", ".500 Magnum", ".500 매그넘", ["tacz:500mag"], "pistol", 42, ["hp", "ap", "plusp", "snake"]),
-    ("762x25", "7.62x25",   "7.62x25",   ["tacz:762x25"],      "pistol",  60, ["hp", "ap", "frag"]),
-    ("22wmr",  ".22 WMR",   ".22 WMR",   ["tacz:22wmr"],       "pistol",  64, ["hp", "frag"]),
-    ("3006",   ".30-06",    ".30-06",    ["tacz:30_06"],       "rifle",   36, ["hp", "ap", "incendiary", "tracer"]),
-    ("4570",   ".45-70",    ".45-70",    ["tacz:45_70"],       "rifle",   48, ["hp", "ap", "incendiary"]),
-    ("762x54", "7.62x54R",  "7.62x54R",  ["tacz:762x54"],      "rifle",   60, ["hp", "ap", "incendiary", "tracer", "corrosion"]),
-    ("792x57", "7.92x57",   "7.92x57",   ["tacz:792x57"],      "rifle",   36, ["hp", "ap", "incendiary"]),
-    ("12g",    "12 Gauge",  "12게이지",   ["tacz:12g"],         "shell",   30, ["slug", "flechette", "incendiary", "poison", "fear", "bind", "wither", "weakness"]),
-    ("40mm",   "40mm",      "40mm",      ["tacz:40mm"],        "grenade", 20, ["he", "buckshot", "incendiary", "tear_gas", "smoke", "decoy", "fear", "bind", "weakness"]),
+    ("357mag", ".357 Magnum", ".357 매그넘", ["tacz:357mag"], "pistol", 48, ["hp", "ap", "frag", "plusp", "snake", "hardcast", "bleed", "slow"]),
+    ("500mag", ".500 Magnum", ".500 매그넘", ["tacz:500mag"], "pistol", 42, ["hp", "ap", "plusp", "snake", "hardcast", "explosive", "bleed", "execute"]),
+    ("762x25", "7.62x25",   "7.62x25",   ["tacz:762x25"],      "pistol",  60, ["hp", "ap", "frag", "plusp", "swift", "bleed"]),
+    ("22wmr",  ".22 WMR",   ".22 WMR",   ["tacz:22wmr"],       "pistol",  64, ["hp", "frag", "bleed", "venom", "vuln", "slow"]),
+    ("3006",   ".30-06",    ".30-06",    ["tacz:30_06"],       "rifle",   36, ["hp", "api", "plusp", "match", "tracer", "vuln"]),
+    ("4570",   ".45-70",    ".45-70",    ["tacz:45_70"],       "rifle",   48, ["hp", "api", "hardcast", "overload", "bleed", "execute"]),
+    ("762x54", "7.62x54R",  "7.62x54R",  ["tacz:762x54"],      "rifle",   60, ["hp", "api", "frag", "plusp", "tracer", "bleed", "vuln"]),
+    ("792x57", "7.92x57",   "7.92x57",   ["tacz:792x57"],      "rifle",   36, ["hp", "api", "frag", "match", "venom", "slow"]),
+    ("12g",    "12 Gauge",  "12게이지",   ["tacz:12g"],         "shell",   30, ["slug", "flechette", "incendiary", "hardcast", "explosive", "venom", "slow"]),
+    ("40mm",   "40mm",      "40mm",      ["tacz:40mm"],        "grenade", 20, ["he", "incendiary", "tear_gas", "smoke", "decoy", "flare", "airburst", "slow"]),
     # 0.3.7(D 12-10): Applied Armorer(AE2 총기팩) 탄 — 그 총기팩이 없으면 숨김
     ("aa_etched",   "Etched Quartz",   "식각 석영탄",     ["applied_armorer:etched_quartz_bullet"],    "pistol",  60, ["hp", "ap", "frag", "plusp", "incendiary"]),
     ("aa_hardcore", "Hard Core Quartz", "하드코어 석영탄", ["applied_armorer:hard_core_quartz_bullet"], "rifle",   24, ["ap", "incendiary", "tracer"]),
-    ("aa_cluster",  "Cluster Quartz",  "클러스터 석영탄", ["applied_armorer:cluster_quartz_bullet"],   "shell",   24, ["slug", "flechette", "incendiary"]),
-    ("aa_grenade",  "Fluix Grenade",   "플럭스 유탄",     ["applied_armorer:fluix_infused_grenade"],   "grenade", 24, ["incendiary", "tear_gas", "smoke", "weakness"]),
+    ("aa_cluster",  "Cluster Quartz",  "클러스터 석영탄", ["applied_armorer:cluster_quartz_bullet"],   "shell",   24, ["slug", "flechette", "incendiary", "hardcast", "explosive"]),
+    ("aa_grenade",  "Fluix Grenade",   "플럭스 유탄",     ["applied_armorer:fluix_infused_grenade"],   "grenade", 24, ["incendiary", "tear_gas", "smoke", "slow"]),
     ("aa_battery",  "Fluix Battery",   "플럭스 배터리",   ["applied_armorer:fluix_battery"],           "grenade", 20, ["plusp"]),
 ]
 
@@ -51,13 +51,18 @@ CAL_ORDER = ["9mm", "45acp", "762x25", "22wmr", "357mag", "magnum", "500mag", "5
              "556", "545", "58", "300blk", "762x39", "68x51", "308", "762x54", "792x57", "3006", "4570", "aa_hardcore", "aa_battery",
              "338", "416", "50bmg",
              "12g", "aa_cluster", "40mm", "aa_grenade"]
-KIND_ORDER = ["hp", "ap", "frag", "plusp", "tracer", "incendiary", "snake", "slug", "flechette", "buckshot", "he",
-              "tear_gas", "smoke", "decoy", "bleed", "poison", "corrosion", "fear", "bind", "wither", "weakness"]
+# 0.4.0(D 12-11, 02.B.1): HP → AP → 철갑소이 → 분열 → +P → 매치 → 하드캐스트 → 경량 → 침투 → 누적 → 기동 → 예광 → 소이 → 특수
+#   → 고폭·다목적·폭발 → 최루·연막·유인·조명·공중폭발 → 과부하 → 2페이지(출혈·맹독·취약·둔화·전격·처형)
+KIND_ORDER = ["hp", "ap", "api", "frag", "plusp", "match", "hardcast", "light", "penetrator", "stacking", "swift", "tracer",
+              "incendiary", "snake", "slug", "flechette", "he", "multi", "explosive", "tear_gas", "smoke", "decoy", "flare", "airburst",
+              "overload", "bleed", "venom", "vuln", "slow", "shock", "execute"]
 # 0.3.8(D 12-10): 해금 랭크(우리 팩 전용 — 설정 unlock_prefix가 비어 있으면 안 씀 = 전부 열림)
 #   0 = 퍽 없이(권총·PDW·12게이지) · 1 = 소총 · 2 = 대구경 · 3 = 폭발(40mm·플럭스 유탄 전부 + .50 BMG 고폭)
 UNLOCK_BY_TAB = {"pistol": 0, "rifle": 1, "large": 2}
 UNLOCK = {"12g": 0, "aa_cluster": 0, "40mm": 3, "aa_grenade": 3, "aa_battery": 1}
-UNLOCK_ITEM = {"he_50bmg": 3}
+# 0.4.0(D 12-11): 랭크 3 = 폭발 묶음 + 과부하 5종 + 폭발탄(.500·12게이지·AE 클러스터) + .50 다목적
+UNLOCK_ITEM = {"multi_50bmg": 3, **{f"overload_{c}": 3 for c in ("magnum", "68x51", "308", "50bmg", "4570")},
+               **{f"explosive_{c}": 3 for c in ("500mag", "12g", "aa_cluster")}}
 
 # 0.3.8(D 12-10): 아이템 이름 = TaCZ(총기팩) 기본 탄 이름을 따름: "<색><구경 이름> <종류> <꼬리>" (예: §e5.56x45mm 소이 탄약 / §e5.56x45mm Incendiary Bullet)
 # 구경: (한국어 구경, 한국어 꼬리, 한국어 색, 영어 구경, 영어 꼬리, 영어 색) — TaCZ 기본 팩 lang, .416 = CCRP(classicr), Applied Armorer = 그 팩 영어(한국어는 우리가 옮김)
@@ -94,12 +99,15 @@ NAMES = {
     "aa_battery": ("플럭스 배터리", "", "§b", "Fluix Battery", "", "§b"),
 }
 # 이름 안에 들어가는 종류 낱말(한국어, 영어)
-KIND_WORD = {"hp": ("할로포인트", "Hollow Point"), "ap": ("철갑", "AP"), "frag": ("분열", "Fragmenting"), "plusp": ("+P", "+P"),
+KIND_WORD = {"hp": ("할로포인트", "Hollow Point"), "ap": ("철갑", "AP"), "api": ("철갑소이", "API"), "frag": ("분열", "Fragmenting"),
+             "plusp": ("+P", "+P"), "match": ("매치", "Match"), "hardcast": ("하드캐스트", "Hard Cast"), "light": ("경량", "Lightweight"),
+             "penetrator": ("침투", "Penetrator"), "stacking": ("누적", "Stacking"), "swift": ("기동", "Swift"),
              "tracer": ("예광", "Tracer"), "incendiary": ("소이", "Incendiary"), "snake": ("스네이크샷", "Snake Shot"),
-             "slug": ("슬러그", "Slug"), "flechette": ("플레셰트", "Flechette"), "buckshot": ("산탄", "Buckshot"), "he": ("고폭", "HE"),
-             "tear_gas": ("최루", "Tear Gas"), "smoke": ("연막", "Smoke"), "decoy": ("유인", "Decoy"), "bleed": ("출혈", "Bleeding"),
-             "poison": ("맹독", "Venom"), "corrosion": ("부식", "Corrosive"), "fear": ("공포", "Fear"), "bind": ("속박", "Binding"),
-             "wither": ("시듦", "Withering"), "weakness": ("쇠약", "Weakening")}
+             "slug": ("슬러그", "Slug"), "flechette": ("플레셰트", "Flechette"), "he": ("고폭", "HE"), "multi": ("다목적", "Multipurpose"),
+             "explosive": ("폭발", "Explosive"), "tear_gas": ("최루", "Tear Gas"), "smoke": ("연막", "Smoke"), "decoy": ("유인", "Decoy"),
+             "flare": ("조명", "Illumination"), "airburst": ("공중폭발", "Airburst"), "overload": ("과부하", "Overload"),
+             "bleed": ("출혈", "Bleeding"), "venom": ("맹독", "Venom"), "vuln": ("취약", "Exposing"), "slow": ("둔화", "Slowing"),
+             "shock": ("전격", "Shock"), "execute": ("처형", "Execution")}
 
 
 def item_names(cid, k):
@@ -112,30 +120,38 @@ def item_names(cid, k):
 KINDS = {
     "hp":         ("Hollow Point", "할로포인트탄", "hp"),
     "ap":         ("Armor Piercing", "철갑탄", "ap"),
+    # 0.4.0(D 12-11): 5탄보다 큰 소총·대구경은 AP+소이를 이 한 칸으로
+    "api":        ("Armor Piercing Incendiary", "철갑소이탄", "api"),
     "incendiary": ("Incendiary", "소이탄", "inc"),
-    # 0.3.0(D 12-09): 아음속탄 빼고 분열탄 — 맞으면 파편이 뒤쪽 원뿔로 튐
     "frag":       ("Fragmenting", "분열탄", "frag"),
-    # 0.3.8(D 12-10): .50 AE 산탄 → 리볼버 매그넘(.357·.500) 스네이크샷
     "snake":      ("Snake Shot", "스네이크샷", "spc"),
     "slug":       ("Slug", "슬러그탄", "slug"),
     "flechette":  ("Flechette", "플레셰트탄", "flec"),
-    "buckshot":   ("Buckshot", "산탄", "buck"),
     "tear_gas":   ("Tear Gas", "최루탄", "gas"),
     "smoke":      ("Smoke", "연막탄", "smoke"),
     "he":         ("High Explosive", "고폭탄", "he"),
-    "explosive":  ("Explosive", "폭발", "he"),
-    # 12-03 추가(변형탄-설계 15:23·15:29, D 확인 18:0x): 속성탄 5종 · +P · 예광 · 유인 유탄
-    "bleed":      ("Bleeding", "출혈탄", "bleed"),
-    "poison":     ("Venom", "맹독탄", "poison"),
-    "corrosion":  ("Corrosive", "부식탄", "corrosion"),
-    "fear":       ("Fear", "공포탄", "fear"),
-    "bind":       ("Binding", "속박탄", "bind"),
     "plusp":      ("+P", "+P탄", "plusp"),
     "tracer":     ("Tracer", "예광탄", "tracer"),
     "decoy":      ("Decoy", "유인 유탄", "decoy"),
-    # 0.2.4(D 12-03 20:21): 속성탄에 시듦·쇠약 추가(바닐라 효과라 다른 모드 없이 됨)
-    "wither":     ("Withering", "시듦탄", "wither"),
-    "weakness":   ("Weakening", "쇠약탄", "weak"),
+    # 0.4.0(D 12-11) 새 종류
+    "match":      ("Match", "매치탄", "match"),
+    "hardcast":   ("Hard Cast", "하드캐스트탄", "hardcast"),
+    "light":      ("Lightweight", "경량탄", "light"),
+    "penetrator": ("Penetrator", "침투탄", "pen"),
+    "stacking":   ("Stacking", "누적탄", "stack"),
+    "swift":      ("Swift", "기동탄", "swift"),
+    "multi":      ("Multipurpose", "다목적탄", "multi"),
+    "explosive":  ("Explosive", "폭발탄", "explo"),
+    "flare":      ("Illumination", "조명탄", "flare"),
+    "airburst":   ("Airburst", "공중폭발탄", "airburst"),
+    "overload":   ("Overload", "과부하탄", "overload"),
+    # 2페이지 "특수" 6칸(0.4.0: 맹독+시듦 → 맹독, 부식 → 취약, 쇠약 → 둔화, 속박 → 전격, 공포 뺌)
+    "bleed":      ("Bleeding", "출혈탄", "bleed"),
+    "venom":      ("Venom", "맹독탄", "poison"),
+    "vuln":       ("Exposing", "취약탄", "corrosion"),
+    "slow":       ("Slowing", "둔화탄", "weak"),
+    "shock":      ("Shock", "전격탄", "bind"),
+    "execute":    ("Execution", "처형탄", "execute"),
 }
 # 색 띠 6종(설계 확정): HP 노랑 · AP 검정 · 소이 빨강 · 분열 하늘(0.3.0, 옛 아음속 색) · 특수 초록 · 고폭 주황
 BAND = {"hp": (236, 200, 40), "ap": (40, 40, 44), "inc": (205, 45, 40), "frag": (110, 190, 235), "spc": (70, 170, 70), "he": (240, 130, 30),
@@ -144,7 +160,11 @@ BAND = {"hp": (236, 200, 40), "ap": (40, 40, 44), "inc": (205, 45, 40), "frag": 
         "plusp": (250, 215, 90), "tracer": (255, 90, 190), "decoy": (120, 80, 45),
         # 0.2.2(D 12-03 19:53): 특수탄끼리 구분 — 슬러그 남색 · 플레셰트 연두 · 40mm 산탄 남색 · 최루 초록 · 연막 회색
         "slug": (45, 65, 170), "flec": (190, 230, 40), "buck": (45, 65, 170), "gas": (60, 190, 60), "smoke": (115, 115, 120),
-        "wither": (75, 55, 80), "weak": (190, 150, 240),   # 0.3.1(D 12-09): 속박 청록과 헷갈려서 회청색 → 연보라
+        "weak": (190, 150, 240),
+        # 0.4.0 새 종류 색
+        "api": (150, 30, 30), "match": (60, 110, 200), "hardcast": (95, 95, 100), "light": (250, 170, 200), "pen": (60, 60, 160),
+        "stack": (255, 140, 60), "swift": (170, 230, 90), "multi": (40, 120, 60), "explo": (220, 70, 20), "flare": (255, 240, 150),
+        "airburst": (100, 160, 220), "overload": (255, 180, 0), "execute": (225, 215, 180),   # 0.3.1(D 12-09): 속박 청록과 헷갈려서 회청색 → 연보라
         # 0.3.0: 기본탄 그림(TaCZ 기본 탄 아이콘 대신, 설정 base_ammo_icons) — 종류 색 없이 이름표 아래 줄만 회색
         "base": (105, 105, 112)}
 
@@ -312,65 +332,88 @@ CAL_TAG = {"9mm": "9MM", "45acp": ".45", "magnum": ".50AE", "300blk": ".300", "5
            "762x54": "7.62R", "792x57": "7.92",
            "aa_etched": "ETCH", "aa_hardcore": "HCORE", "aa_cluster": "CLUST", "aa_grenade": "FLUIX", "aa_battery": "BATT"}
 CAL_SHORT = {"9mm": "9", "40mm": "40", "magnum": "AE", "12g": "12", "762x25": "TT", "3006": "3006", "4570": "4570", "762x54": "54R", "357mag": "357", "500mag": "500"}   # 이름표가 넘칠 때 줄인 구경
-KIND_TAG = {"hp": "HP", "ap": "AP", "incendiary": "INC", "frag": "FRAG", "snake": "SNAKE", "slug": "SLUG", "flechette": "FLEC",
-            "buckshot": "BUCK", "tear_gas": "GAS", "smoke": "SMK", "he": "HE", "explosive": "EXP", "bleed": "BLD", "poison": "VEN",
-            "corrosion": "COR", "fear": "FEAR", "bind": "BIND", "plusp": "+P", "tracer": "TRC", "decoy": "DCY", "wither": "WTH", "weakness": "WEAK", "base": ""}
+KIND_TAG = {"hp": "HP", "ap": "AP", "api": "API", "incendiary": "INC", "frag": "FRAG", "snake": "SNAKE", "slug": "SLUG", "flechette": "FLEC",
+            "tear_gas": "GAS", "smoke": "SMK", "he": "HE", "explosive": "EXP", "multi": "MP", "plusp": "+P", "tracer": "TRC", "decoy": "DCY",
+            "match": "MATCH", "hardcast": "HC", "light": "LT", "penetrator": "PEN", "stacking": "STK", "swift": "SWF",
+            "flare": "ILLUM", "airburst": "AB", "overload": "OVR",
+            "bleed": "BLD", "venom": "VEN", "vuln": "VUL", "slow": "SLW", "shock": "SHK", "execute": "EXE", "base": ""}
 
 
 # ── 종류 데이터(0.2.0): 사격 수치 = TaCZ 부착물 수치 형식. 숫자는 전부 임시(5단계 밸런스에서 정함) ──
-MPE = "more_potion_effects:"
+# 0.4.0(D 12-11): MPE 안 씀 — 꼭 필요한 모드는 TaCZ 하나. 2페이지 효과(출혈 중첩·맹독·취약·둔화·전격·처형)는 0.5에서 자체 효과로 바꿈.
+#   0.4에서는 바닐라 효과로 임시(출혈·맹독 = 시듦, 둔화 = 느림, 전격 = 아주 센 느림 짧게), 취약·처형·누적·기동·조명·공중폭발의 진짜 동작은 0.5
+#   "tracer": true = 쏜 총알에 TaCZ 예광 궤적을 켬(0.4.0, BulletMixin)
+LARGE = ("338", "50bmg", "416")
 KIND_DATA = {
     "hp":         {"modifiers": {"damage": {"multiplier": 1.1}, "armor_ignore": {"multiplier": 0.5}, "pierce": {"function": "y = 1"}, "knockback": {"addend": 0.25}}},
     "ap":         {"modifiers": {"damage": {"multiplier": 1.03}, "armor_ignore": {"addend": 0.3}, "pierce": {"addend": 1}},
-                   "caliber_modifiers": {c: {"pierce": {"addend": 2}} for c in ("338", "50bmg", "416")}, "pierce_falloff": 0.7},
-    # 0.3.7: fire_seconds = 맞은 몹이 타는 시간(TaCZ ignite만으로는 금방 꺼짐, D 12-10). 숫자 임시
+                   "caliber_modifiers": {c: {"pierce": {"addend": 2}} for c in LARGE}, "pierce_falloff": 0.7},
+    "api":        {"modifiers": {"damage": {"multiplier": 1.0}, "armor_ignore": {"addend": 0.22}, "pierce": {"addend": 1}, "ignite": {"entity": True, "block": False}},
+                   "caliber_modifiers": {c: {"pierce": {"addend": 2}} for c in LARGE}, "pierce_falloff": 0.7, "fire_seconds": 4},
     "incendiary": {"modifiers": {"damage": {"multiplier": 0.9}, "ignite": {"entity": True, "block": False}}, "fire_seconds": 6,
                    "caliber_area": {"40mm": {"type": "burst", "radius": 4}, "aa_grenade": {"type": "burst", "radius": 4}}},
+    # 0.4.0(D 12-11): 분열 역할 = 피해 → 파편 피해 0.35 → 0.5, 줄 6 → 7
     "frag":       {"modifiers": {"damage": {"multiplier": 0.9}, "pierce": {"function": "y = 1"}},
-                   "fragment": {"count": 6, "range": 4.0, "cone": 35, "damage": 0.35}},
+                   "fragment": {"count": 7, "range": 4.0, "cone": 35, "damage": 0.5}},
     "plusp":      {"modifiers": {"damage": {"multiplier": 1.25}, "ammo_speed": {"multiplier": 1.1}}, "shot_noise": "explode"},
-    "tracer":     {"modifiers": {}, "effects": [{"id": "minecraft:glowing", "seconds": 2}]},
+    "match":      {"modifiers": {"head_shot": {"multiplier": 1.5}, "armor_ignore": {"addend": 0.15}, "inaccuracy": {"multiplier": 0.6},
+                                 "aim_inaccuracy": {"multiplier": 0.5}, "ammo_speed": {"multiplier": 1.1}}},
+    # 하드캐스트: 크게 밀쳐냄 + 관통 조금(보스 밀기·1초 제한은 0.5)
+    "hardcast":   {"modifiers": {"damage": {"multiplier": 1.05}, "knockback": {"addend": 1.5}, "pierce": {"addend": 1}}},
+    "light":      {"modifiers": {"damage": {"multiplier": 0.9}, "recoil": {"pitch": {"multiplier": 0.5}, "yaw": {"multiplier": 0.5}}}},
+    "penetrator": {"modifiers": {"damage": {"multiplier": 0.85}, "pierce": {"addend": 3}}, "pierce_falloff": 1.0},
+    "stacking":   {"modifiers": {"damage": {"multiplier": 0.95}}, "stack": {"per_hit": 0.1, "max": 0.5, "reset_seconds": 1}},
+    "swift":      {"modifiers": {}, "kill_speed": {"seconds": 2, "amplifier": 1}},
+    "tracer":     {"modifiers": {}, "tracer": True, "effects": [{"id": "minecraft:glowing", "seconds": 2}]},
     "snake":      {"modifiers": {"damage": {"multiplier": 0.25}, "inaccuracy": {"multiplier": 3.0}, "aim_inaccuracy": {"multiplier": 6.0}}, "bullet_amount": 6},
     "slug":       {"modifiers": {"damage": {"multiplier": 5.0}, "inaccuracy": {"multiplier": 0.3}, "aim_inaccuracy": {"multiplier": 0.2}}, "bullet_amount": 1},
     "flechette":  {"modifiers": {"damage": {"multiplier": 0.8}, "armor_ignore": {"addend": 0.3}, "pierce": {"addend": 1}}},
-    "buckshot":   {"modifiers": {"damage": {"multiplier": 0.2}, "explosion": {"explode": False}, "inaccuracy": {"multiplier": 4.0}, "aim_inaccuracy": {"multiplier": 8.0}}, "bullet_amount": 10},
+    "he":         {"modifiers": {"damage": {"multiplier": 1.2}, "explosion": {"explode": True}}},
+    # 다목적(Raufoss식): 뚫고 + 불 + 작은 폭발
+    "multi":      {"modifiers": {"damage": {"multiplier": 1.1}, "armor_ignore": {"addend": 0.3}, "pierce": {"addend": 1}, "ignite": {"entity": True, "block": False},
+                                 "explosion": {"explode": True, "radius": {"function": "y = 1.2"}, "damage": {"function": "y = 4"}}},
+                   "fire_seconds": 4, "pierce_falloff": 0.7},
+    # 폭발(.500·12게이지 FRAG-12·AE 클러스터): 맞은 곳 작은 폭발, 산탄은 한 발
+    "explosive":  {"modifiers": {"damage": {"multiplier": 1.0}, "explosion": {"explode": True, "radius": {"function": "y = 1.5"}, "damage": {"function": "y = 6"}}},
+                   "bullet_amount": 1},
     "tear_gas":   {"modifiers": {"damage": {"multiplier": 0.1}, "explosion": {"explode": False}},
                    "effects": [{"id": "minecraft:slowness", "seconds": 3, "amplifier": 1}, {"id": "minecraft:blindness", "seconds": 3}, {"id": "minecraft:weakness", "seconds": 3}],
                    "area": {"type": "cloud", "radius": 4.5, "seconds": 12, "players": True}},
     "smoke":      {"modifiers": {"damage": {"multiplier": 0.1}, "explosion": {"explode": False}},
                    "effects": [{"id": "minecraft:blindness", "seconds": 2}],
                    "area": {"type": "smoke", "radius": 6, "seconds": 20}},
-    "he":         {"modifiers": {"damage": {"multiplier": 1.2}, "explosion": {"explode": True}}},
-    "explosive":  {"modifiers": {"explosion": {"explode": True}}},
     "decoy":      {"modifiers": {"damage": {"multiplier": 0.05}, "explosion": {"explode": False}},
                    "area": {"type": "lure", "radius": 1, "seconds": 30, "lure_radius": 48}},
-    "bleed":      {"requires": "more_potion_effects", "modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
-                   "effects": [{"id": MPE + "bleeding", "seconds": 5}]},
-    "poison":     {"requires": "more_potion_effects", "modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
-                   "effects": [{"id": MPE + "highly_toxic", "seconds": 4}]},
-    "corrosion":  {"requires": "more_potion_effects", "modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
-                   "effects": [{"id": MPE + "corrosion", "seconds": 6}, {"id": MPE + "armor_broken", "seconds": 6}]},
-    "fear":       {"requires": "more_potion_effects", "modifiers": {"damage": {"multiplier": 0.8}}, "property": True,
-                   "effects": [{"id": MPE + "fear", "seconds": 4}],
-                   "caliber_area": {"40mm": {"type": "burst", "radius": 4}, "aa_grenade": {"type": "burst", "radius": 4}}},
-    "wither":     {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
+    # 조명: 0.4는 떨어진 곳 둘레 몹 발광(하늘에 뜨는 빛은 0.5)
+    "flare":      {"modifiers": {"damage": {"multiplier": 0.05}, "explosion": {"explode": False}},
+                   "effects": [{"id": "minecraft:glowing", "seconds": 30}],
+                   "area": {"type": "burst", "radius": 16, "seconds": 30}},
+    # 공중폭발: 0.4는 조금 약한 고폭(근접 신관은 0.5)
+    "airburst":   {"modifiers": {"damage": {"multiplier": 0.9}, "explosion": {"explode": True, "radius": {"multiplier": 1.2}, "damage": {"multiplier": 0.8}}}},
+    "overload":   {"modifiers": {"damage": {"multiplier": 1.6}, "armor_ignore": {"addend": 0.2}, "pierce": {"addend": 2}, "ammo_speed": {"multiplier": 1.3},
+                                 "recoil": {"pitch": {"multiplier": 2.0}, "yaw": {"multiplier": 2.0}}}, "shot_noise": "explode", "pierce_falloff": 0.85},
+    "bleed":      {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
                    "effects": [{"id": "minecraft:wither", "seconds": 5}]},
-    "weakness":   {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
-                   "effects": [{"id": "minecraft:weakness", "seconds": 8}],
+    "venom":      {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
+                   "effects": [{"id": "minecraft:wither", "seconds": 8, "amplifier": 1}]},
+    "vuln":       {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True, "vulnerable": {"bonus": 0.3, "seconds": 20}},
+    "slow":       {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
+                   "effects": [{"id": "minecraft:slowness", "seconds": 8, "amplifier": 1}],
                    "caliber_area": {"40mm": {"type": "burst", "radius": 4}, "aa_grenade": {"type": "burst", "radius": 4}}},
-    "bind":       {"requires": "more_potion_effects", "modifiers": {"damage": {"multiplier": 0.8}}, "property": True,
-                   "effects": [{"id": MPE + "imprison", "seconds": 1.5, "amplifier": 4}],
-                   "caliber_area": {"40mm": {"type": "burst", "radius": 3.5}, "aa_grenade": {"type": "burst", "radius": 3.5}}},
+    "shock":      {"modifiers": {"damage": {"multiplier": 0.8}}, "property": True,
+                   "effects": [{"id": "minecraft:slowness", "seconds": 2, "amplifier": 6}],
+                   "chain": {"targets": 5, "range": 6, "bind_seconds": 7, "immune_seconds": 3, "miniboss_seconds": 2}},
+    "execute":    {"modifiers": {"damage": {"multiplier": 0.95}}, "property": True, "execute": {"below": 0.25, "bonus": 1.5}},
 }
 
 UI_LANG = {
     "screen.roundshift.wheel": ("Ammo", "탄 선택"),
-    "screen.roundshift.property": ("Status", "속성"),
-    "screen.roundshift.property_page": ("Status rounds", "속성탄"),
-    "screen.roundshift.pick_property": ("Click to pick a status round", "클릭해서 속성탄 고르기"),
+    "screen.roundshift.property": ("Special", "특수"),
+    "screen.roundshift.property_page": ("Special rounds", "특수탄"),
+    "screen.roundshift.pick_property": ("Click to pick a special round", "클릭해서 특수탄 고르기"),
     "screen.roundshift.in_use": ("In use", "사용 중"),
     "screen.roundshift.release": ("Release R / click", "R 떼기/클릭"),
-    "screen.roundshift.click_more": ("Click: change status", "클릭: 속성 바꾸기"),
+    "screen.roundshift.click_more": ("Click: change special", "클릭: 특수 바꾸기"),
     "screen.roundshift.damage": ("Damage", "피해"),
     "screen.roundshift.armor": ("Armor pierce", "방어 무시"),
     "screen.roundshift.pierce": ("Pierce", "관통"),
@@ -705,25 +748,35 @@ CAL_RECIPE = {
 KIND_RECIPE = {
     "hp":         [(CU, 3)],                                              # 무른 구리 탄두
     "ap":         [(FE, 4)],                                              # 철심
+    "api":        [(FE, 4), ("minecraft:blaze_powder", 1)],
     "frag":       [(FE_NUG, 9), (GP, 1)],                                 # 파편이 될 철 조각
     "plusp":      [(GP, 3), ("#c:dusts/redstone", 2)],                    # 화약 더 많이
-    "tracer":     [("#c:dusts/glowstone", 2)],
+    "match":      [("#c:nuggets/gold", 3), (GP, 1)],
+    "hardcast":   [(FE_NUG, 6), (CU, 2)],
+    "light":      [("#c:feathers", 2), (CU, 1)],
+    "penetrator": [(FE, 3), ("minecraft:flint", 1)],
+    "stacking":   [(CU, 2), ("#c:dusts/redstone", 2)],
+    "swift":      [("minecraft:sugar", 3)],
+    "tracer":     [("#c:dusts/glowstone", 1)],                            # 0.4.0: 간지용, 아주 싸게
     "incendiary": [("minecraft:blaze_powder", 1), (GP, 2)],
     "snake":      [(FE_NUG, 9)],
     "slug":       [(FE, 3)],
     "flechette":  [(FE_NUG, 12), ("minecraft:flint", 2)],
-    "buckshot":   [(FE_NUG, 18)],
     "he":         [("minecraft:tnt", 1)],
+    "multi":      [("minecraft:tnt", 1), (FE, 2), ("minecraft:blaze_powder", 1)],
+    "explosive":  [(GP, 4), ("minecraft:flint", 1)],
     "tear_gas":   [("minecraft:fermented_spider_eye", 2), ("#c:dyes/green", 1)],
     "smoke":      [("#minecraft:coals", 3)],
     "decoy":      [("minecraft:note_block", 1), ("#c:dusts/redstone", 2)],
+    "flare":      [("#c:dusts/glowstone", 4), ("#c:strings", 2)],
+    "airburst":   [("minecraft:tnt", 1), ("minecraft:observer", 1)],
+    "overload":   [("minecraft:netherite_scrap", 1), (GP, 4), ("#c:storage_blocks/redstone", 1)],   # 일부러 어렵게
     "bleed":      [("minecraft:flint", 3), (FE_NUG, 3)],
-    "poison":     [("minecraft:spider_eye", 3)],
-    "corrosion":  [("#c:slime_balls", 3)],
-    "fear":       [("minecraft:bone", 3)],
-    "bind":       [("#c:strings", 4), ("#c:slime_balls", 1)],
-    "wither":     [("minecraft:soul_sand", 2), ("minecraft:bone_meal", 2)],
-    "weakness":   [("minecraft:fermented_spider_eye", 2)],
+    "venom":      [("minecraft:spider_eye", 3)],
+    "vuln":       [("#c:slime_balls", 3)],
+    "slow":       [("minecraft:fermented_spider_eye", 2)],
+    "shock":      [("minecraft:lightning_rod", 1), ("#c:dusts/redstone", 2)],
+    "execute":    [(FE, 3), ("minecraft:bone", 3)],
 }
 TAB_LANG = {"pistol": ("Variants: Pistol / PDW", "변형탄: 권총·PDW"), "rifle": ("Variants: Rifle", "변형탄: 소총"),
             "large": ("Variants: Large caliber", "변형탄: 대구경"), "special": ("Variants: Shotgun Shell", "변형탄: 산탄"),
@@ -1214,6 +1267,9 @@ def icon_c(sil, band_key, cal_id, kind_id, N=HD_N):
     chip = (120, 120, 124) if band_key == "base" else ((60, 60, 64) if band_key == "ap" else _desat(BAND[band_key], 0.8))
     od.rectangle([S * 1, y0 + S * 1.4, S * 2.6, y1 - S * 1.4], fill=chip + (255,))
     canvas = Image.alpha_composite(canvas, ov); d = ImageDraw.Draw(canvas)
+    if kind_id == "overload":   # 0.4.0(D 12-11): 과부하(5티어) = 금색 테두리
+        gw = max(2, int(S * 0.7))
+        d.rectangle([gw // 2, gw // 2, R - 1 - gw // 2, R - 1 - gw // 2], outline=(222, 176, 52, 255), width=gw)
     label = (CAL_TAG[cal_id] + " " + KIND_TAG[kind_id]).strip()
     hgt, x0 = y1 - y0, S * 3.3; bw = R - x0 - S * 0.8
     for px in range(int(hgt * 0.95), 4, -1):
@@ -1231,6 +1287,11 @@ def w(path, data):
 
 
 def main():
+    # 0.4.0: 종류를 빼거나 이름을 바꾸면 옛 파일이 남지 않게 만드는 폴더를 먼저 비움
+    import shutil
+    for sub in (os.path.join(A, "textures", "item"), os.path.join(A, "models", "item"), os.path.join(D, "recipe"),
+                os.path.join(D, "roundshift_kinds"), os.path.join(D, "roundshift_calibers")):
+        shutil.rmtree(sub, ignore_errors=True)
     en, ko = {"itemGroup.roundshift": "Roundshift"}, {"itemGroup.roundshift": "Roundshift"}
     variants = []
     for cid, cen, cko, base, sil, stack, kinds in sorted(CALIBERS, key=lambda c: CAL_ORDER.index(c[0])):
@@ -1279,7 +1340,7 @@ def main():
     ko["tooltip.roundshift.no_base"] = "꺼짐: 기본 탄(총기팩)이 없음"
     # 0.3.8: TaCZ 탄약 작업대 오른쪽 "팩 정보" 칸. 이 파일이 없으면 변형탄마다 빨간 "오류 / ID: roundshift:…"가 뜸(D 12-10)
     w(os.path.join(A, "gunpack_info.json"), {"version": MOD_VERSION, "name": "pack.roundshift.name", "desc": "pack.roundshift.desc",
-                                             "license": "MIT", "authors": ["D"], "date": "2026-12-10",
+                                             "license": "MIT", "authors": ["D"], "date": "2026-12-11",
                                              "url": "https://github.com/deekeo-mods/thecity-Roundshift"})
     en["pack.roundshift.name"] = "Roundshift"
     ko["pack.roundshift.name"] = "Roundshift"

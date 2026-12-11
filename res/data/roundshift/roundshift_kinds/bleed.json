@@ -1,5 +1,4 @@
 {
-  "requires": "more_potion_effects",
   "modifiers": {
     "damage": {
       "multiplier": 0.9
@@ -8,7 +7,7 @@
   "property": true,
   "effects": [
     {
-      "id": "more_potion_effects:bleeding",
+      "id": "minecraft:wither",
       "seconds": 5
     }
   ]

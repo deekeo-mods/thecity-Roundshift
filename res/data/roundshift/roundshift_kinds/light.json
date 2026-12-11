@@ -1,0 +1,15 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 0.9
+    },
+    "recoil": {
+      "pitch": {
+        "multiplier": 0.5
+      },
+      "yaw": {
+        "multiplier": 0.5
+      }
+    }
+  }
+}

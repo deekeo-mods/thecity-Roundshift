@@ -4,8 +4,14 @@
   ],
   "variants": [
     "roundshift:hp_4570",
-    "roundshift:ap_4570",
-    "roundshift:incendiary_4570"
+    "roundshift:api_4570",
+    "roundshift:hardcast_4570",
+    "roundshift:overload_4570",
+    "roundshift:bleed_4570",
+    "roundshift:execute_4570"
   ],
-  "unlock": 1
+  "unlock": 1,
+  "unlock_variants": {
+    "roundshift:overload_4570": 3
+  }
 }

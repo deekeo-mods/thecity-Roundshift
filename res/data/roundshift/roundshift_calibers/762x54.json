@@ -4,10 +4,12 @@
   ],
   "variants": [
     "roundshift:hp_762x54",
-    "roundshift:ap_762x54",
+    "roundshift:api_762x54",
+    "roundshift:frag_762x54",
+    "roundshift:plusp_762x54",
     "roundshift:tracer_762x54",
-    "roundshift:incendiary_762x54",
-    "roundshift:corrosion_762x54"
+    "roundshift:bleed_762x54",
+    "roundshift:vuln_762x54"
   ],
   "unlock": 1
 }

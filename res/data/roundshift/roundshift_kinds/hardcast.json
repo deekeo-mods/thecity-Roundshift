@@ -1,0 +1,13 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 1.05
+    },
+    "knockback": {
+      "addend": 1.5
+    },
+    "pierce": {
+      "addend": 1
+    }
+  }
+}

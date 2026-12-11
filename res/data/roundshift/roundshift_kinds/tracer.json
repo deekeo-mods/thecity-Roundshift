@@ -1,5 +1,6 @@
 {
   "modifiers": {},
+  "tracer": true,
   "effects": [
     {
       "id": "minecraft:glowing",

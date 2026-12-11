@@ -4,13 +4,16 @@
   ],
   "variants": [
     "roundshift:hp_308",
-    "roundshift:ap_308",
+    "roundshift:api_308",
+    "roundshift:match_308",
     "roundshift:tracer_308",
-    "roundshift:incendiary_308",
+    "roundshift:overload_308",
     "roundshift:bleed_308",
-    "roundshift:poison_308",
-    "roundshift:corrosion_308",
-    "roundshift:wither_308"
+    "roundshift:venom_308",
+    "roundshift:vuln_308"
   ],
-  "unlock": 1
+  "unlock": 1,
+  "unlock_variants": {
+    "roundshift:overload_308": 3
+  }
 }

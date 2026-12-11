@@ -8,8 +8,8 @@
     "roundshift:frag_45acp",
     "roundshift:plusp_45acp",
     "roundshift:bleed_45acp",
-    "roundshift:bind_45acp",
-    "roundshift:weakness_45acp"
+    "roundshift:slow_45acp",
+    "roundshift:shock_45acp"
   ],
   "unlock": 0
 }

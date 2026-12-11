@@ -4,7 +4,10 @@
   ],
   "variants": [
     "roundshift:hp_545",
-    "roundshift:ap_545"
+    "roundshift:ap_545",
+    "roundshift:frag_545",
+    "roundshift:tracer_545",
+    "roundshift:bleed_545"
   ],
   "unlock": 1
 }

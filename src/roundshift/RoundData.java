@@ -37,7 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * <ul>
  *   <li>구경 데이터 {@code data/<ns>/roundshift_calibers/<구경>.json} = {"base": [TaCZ 기본 탄 id…], "variants": [변형탄 아이템 id…]}</li>
  *   <li>종류 데이터 {@code data/<ns>/roundshift_kinds/<종류>.json} = {"modifiers": {TaCZ 부착물 수치 형식}, "caliber_modifiers": {"구경": {…}},
- *       "bullet_amount": n, "effects": [{"id","fallback","seconds","amplifier"}], "pierce_falloff": 0.7, "property": true}</li>
+ *       "bullet_amount": n, "effects": [{"id","fallback","seconds","amplifier"}], "pierce_falloff": 0.7, "property": true, "tracer": true}</li>
  *   <li>고른 탄은 총 아이템 데이터 {@value #TAG}에 저장(없으면 기본 탄)</li>
  *   <li>사격 수치는 TaCZ 부착물 계산에 '보이지 않는 부착물'로 넣음 → 개조 화면·설명칸·사격이 같은 값</li>
  * </ul>
@@ -48,7 +48,8 @@ public final class RoundData {
 
     public record Caliber(String id, List<ResourceLocation> bases, List<ResourceLocation> variants) {}
     public record Eff(ResourceLocation id, ResourceLocation fallback, int ticks, int amp) {}
-    public record Kind(String id, JsonObject modifiers, JsonObject caliberModifiers, Integer bulletAmount, List<Eff> effects, float falloff, boolean property, JsonObject area, JsonObject caliberArea, String shotNoise, double suppressorNoise, double aloneNoise, JsonObject fragment, int fireTicks) {}
+    public record Kind(String id, JsonObject modifiers, JsonObject caliberModifiers, Integer bulletAmount, List<Eff> effects, float falloff, boolean property, JsonObject area, JsonObject caliberArea, String shotNoise, double suppressorNoise, double aloneNoise, JsonObject fragment, int fireTicks, boolean tracer, JsonObject raw) {}
+    // 0.4.0: tracer = 쏜 총알에 TaCZ 예광 궤적 켜기, raw = 종류 데이터 전체(0.5 자체 효과용 칸: stack·kill_speed·vulnerable·chain·execute)
 
     private static volatile Map<String, String> rawCal = Map.of(), rawKind = Map.of();
     private static volatile Map<ResourceLocation, Caliber> byBase = Map.of();
@@ -152,7 +153,8 @@ public final class RoundData {
                         o.has("suppressor_noise") ? o.get("suppressor_noise").getAsDouble() : 1.0,
                         o.has("alone_noise") ? o.get("alone_noise").getAsDouble() : 0.0,
                         o.has("fragment") ? o.getAsJsonObject("fragment") : null,
-                        o.has("fire_seconds") ? (int) Math.round(o.get("fire_seconds").getAsDouble() * 20) : 0));
+                        o.has("fire_seconds") ? (int) Math.round(o.get("fire_seconds").getAsDouble() * 20) : 0,
+                        o.has("tracer") && o.get("tracer").getAsBoolean(), o));
             } catch (RuntimeException ex) {
                 Roundshift.LOG.warn("[roundshift] 종류 데이터 '{}' 읽기 실패: {}", en.getKey(), ex.toString());
             }

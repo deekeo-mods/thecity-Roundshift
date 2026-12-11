@@ -4,7 +4,14 @@
   ],
   "variants": [
     "roundshift:hp_68x51",
-    "roundshift:ap_68x51"
+    "roundshift:api_68x51",
+    "roundshift:plusp_68x51",
+    "roundshift:match_68x51",
+    "roundshift:tracer_68x51",
+    "roundshift:overload_68x51"
   ],
-  "unlock": 1
+  "unlock": 1,
+  "unlock_variants": {
+    "roundshift:overload_68x51": 3
+  }
 }

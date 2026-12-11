@@ -1,0 +1,21 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 0.05
+    },
+    "explosion": {
+      "explode": false
+    }
+  },
+  "effects": [
+    {
+      "id": "minecraft:glowing",
+      "seconds": 30
+    }
+  ],
+  "area": {
+    "type": "burst",
+    "radius": 16,
+    "seconds": 30
+  }
+}

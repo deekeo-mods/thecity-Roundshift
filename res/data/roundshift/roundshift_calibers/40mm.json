@@ -4,14 +4,13 @@
   ],
   "variants": [
     "roundshift:incendiary_40mm",
-    "roundshift:buckshot_40mm",
     "roundshift:he_40mm",
     "roundshift:tear_gas_40mm",
     "roundshift:smoke_40mm",
     "roundshift:decoy_40mm",
-    "roundshift:fear_40mm",
-    "roundshift:bind_40mm",
-    "roundshift:weakness_40mm"
+    "roundshift:flare_40mm",
+    "roundshift:airburst_40mm",
+    "roundshift:slow_40mm"
   ],
   "unlock": 3
 }

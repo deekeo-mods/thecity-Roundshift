@@ -1,0 +1,22 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 0.8
+    }
+  },
+  "property": true,
+  "effects": [
+    {
+      "id": "minecraft:slowness",
+      "seconds": 2,
+      "amplifier": 6
+    }
+  ],
+  "chain": {
+    "targets": 5,
+    "range": 6,
+    "bind_seconds": 7,
+    "immune_seconds": 3,
+    "miniboss_seconds": 2
+  }
+}

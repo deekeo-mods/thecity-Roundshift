@@ -4,8 +4,11 @@
   ],
   "variants": [
     "roundshift:hp_792x57",
-    "roundshift:ap_792x57",
-    "roundshift:incendiary_792x57"
+    "roundshift:api_792x57",
+    "roundshift:frag_792x57",
+    "roundshift:match_792x57",
+    "roundshift:venom_792x57",
+    "roundshift:slow_792x57"
   ],
   "unlock": 1
 }

@@ -4,7 +4,9 @@
   ],
   "variants": [
     "roundshift:ap_416",
-    "roundshift:incendiary_416"
+    "roundshift:api_416",
+    "roundshift:match_416",
+    "roundshift:execute_416"
   ],
   "unlock": 2
 }

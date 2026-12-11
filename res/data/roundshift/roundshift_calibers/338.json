@@ -4,8 +4,10 @@
   ],
   "variants": [
     "roundshift:ap_338",
-    "roundshift:incendiary_338",
-    "roundshift:corrosion_338"
+    "roundshift:api_338",
+    "roundshift:match_338",
+    "roundshift:vuln_338",
+    "roundshift:execute_338"
   ],
   "unlock": 2
 }

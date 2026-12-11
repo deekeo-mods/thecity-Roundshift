@@ -1,0 +1,43 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "tag": "c:ingots/copper"
+      },
+      "count": 30
+    },
+    {
+      "item": {
+        "tag": "c:gunpowders"
+      },
+      "count": 14
+    },
+    {
+      "item": {
+        "tag": "c:gems/lapis"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "minecraft:netherite_scrap"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "tag": "c:storage_blocks/redstone"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "group": "roundshift:rifle",
+    "item": {
+      "id": "roundshift:overload_308",
+      "count": 40
+    }
+  }
+}

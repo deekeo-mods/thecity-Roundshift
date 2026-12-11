@@ -3,7 +3,15 @@
     "tacz:50ae"
   ],
   "variants": [
-    "roundshift:hp_magnum"
+    "roundshift:hp_magnum",
+    "roundshift:ap_magnum",
+    "roundshift:plusp_magnum",
+    "roundshift:hardcast_magnum",
+    "roundshift:overload_magnum",
+    "roundshift:execute_magnum"
   ],
-  "unlock": 0
+  "unlock": 0,
+  "unlock_variants": {
+    "roundshift:overload_magnum": 3
+  }
 }

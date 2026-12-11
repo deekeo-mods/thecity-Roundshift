@@ -3,8 +3,12 @@
     "tacz:300blk"
   ],
   "variants": [
-    "roundshift:ap_300blk",
-    "roundshift:frag_300blk"
+    "roundshift:hp_300blk",
+    "roundshift:api_300blk",
+    "roundshift:frag_300blk",
+    "roundshift:match_300blk",
+    "roundshift:bleed_300blk",
+    "roundshift:venom_300blk"
   ],
   "unlock": 1
 }

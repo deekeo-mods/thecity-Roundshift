@@ -4,13 +4,15 @@
   ],
   "variants": [
     "roundshift:ap_50bmg",
+    "roundshift:api_50bmg",
     "roundshift:tracer_50bmg",
-    "roundshift:incendiary_50bmg",
-    "roundshift:he_50bmg",
-    "roundshift:corrosion_50bmg"
+    "roundshift:multi_50bmg",
+    "roundshift:overload_50bmg",
+    "roundshift:vuln_50bmg"
   ],
   "unlock": 2,
   "unlock_variants": {
-    "roundshift:he_50bmg": 3
+    "roundshift:multi_50bmg": 3,
+    "roundshift:overload_50bmg": 3
   }
 }

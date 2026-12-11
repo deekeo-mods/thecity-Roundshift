@@ -1,0 +1,12 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 0.95
+    }
+  },
+  "property": true,
+  "execute": {
+    "below": 0.25,
+    "bonus": 1.5
+  }
+}

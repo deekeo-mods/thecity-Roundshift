@@ -1,0 +1,43 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "tag": "c:ingots/iron"
+      },
+      "count": 3
+    },
+    {
+      "item": {
+        "tag": "c:ingots/copper"
+      },
+      "count": 9
+    },
+    {
+      "item": {
+        "tag": "c:gunpowders"
+      },
+      "count": 9
+    },
+    {
+      "item": {
+        "tag": "c:dusts/glowstone"
+      },
+      "count": 4
+    },
+    {
+      "item": {
+        "tag": "c:strings"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "group": "roundshift:grenade",
+    "item": {
+      "id": "roundshift:flare_40mm",
+      "count": 6
+    }
+  }
+}

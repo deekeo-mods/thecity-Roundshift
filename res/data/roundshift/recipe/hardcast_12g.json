@@ -1,0 +1,31 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "tag": "c:ingots/copper"
+      },
+      "count": 17
+    },
+    {
+      "item": {
+        "tag": "c:gunpowders"
+      },
+      "count": 6
+    },
+    {
+      "item": {
+        "tag": "c:nuggets/iron"
+      },
+      "count": 24
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "group": "roundshift:special",
+    "item": {
+      "id": "roundshift:hardcast_12g",
+      "count": 18
+    }
+  }
+}

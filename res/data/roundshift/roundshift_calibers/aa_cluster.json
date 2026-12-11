@@ -3,9 +3,14 @@
     "applied_armorer:cluster_quartz_bullet"
   ],
   "variants": [
+    "roundshift:hardcast_aa_cluster",
     "roundshift:incendiary_aa_cluster",
     "roundshift:slug_aa_cluster",
-    "roundshift:flechette_aa_cluster"
+    "roundshift:flechette_aa_cluster",
+    "roundshift:explosive_aa_cluster"
   ],
-  "unlock": 0
+  "unlock": 0,
+  "unlock_variants": {
+    "roundshift:explosive_aa_cluster": 3
+  }
 }

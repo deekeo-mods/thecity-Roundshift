@@ -3,14 +3,16 @@
     "tacz:12g"
   ],
   "variants": [
+    "roundshift:hardcast_12g",
     "roundshift:incendiary_12g",
     "roundshift:slug_12g",
     "roundshift:flechette_12g",
-    "roundshift:poison_12g",
-    "roundshift:fear_12g",
-    "roundshift:bind_12g",
-    "roundshift:wither_12g",
-    "roundshift:weakness_12g"
+    "roundshift:explosive_12g",
+    "roundshift:venom_12g",
+    "roundshift:slow_12g"
   ],
-  "unlock": 0
+  "unlock": 0,
+  "unlock_variants": {
+    "roundshift:explosive_12g": 3
+  }
 }

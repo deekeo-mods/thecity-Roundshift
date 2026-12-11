@@ -1,0 +1,16 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 0.9
+    },
+    "explosion": {
+      "explode": true,
+      "radius": {
+        "multiplier": 1.2
+      },
+      "damage": {
+        "multiplier": 0.8
+      }
+    }
+  }
+}

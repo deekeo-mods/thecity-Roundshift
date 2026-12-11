@@ -205,8 +205,11 @@ public final class AreaZones {
 
     private static ParticleOptions colored(RoundData.Kind k) {
         if (k.fireTicks() > 0) return ParticleTypes.FLAME;   // 0.3.7 소이 유탄
-        return k.id().equals("bind") ? new DustParticleOptions(new Vector3f(0.1f, 0.7f, 0.65f), 1.5f)
-                : new DustParticleOptions(new Vector3f(0.92f, 0.92f, 0.92f), 1.5f);
+        return switch (k.id()) {   // 0.4.0: 둔화 = 연보라, 조명 = 연노랑
+            case "slow" -> new DustParticleOptions(new Vector3f(0.75f, 0.6f, 0.95f), 1.5f);
+            case "flare" -> new DustParticleOptions(new Vector3f(1.0f, 0.95f, 0.6f), 2.0f);
+            default -> new DustParticleOptions(new Vector3f(0.92f, 0.92f, 0.92f), 1.5f);
+        };
     }
 
     /** 떨어진 자리에 기울어진 막대(피뢰침 모양, 보이기만 하는 엔티티) */

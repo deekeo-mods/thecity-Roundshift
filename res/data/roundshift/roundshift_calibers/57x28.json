@@ -4,7 +4,9 @@
   ],
   "variants": [
     "roundshift:hp_57x28",
-    "roundshift:ap_57x28"
+    "roundshift:frag_57x28",
+    "roundshift:stacking_57x28",
+    "roundshift:swift_57x28"
   ],
   "unlock": 0
 }

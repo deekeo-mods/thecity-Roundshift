@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * 0.2.0: R 키. 짧게 = 그냥 장전(TaCZ), 꾹(6틱) = 탄 휠({@link WheelScreen}).
  * 변형탄이 없는 총은 TaCZ 그대로.
- * 속성탄(출혈·맹독·부식·공포·속박)은 휠 1페이지의 "속성" 칸 하나 — 고른 속성 종류를 여기서 기억(하나만, 구경에 없으면 칸이 빔).
+ * 특수탄(출혈·맹독·취약·둔화·전격·처형, 0.4.0)은 휠 1페이지의 "특수" 칸 하나 — 고른 속성 종류를 여기서 기억(하나만, 구경에 없으면 칸이 빔).
  */
 public final class WheelClient {
     private static final int HOLD_TICKS = 6;

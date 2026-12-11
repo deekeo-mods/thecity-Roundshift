@@ -21,7 +21,7 @@ import java.util.Arrays;
  *   <li>총알 엔티티에 쏠 때 탄 id를 적어 둠(mixin/BulletMixin) → 여기서 읽음</li>
  *   <li>관통 감쇠(pierce_falloff): 같은 총알이 두 번째·세 번째 몹을 맞힐 때마다 피해 × 값(AP, D 12-03)</li>
  *   <li>0.3.0 분열(fragment, D 12-09): 맞은 몹 뒤쪽으로 원뿔 모양 파편 → 근처 몹에 작은 피해(유사 산탄). 파편 피해는 직접 맞는 엔티티가 없어서 다시 분열하지 않음</li>
- *   <li>상태이상(effects): 맞은 몹에 걸기. 효과가 게임에 없으면 fallback(있을 때만). 0.2.4부터 MPE 효과 탄은 MPE가 없으면 아예 꺼짐(Variants.V.enabled). 보스(c:bosses)는 안 걸림</li>
+ *   <li>상태이상(effects): 맞은 몹에 걸기. 효과가 게임에 없으면 fallback(있을 때만). 0.4.0부터 MPE 안 씀(바닐라 효과로 임시, 0.5에서 자체 효과). 보스(c:bosses)는 안 걸림</li>
  * </ul>
  */
 public final class HitEffects {
