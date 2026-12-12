@@ -46,6 +46,8 @@ public abstract class BulletMixin {
         // 0.4.0(D 12-11): 예광탄 = TaCZ 예광 궤적 켜기(이 값은 생성 패킷으로 클라이언트에 감 → 궤적 색은 총 데이터 tracer 색)
         // 0.4.1: 클라이언트에서 만들어지는 경우도 있어서 양쪽에서 켬(+ 아래 isTracerAmmo 보충)
         if (k != null && k.tracer()) isTracerAmmo = true;
+        // 0.5.1: 종류 데이터 explode:false = 이 총알은 안 터짐(TaCZ 수치로는 못 끔)
+        if (RoundData.noExplode(v)) explosion = false;
         if (level.isClientSide()) return;
         ((net.minecraft.world.entity.Entity) (Object) this).getPersistentData().putString(roundshift.HitEffects.AMMO, v.toString());
         if (k != null && k.tracer()) {
@@ -58,6 +60,13 @@ public abstract class BulletMixin {
             pd.putFloat(FUSE_R, f.has("radius") ? f.get("radius").getAsFloat() : 2.5f);
             pd.putFloat(FUSE_ARM, f.has("arm") ? f.get("arm").getAsFloat() : 4f);
         }
+        // 0.5.1 조명탄 공중 신관: arm_ticks 뒤 올라가다 내려오기 시작하면(또는 max_ticks) 공중에서 터짐
+        if (k != null && k.raw() != null && k.raw().has("air_fuse")) {
+            com.google.gson.JsonObject f = k.raw().getAsJsonObject("air_fuse");
+            var pd = ((net.minecraft.world.entity.Entity) (Object) this).getPersistentData();
+            pd.putInt(AIR_ARM, f.has("arm_ticks") ? f.get("arm_ticks").getAsInt() : 15);
+            pd.putInt(AIR_MAX, f.has("max_ticks") ? f.get("max_ticks").getAsInt() : 50);
+        }
         // 0.2.7: 종류 데이터 "shot_noise"(예: +P = "explode") → 쏜 자리에 소리 하나 더(한 틱에 한 번)
         if (k != null && k.shotNoise() != null && shooter != null && level instanceof net.minecraft.server.level.ServerLevel sl
                 && shooter.getPersistentData().getLong("roundshift_noise_t") != level.getGameTime()) {
@@ -66,35 +75,11 @@ public abstract class BulletMixin {
         }
     }
 
-    private static final String FUSE_R = "roundshift_fuse_r", FUSE_ARM = "roundshift_fuse_arm", TRACE = "roundshift_trace";
+    private static final String FUSE_R = "roundshift_fuse_r", FUSE_ARM = "roundshift_fuse_arm", TRACE = "roundshift_trace",
+            AIR_ARM = "roundshift_air_arm", AIR_MAX = "roundshift_air_max";
 
-    /**
-     * 0.4.1(D 12-12): TaCZ 예광 궤적이 시험에서 안 보임 → 우리가 직접 빛나는 점 줄을 그림(서버 → 근처 128칸 플레이어 모두).
-     * 총알이 이번 틱에 갈 길을 따라 0.5칸마다 색 점 하나, 쏜 사람 눈앞 2칸은 빼서 화면을 안 가림
-     */
-    @Inject(method = "onBulletTick", at = @At("HEAD"), remap = false)
-    private void roundshift$trace(CallbackInfo ci) {
-        net.minecraft.world.entity.Entity self = (net.minecraft.world.entity.Entity) (Object) this;
-        if (!(self.level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
-        var pd = self.getPersistentData();
-        if (!pd.contains(TRACE)) return;
-        int col = pd.getInt(TRACE);
-        var dust = new net.minecraft.core.particles.DustParticleOptions(
-                new org.joml.Vector3f(((col >> 16) & 255) / 255f, ((col >> 8) & 255) / 255f, (col & 255) / 255f), 0.6f);
-        net.minecraft.world.phys.Vec3 p0 = self.position(), dv = self.getDeltaMovement();
-        double len = dv.length();
-        if (len < 1e-4) return;
-        net.minecraft.world.phys.Vec3 dir = dv.scale(1 / len);
-        int n = (int) Math.min(40, Math.ceil(len / 1.2));
-        for (net.minecraft.server.level.ServerPlayer pl : sl.players()) {
-            if (pl.distanceToSqr(p0) > 128 * 128) continue;
-            for (int i = 0; i < n; i++) {
-                net.minecraft.world.phys.Vec3 pt = p0.add(dir.scale(i * 1.2));
-                if (startPos != null && pt.distanceToSqr(startPos) < 36) continue;   // 0.4.3(D: 눈에 거슬림): 쏜 곳 6칸은 비움, 점 작게·듬성듬성
-                sl.sendParticles(pl, dust, true, pt.x, pt.y, pt.z, 1, 0, 0, 0, 0);
-            }
-        }
-    }
+    // 0.5.1(D 12-12): 서버 점 줄 예광은 없앰 → 클라이언트가 레이저 줄로 그림(client/TracerRender)
+
     @Shadow(remap = false) private boolean explosion;
     @Shadow(remap = false) private float explosionDamage;
     @Shadow(remap = false) private float explosionRadius;
@@ -124,6 +109,22 @@ public abstract class BulletMixin {
         } catch (RuntimeException e) {
             roundshift.Roundshift.LOG.warn("[roundshift] 공중폭발 실패: {}", e.toString());
         }
+        self.discard();
+        ci.cancel();
+    }
+
+    /** 0.5.1(D 12-12): 조명탄을 하늘로 쏘면 날아가다 공중에서 터져 빛이 나와야 함 — 꼭대기(내려오기 시작)나 max_ticks에서 범위 효과를 만들고 총알을 없앰 */
+    @Inject(method = "onBulletTick", at = @At("HEAD"), cancellable = true, remap = false)
+    private void roundshift$airFuse(CallbackInfo ci) {
+        net.minecraft.world.entity.Entity self = (net.minecraft.world.entity.Entity) (Object) this;
+        if (self.level().isClientSide()) return;
+        var pd = self.getPersistentData();
+        if (!pd.contains(AIR_ARM)) return;
+        int t = self.tickCount;
+        if (t < pd.getInt(AIR_ARM)) return;
+        if (self.getDeltaMovement().y > 0 && t < pd.getInt(AIR_MAX)) return;
+        try { roundshift.AreaZones.onImpact(self, self.position()); }
+        catch (RuntimeException e) { roundshift.Roundshift.LOG.warn("[roundshift] 조명탄 공중 신관 실패: {}", e.toString()); }
         self.discard();
         ci.cancel();
     }

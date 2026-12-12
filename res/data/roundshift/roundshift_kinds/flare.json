@@ -1,26 +1,25 @@
 {
   "modifiers": {
     "damage": {
-      "multiplier": 0.05
+      "multiplier": 0.02
     },
     "explosion": {
       "explode": false
     }
   },
-  "effects": [
-    {
-      "id": "minecraft:glowing",
-      "seconds": 30
-    }
-  ],
   "area": {
     "type": "burst",
-    "radius": 16,
+    "radius": 4,
     "seconds": 30
   },
+  "air_fuse": {
+    "arm_ticks": 15,
+    "max_ticks": 50
+  },
   "flare": {
-    "height": 7,
-    "ring": 7,
+    "radius": 15,
+    "spacing": 5,
+    "lift": 3,
     "seconds": 30
   },
   "color": 16773270

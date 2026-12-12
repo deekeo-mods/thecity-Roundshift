@@ -72,10 +72,12 @@ public final class RoundConfig {
         return minibossTag;
     }
 
+    private static final String IMMUNE_DEFAULT = "minecraft:wither/venom,minecraft:wither_skeleton/venom";
+
     private static final String BOSS_LINES = "# boss_effect_scale: bosses (tag c:bosses) are not immune to round effects, they get them scaled by this (duration, vulnerable bonus, execute bonus). 0..1\n"
             + "boss_effect_scale=0.4\n"
-            + "# boss_immune: comma separated entity/kind pairs that are fully immune, e.g. minecraft:wither/venom\n"
-            + "boss_immune=minecraft:wither/venom\n"
+            + "# boss_immune: comma separated entity/kind pairs that are fully immune (any mob, not only bosses), e.g. minecraft:wither/venom\n"
+            + "boss_immune=minecraft:wither/venom,minecraft:wither_skeleton/venom\n"
             + "# miniboss_tag: entities with this entity tag get the short shock bind (miniboss_seconds). empty = off\n"
             + "miniboss_tag=thecity_miniboss\n";
 
@@ -128,7 +130,9 @@ public final class RoundConfig {
         try { bossScale = Math.max(0, Math.min(1, Double.parseDouble(pr.getProperty("boss_effect_scale", "0.4").trim()))); }
         catch (NumberFormatException ex) { bossScale = 0.4; }
         java.util.Set<String> im = new java.util.HashSet<>();
-        for (String x : pr.getProperty("boss_immune", "minecraft:wither/venom").split(",")) if (!x.isBlank()) im.add(x.trim().toLowerCase(Locale.ROOT));
+        String imv = pr.getProperty("boss_immune", IMMUNE_DEFAULT).trim();
+        if (imv.equals("minecraft:wither/venom")) imv = IMMUNE_DEFAULT;   // 0.5.0 기본값 그대로면 0.5.1 기본값으로(위더 스켈레톤 추가, D 12-12)
+        for (String x : imv.split(",")) if (!x.isBlank()) im.add(x.trim().toLowerCase(Locale.ROOT));
         bossImmune = java.util.Set.copyOf(im);
         minibossTag = pr.getProperty("miniboss_tag", "thecity_miniboss").trim();
         baseIcons = !"false".equalsIgnoreCase(pr.getProperty("base_ammo_icons", "true").trim());

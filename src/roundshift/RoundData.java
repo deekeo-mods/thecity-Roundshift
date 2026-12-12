@@ -399,6 +399,17 @@ public final class RoundData {
         }
     }
 
+    /**
+     * 0.5.1(D 12-12 check): TaCZ 폭발 수치는 "켜기"만 됨(총 데이터 폭발 OR 부착물 explode) → 종류 데이터 "explode": false는 무시됐음.
+     * 그래서 연막·최루·유인·조명 유탄도 기본 40mm 폭발(40~50)이 그대로 터졌음 → 이 함수로 확인해서 총알·설명칸·휠에서 직접 끔
+     */
+    public static boolean noExplode(ResourceLocation variant) {
+        Kind k = variant == null ? null : kindOf(variant);
+        if (k == null || k.modifiers() == null || !k.modifiers().has("explosion")) return false;
+        JsonObject x = k.modifiers().getAsJsonObject("explosion");
+        return x.has("explode") && !x.get("explode").getAsBoolean();
+    }
+
     /** 0.4.1: 변형탄이 끼워져 있으면 그 탄을 넣고 계산한 폭발 데이터(설명칸용), 기본 탄이면 null */
     public static com.tacz.guns.resource.pojo.data.gun.ExplosionData variantExplosion(ItemStack gun) {
         if (variantOf(gun) == null || !(gun.getItem() instanceof IGun ig)) return null;
@@ -427,7 +438,7 @@ public final class RoundData {
             double pi = c.getCache("pierce") instanceof Number n ? n.doubleValue() : 1;
             double hs = c.getCache("head_shot") instanceof Number n ? n.doubleValue() : 1;
             double ed = -1, er = 0;
-            if (c.getCache("explosion") instanceof com.tacz.guns.resource.pojo.data.gun.ExplosionData x && x.isExplode()) { ed = x.getDamage(); er = x.getRadius(); }
+            if (c.getCache("explosion") instanceof com.tacz.guns.resource.pojo.data.gun.ExplosionData x && x.isExplode() && !noExplode(ammo)) { ed = x.getDamage(); er = x.getRadius(); }
             // 0.4.1(D 12-12): TaCZ 총 피해 값은 "한 번 쏠 때 전체" → 펠릿이 여러 개면 나눠서 한 알 피해로(설명칸 5.25 ×8과 같게)
             int pel = Math.max(1, bulletAmount(copy, idx.getBulletData().getBulletAmount()));
             if (dmg > 0 && pel > 1) dmg /= pel;

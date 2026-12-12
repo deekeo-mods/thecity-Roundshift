@@ -8,12 +8,14 @@
   "effects": [
     {
       "id": "roundshift:bleed",
-      "seconds": 6
+      "seconds": 8
     }
   ],
   "dot": {
-    "per_second": 0.6,
-    "max_level": 5
+    "per_tick": 0.4,
+    "max_level": 5,
+    "burst_at": 5,
+    "burst_damage": 15
   },
   "color": 9177640
 }

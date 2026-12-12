@@ -6,7 +6,7 @@ import json, os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-MOD_VERSION = "0.5.0"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
+MOD_VERSION = "0.5.1"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
 A = os.path.join(ROOT, "res", "assets", "roundshift")
 D = os.path.join(ROOT, "res", "data", "roundshift")
 
@@ -409,21 +409,25 @@ KIND_DATA = {
     "decoy":      {"modifiers": {"damage": {"multiplier": 0.05}, "explosion": {"explode": False}},
                    "area": {"type": "lure", "radius": 1, "seconds": 30, "lure_radius": 48}},
     # 조명: 0.4는 떨어진 곳 둘레 몹 발광(하늘에 뜨는 빛은 0.5)
-    "flare":      {"modifiers": {"damage": {"multiplier": 0.05}, "explosion": {"explode": False}},
-                   "effects": [{"id": "minecraft:glowing", "seconds": 30}],
-                   "area": {"type": "burst", "radius": 16, "seconds": 30},
-                   "flare": {"height": 7, "ring": 7, "seconds": 30}},   # 0.5.0: 하늘에 빛(빛 블록)
+    # 0.5.1(D 12-12): 발광 뺌 · 피해 아주 약하게 · 하늘로 쏘면 꼭대기에서 터짐(air_fuse) · 빛 = 터진 곳 아래 땅을 반경 15칸, 5칸 간격으로 밝힘
+    "flare":      {"modifiers": {"damage": {"multiplier": 0.02}, "explosion": {"explode": False}},
+                   "area": {"type": "burst", "radius": 4, "seconds": 30},
+                   "air_fuse": {"arm_ticks": 15, "max_ticks": 50},
+                   "flare": {"radius": 15, "spacing": 5, "lift": 3, "seconds": 30}},
     # 공중폭발: 0.4는 조금 약한 고폭(근접 신관은 0.5)
     # 0.4.1: 근접 신관 — 쏜 곳에서 arm칸 넘게 날아간 뒤 몹이 radius칸 안에 들어오면 공중에서 터짐
     "airburst":   {"modifiers": {"damage": {"multiplier": 0.9}, "explosion": {"explode": True, "radius": {"multiplier": 1.2}, "damage": {"multiplier": 0.8}}},
                    "fuse": {"radius": 2.5, "arm": 4}},
     "overload":   {"modifiers": {"damage": {"multiplier": 1.6}, "armor_ignore": {"addend": 0.2}, "pierce": {"addend": 2}, "ammo_speed": {"multiplier": 1.3},
                                  "recoil": {"pitch": {"multiplier": 2.0}, "yaw": {"multiplier": 2.0}}}, "shot_noise": "explode", "pierce_falloff": 0.85},
-    # 0.5.0: 자체 효과. dot.per_second = 단계마다 1초 피해(총알 피해와 상관없는 고정값), 출혈은 맞을 때마다 단계 +1(max_level까지)
+    # 0.5.0: 자체 효과. dot.per_tick = 효과가 한 번 돌 때 단계마다 피해(총알 피해와 상관없는 고정값)
+    # 0.5.1(D 12-12): 출혈 = 약한 지속 피해(0.5초마다)가 맞을 때마다 쌓이다가 burst_at 단계가 되면 팍 터짐(burst_damage 한 번, 출혈 지움)
+    #   맹독과 겹치지 않게: 맹독 = 길고 꾸준한 피해 / 출혈 = 계속 맞혀서 터뜨리는 피해
     "bleed":      {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
-                   "effects": [{"id": "roundshift:bleed", "seconds": 6}], "dot": {"per_second": 0.6, "max_level": 5}},
+                   "effects": [{"id": "roundshift:bleed", "seconds": 8}],
+                   "dot": {"per_tick": 0.4, "max_level": 5, "burst_at": 5, "burst_damage": 15}},
     "venom":      {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
-                   "effects": [{"id": "roundshift:venom", "seconds": 8}], "dot": {"per_second": 1.5}},
+                   "effects": [{"id": "roundshift:venom", "seconds": 8}], "dot": {"per_tick": 1.5}},
     "vuln":       {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True, "vulnerable": {"bonus": 0.3, "seconds": 20}},
     "slow":       {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
                    "effects": [{"id": "roundshift:slowed", "seconds": 8}],
@@ -1318,6 +1322,9 @@ def icon_c(sil, band_key, cal_id, kind_id, N=HD_N):
     if kind_id == "overload":   # 0.4.0(D 12-11): 과부하(5티어) = 금색 테두리
         gw = max(2, int(S * 0.7))
         d.rectangle([gw // 2, gw // 2, R - 1 - gw // 2, R - 1 - gw // 2], outline=(222, 176, 52, 255), width=gw)
+    elif KIND_DATA.get(kind_id, {}).get("property"):   # 0.5.1(D 12-12): 특수탄(휠 2페이지) = 휠 "특수" 글자와 같은 연보라 테두리
+        gw = max(2, int(S * 0.7))
+        d.rectangle([gw // 2, gw // 2, R - 1 - gw // 2, R - 1 - gw // 2], outline=(208, 176, 255, 255), width=gw)
     label = (CAL_TAG[cal_id] + " " + KIND_TAG[kind_id]).strip()
     hgt, x0 = y1 - y0, S * 3.3; bw = R - x0 - S * 0.8
     for px in range(int(hgt * 0.95), 4, -1):
@@ -1377,6 +1384,20 @@ def effect_icons():
     bolt = [(N * 0.6, N * 0.04), (N * 0.2, N * 0.56), (N * 0.46, N * 0.56), (N * 0.34, N * 0.96), (N * 0.82, N * 0.4), (N * 0.55, N * 0.4), (N * 0.72, N * 0.04)]
     d.polygon(bolt, fill=(70, 225, 220, 255), outline=ol, width=S)
     icons["shocked"] = im
+    # 0.5.1: 누적 표시(5.7) — 주황 위쪽 화살표 3개 / 처형 준비 표시 — 뼈색 해골
+    im = Image.new("RGBA", (N, N), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for i, yy in enumerate((0.62, 0.38, 0.14)):
+        d.polygon([(N * 0.5, N * yy), (N * 0.86, N * (yy + 0.26)), (N * 0.14, N * (yy + 0.26))], fill=(240, 150 + i * 30, 50, 255), outline=ol, width=S)
+    icons["stack"] = im
+    im = Image.new("RGBA", (N, N), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    bone = (232, 224, 200, 255)
+    d.ellipse([N * 0.14, N * 0.06, N * 0.86, N * 0.7], fill=bone, outline=ol, width=S)
+    d.rectangle([N * 0.3, N * 0.6, N * 0.7, N * 0.9], fill=bone, outline=ol, width=S)
+    d.ellipse([N * 0.26, N * 0.3, N * 0.46, N * 0.5], fill=(150, 20, 24, 255))
+    d.ellipse([N * 0.54, N * 0.3, N * 0.74, N * 0.5], fill=(150, 20, 24, 255))
+    for xx in (0.4, 0.5, 0.6):
+        d.line([(N * xx, N * 0.72), (N * xx, N * 0.9)], fill=ol, width=S // 2)
+    icons["execute"] = im
     for name, im in icons.items():
         im.resize((18, 18), Image.LANCZOS).save(os.path.join(out, f"{name}.png"))
 

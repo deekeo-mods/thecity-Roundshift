@@ -12,7 +12,7 @@
     }
   ],
   "dot": {
-    "per_second": 1.5
+    "per_tick": 1.5
   },
   "color": 9190590
 }

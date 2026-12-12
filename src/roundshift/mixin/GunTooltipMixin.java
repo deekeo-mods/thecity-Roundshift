@@ -73,6 +73,6 @@ public abstract class GunTooltipMixin {
     @Redirect(method = "getText", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/util/AttachmentDataUtils;isExplodeEnabled(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;)Z"), remap = false)
     private boolean roundshift$explodeOn(ItemStack s, GunData d) {
         boolean o = AttachmentDataUtils.isExplodeEnabled(s, d);
-        try { var x = RoundData.variantExplosion(gun); return x != null ? x.isExplode() : o; } catch (RuntimeException e) { return o; }
+        try { if (RoundData.noExplode(RoundData.variantOf(gun))) return false; var x = RoundData.variantExplosion(gun); return x != null ? x.isExplode() : o; } catch (RuntimeException e) { return o; }
     }
 }

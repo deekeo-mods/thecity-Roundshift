@@ -82,7 +82,10 @@ public final class Effects {
     public static final ResourceKey<DamageType> BLEED_DMG = dmg("bleed"), VENOM_DMG = dmg("venom"), SHOCK_DMG = dmg("shock");
 
     private static final String BY = "roundshift_dot_by", DPS = "roundshift_dps_", VULN = "roundshift_vuln",
-            SHOCK_OK = "roundshift_shock_ok", STK = "roundshift_stk", STK_T = "roundshift_stk_t", STK_BY = "roundshift_stk_by";
+            SHOCK_OK = "roundshift_shock_ok", STK = "roundshift_stk", STK_T = "roundshift_stk_t", STK_BY = "roundshift_stk_by",
+            STK_R = "roundshift_stk_r", STK_LV = "roundshift_stk_lv";
+    /** 머리 위 아이콘 번호: 0~4 = ICONS, 5 = 누적(값 = 지금 +%) */
+    public static final int ICON_STACK = 5;
 
     private Effects() {}
 
@@ -114,7 +117,8 @@ public final class Effects {
         private final String key;
         Dot(int color, String key) { super(MobEffectCategory.HARMFUL, color); this.key = key; }
 
-        @Override public boolean shouldApplyEffectTickThisTick(int duration, int amp) { return duration % 20 == 0; }
+        /** 0.5.1(D 12-12): 출혈은 0.5초마다(약하게 자주), 맹독은 1초마다 */
+        @Override public boolean shouldApplyEffectTickThisTick(int duration, int amp) { return duration % (key.equals("bleed") ? 10 : 20) == 0; }
 
         @Override
         public boolean applyEffectTick(LivingEntity e, int amp) {
@@ -193,12 +197,23 @@ public final class Effects {
             if (boss && h.is(MobEffects.GLOWING)) continue;   // 예광·조명 발광은 보스에게 안 씀(0.4와 같게)
             int amp = f.amp();
             if (isHolder(h, BLEED)) {
-                int max = raw.has("dot") && raw.getAsJsonObject("dot").has("max_level") ? raw.getAsJsonObject("dot").get("max_level").getAsInt() : 5;
+                // 0.5.1(D 12-12): 출혈 = 약한 지속 피해가 쌓이다가 burst_at 단계가 되면 팍 터짐(큰 피해 한 번, 출혈 지움)
+                JsonObject dot = raw.has("dot") ? raw.getAsJsonObject("dot") : new JsonObject();
+                int burstAt = dot.has("burst_at") ? dot.get("burst_at").getAsInt() : 0;
+                int max = dot.has("max_level") ? dot.get("max_level").getAsInt() : 5;
                 MobEffectInstance cur = t.getEffect(BLEED);
-                if (cur != null) amp = Math.min(max - 1, cur.getAmplifier() + 1);
+                if (cur != null) amp = cur.getAmplifier() + 1;
+                if (burstAt > 0 && amp + 1 >= burstAt) {
+                    float dmg = dot.has("burst_damage") ? dot.get("burst_damage").getAsFloat() : 15f;
+                    if (boss) dmg *= (float) RoundConfig.bossEffectScale();
+                    burst(t, dmg, owner);
+                    continue;
+                }
+                amp = Math.min(max - 1, amp);
             }
             if (raw.has("dot") && (isHolder(h, BLEED) || isHolder(h, VENOM))) {
-                float per = raw.getAsJsonObject("dot").has("per_second") ? raw.getAsJsonObject("dot").get("per_second").getAsFloat() : 1f;
+                // per_tick = 효과가 한 번 돌 때 단계마다 피해(출혈 0.5초마다, 맹독 1초마다)
+                float per = raw.getAsJsonObject("dot").has("per_tick") ? raw.getAsJsonObject("dot").get("per_tick").getAsFloat() : 1f;
                 t.getPersistentData().putFloat(DPS + (isHolder(h, BLEED) ? "bleed" : "venom"), per);
                 if (owner != null) t.getPersistentData().putUUID(BY, owner.getUUID());
             }
@@ -213,6 +228,18 @@ public final class Effects {
             t.getPersistentData().putFloat(VULN, Math.max(old, bonus));
             t.addEffect(new MobEffectInstance(VULNERABLE, scaled(t, ticks), 0), owner);
         }
+    }
+
+    /** 출혈 터짐: 출혈을 지우고 큰 피해 한 번 + 피 튀는 입자·소리 */
+    private static void burst(LivingEntity t, float dmg, Entity owner) {
+        t.removeEffect(BLEED);
+        if (!(t.level() instanceof ServerLevel sl)) return;
+        hurtKeep(t, new DamageSource(sl.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(BLEED_DMG), null, owner), dmg);
+        double y = t.getY() + t.getBbHeight() * 0.6;
+        sl.sendParticles(new DustParticleOptions(new Vector3f(0.7f, 0.02f, 0.02f), 2.0f), t.getX(), y, t.getZ(), 40, t.getBbWidth() * 0.5, t.getBbHeight() * 0.35, t.getBbWidth() * 0.5, 0.1);
+        sl.sendParticles(ParticleTypes.DAMAGE_INDICATOR, t.getX(), y, t.getZ(), 6, 0.3, 0.3, 0.3, 0.1);
+        sl.playSound(null, t.getX(), t.getY(), t.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0f, 0.5f);
+        sl.playSound(null, t.getX(), t.getY(), t.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 1.0f, 0.6f);
     }
 
     private static boolean isHolder(Holder<MobEffect> h, DeferredHolder<MobEffect, MobEffect> d) {
@@ -268,7 +295,9 @@ public final class Effects {
         int n = (d.contains(STK) && d.getInt(STK_BY) == by && now - d.getLong(STK_T) <= reset) ? d.getInt(STK) + 1 : 0;
         // 산탄처럼 한 틱에 여러 알이 맞으면 한 번만 올림
         if (d.contains(STK_T) && d.getLong(STK_T) == now && d.getInt(STK_BY) == by) n = d.getInt(STK);
-        d.putInt(STK, n); d.putLong(STK_T, now); d.putInt(STK_BY, by);
+        d.putInt(STK, n); d.putLong(STK_T, now); d.putInt(STK_BY, by); d.putInt(STK_R, reset);
+        d.putInt(STK_LV, Math.round(Math.min(max, n * per) * 100));
+        dirty(t);   // 0.5.1: 머리 위 누적 표시
         return 1f + Math.min(max, n * per);
     }
 
@@ -411,6 +440,11 @@ public final class Effects {
             MobEffectInstance m = e.getEffect(ICONS.get(i));
             if (m == null) continue;
             v.add(i); v.add(m.getAmplifier()); v.add(m.getDuration());
+        }
+        CompoundTag d = e.getPersistentData();
+        if (d.contains(STK) && d.getInt(STK_LV) > 0) {
+            long left = d.getInt(STK_R) - (e.level().getGameTime() - d.getLong(STK_T));
+            if (left > 0) { v.add(ICON_STACK); v.add(d.getInt(STK_LV)); v.add((int) left); }
         }
         return new IconPayload(e.getId(), v.stream().mapToInt(Integer::intValue).toArray());
     }
