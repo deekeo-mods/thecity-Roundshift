@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "roundshift:item/vuln_22wmr"
+    "layer0": "roundshift:item/vuln_45acp"
   }
 }

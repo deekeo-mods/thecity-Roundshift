@@ -6,14 +6,14 @@ import json, os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-MOD_VERSION = "0.5.2"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
+MOD_VERSION = "0.5.3"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
 A = os.path.join(ROOT, "res", "assets", "roundshift")
 D = os.path.join(ROOT, "res", "data", "roundshift")
 
 # 구경: id, 영어 이름, 한국어 이름, 기본 TaCZ 탄 id(지금 팩 기준, 데이터 파일로 더 붙일 수 있음), 실루엣, 한 칸 개수, 변형 종류
 CALIBERS = [
     ("9mm",    "9mm",       "9mm",       ["tacz:9mm"],         "pistol",  99, ["hp", "ap", "frag", "plusp", "bleed", "venom", "slow", "shock"]),
-    ("45acp",  ".45 ACP",   ".45 ACP",   ["tacz:45acp"],       "pistol",  80, ["hp", "ap", "frag", "plusp", "bleed", "slow", "shock"]),
+    ("45acp",  ".45 ACP",   ".45 ACP",   ["tacz:45acp"],       "pistol",  80, ["hp", "ap", "frag", "plusp", "bleed", "slow", "shock", "vuln"]),   # 0.5.2(D 12-12): 취약 .22 → .45
     ("magnum", ".50 AE",    ".50 AE",     ["tacz:50ae"],        "pistol",  40, ["hp", "ap", "plusp", "hardcast", "overload", "execute"]),   # 0.3.8(D 12-10): 산탄 빼고 스네이크샷은 .357·.500으로
     ("300blk", ".300 BLK",  ".300 BLK",  ["tacz:300blk"],      "rifle",   60, ["hp", "api", "frag", "match", "bleed", "venom"]),
     ("57x28",  "5.7x28",    "5.7x28",    ["tacz:57x28"],       "pistol",  99, ["hp", "frag", "stacking", "swift"]),
@@ -31,7 +31,7 @@ CALIBERS = [
     ("357mag", ".357 Magnum", ".357 매그넘", ["tacz:357mag"], "pistol", 48, ["hp", "ap", "frag", "plusp", "snake", "hardcast", "bleed", "slow"]),
     ("500mag", ".500 Magnum", ".500 매그넘", ["tacz:500mag"], "pistol", 42, ["hp", "ap", "plusp", "snake", "hardcast", "explosive", "bleed", "execute"]),
     ("762x25", "7.62x25",   "7.62x25",   ["tacz:762x25"],      "pistol",  60, ["hp", "ap", "frag", "plusp", "swift", "bleed"]),
-    ("22wmr",  ".22 WMR",   ".22 WMR",   ["tacz:22wmr"],       "pistol",  64, ["hp", "frag", "bleed", "venom", "vuln", "slow"]),
+    ("22wmr",  ".22 WMR",   ".22 WMR",   ["tacz:22wmr"],       "pistol",  64, ["hp", "frag", "bleed", "venom", "slow"]),
     ("3006",   ".30-06",    ".30-06",    ["tacz:30_06"],       "rifle",   36, ["hp", "api", "plusp", "match", "tracer", "vuln"]),
     ("4570",   ".45-70",    ".45-70",    ["tacz:45_70"],       "rifle",   48, ["hp", "api", "hardcast", "overload", "bleed", "execute"]),
     ("762x54", "7.62x54R",  "7.62x54R",  ["tacz:762x54"],      "rifle",   60, ["hp", "api", "frag", "plusp", "tracer", "bleed", "vuln"]),
@@ -1323,7 +1323,10 @@ def icon_c(sil, band_key, cal_id, kind_id, N=HD_N):
     ov = Image.new("RGBA", canvas.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
     od.rectangle([0, y0, R - 1, y1], fill=(20, 20, 22, 185))
     chip = (120, 120, 124) if band_key == "base" else ((60, 60, 64) if band_key == "ap" else _desat(BAND[band_key], 0.8))
-    od.rectangle([S * 1, y0 + S * 1.4, S * 2.6, y1 - S * 1.4], fill=chip + (255,))
+    # 0.5.2(D 12-12): 테두리가 굵어지면서 왼쪽 종류 색 칸이 가려짐 → 테두리 있는 탄은 색 칸·글자를 안쪽으로
+    framed = kind_id == "overload" or KIND_DATA.get(kind_id, {}).get("property")
+    cx0 = S * (2.0 if framed else 1.0)
+    od.rectangle([cx0, y0 + S * 1.4, cx0 + S * 1.6, y1 - S * 1.4], fill=chip + (255,))
     canvas = Image.alpha_composite(canvas, ov); d = ImageDraw.Draw(canvas)
     if kind_id == "overload":   # 0.4.0(D 12-11): 과부하(5티어) = 금색 테두리
         gw = max(3, int(S * 1.3))   # 0.5.2(D): 인벤에서 잘 보이게 굵게
@@ -1332,7 +1335,7 @@ def icon_c(sil, band_key, cal_id, kind_id, N=HD_N):
         gw = max(3, int(S * 1.3))   # 0.5.2(D): 인벤에서 잘 보이게 굵게
         d.rectangle([gw // 2, gw // 2, R - 1 - gw // 2, R - 1 - gw // 2], outline=(208, 176, 255, 255), width=gw)
     label = (CAL_TAG[cal_id] + " " + KIND_TAG[kind_id]).strip()
-    hgt, x0 = y1 - y0, S * 3.3; bw = R - x0 - S * 0.8
+    hgt, x0 = y1 - y0, cx0 + S * 2.3; bw = R - x0 - S * (1.8 if framed else 0.8)
     for px in range(int(hgt * 0.95), 4, -1):
         f = ImageFont.truetype(C_FONT, px); bb = d.textbbox((0, 0), label, font=f)
         if bb[2] - bb[0] <= bw and bb[3] - bb[1] <= hgt * 0.7:

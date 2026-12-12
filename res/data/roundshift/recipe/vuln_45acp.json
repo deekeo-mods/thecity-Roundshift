@@ -24,8 +24,8 @@
     "type": "custom",
     "group": "roundshift:pistol",
     "item": {
-      "id": "roundshift:vuln_22wmr",
-      "count": 64
+      "id": "roundshift:vuln_45acp",
+      "count": 30
     }
   }
 }
