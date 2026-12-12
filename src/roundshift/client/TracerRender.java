@@ -28,6 +28,9 @@ public final class TracerRender {
 
     /** 총알 id → 지나간 자리(오래된 것부터). 처음 본 자리 = 쏜 곳 근처 */
     private static final java.util.Map<Integer, java.util.ArrayDeque<Vec3>> PATH = new java.util.HashMap<>();
+    /** 0.5.4(D 12-12: 레이저가 입에서 나감): 총알을 처음 본 자리(= 쏜 사람 눈). 여기서 START_GAP칸 안은 안 그림 */
+    private static final java.util.Map<Integer, Vec3> START = new java.util.HashMap<>();
+    private static final double START_GAP = 3.5;
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, TracerRender::render);
@@ -42,11 +45,13 @@ public final class TracerRender {
             if (!(en instanceof EntityKineticBullet b) || !b.isTracerAmmo()) continue;
             seen.add(en.getId());
             var q = PATH.computeIfAbsent(en.getId(), k -> new java.util.ArrayDeque<>());
+            START.putIfAbsent(en.getId(), en.position());
             Vec3 p = en.position();
             if (q.isEmpty() || q.peekLast().distanceToSqr(p) > 1e-4) q.addLast(p);
             while (q.size() > 12) q.pollFirst();
         }
         PATH.keySet().retainAll(seen);
+        START.keySet().retainAll(seen);
     }
 
     private static void render(RenderLevelStageEvent ev) {
@@ -69,11 +74,22 @@ public final class TracerRender {
             double left = TAIL;
             var it = en2.getValue().descendingIterator();
             Vec3 prev = head;
+            Vec3 st = START.getOrDefault(en2.getKey(), en2.getValue().peekFirst());
+            if (head.distanceTo(st) <= START_GAP) continue;
             while (it.hasNext() && left > 0) {
                 Vec3 p = it.next();
                 double d = p.distanceTo(prev);
                 if (d < 1e-4) continue;
                 if (d > left) { p = prev.add(p.subtract(prev).scale(left / d)); d = left; }
+                // 쏜 자리 근처(START_GAP칸 안)로 들어가면 그 경계에서 끊음
+                if (p.distanceTo(st) < START_GAP) {
+                    double lo = 0, hi = 1;
+                    for (int k2 = 0; k2 < 12; k2++) { double mid = (lo + hi) / 2; if (prev.add(p.subtract(prev).scale(mid)).distanceTo(st) < START_GAP) hi = mid; else lo = mid; }
+                    Vec3 cut = prev.add(p.subtract(prev).scale(lo));
+                    left -= cut.distanceTo(prev);
+                    pts.add(cut);
+                    break;
+                }
                 pts.add(p); left -= d; prev = p;
             }
             if (pts.size() < 2) continue;

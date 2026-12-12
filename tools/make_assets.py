@@ -6,7 +6,7 @@ import json, os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-MOD_VERSION = "0.5.3"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
+MOD_VERSION = "0.5.4"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
 A = os.path.join(ROOT, "res", "assets", "roundshift")
 D = os.path.join(ROOT, "res", "data", "roundshift")
 
@@ -413,7 +413,7 @@ KIND_DATA = {
     # 0.5.1(D 12-12): 발광 뺌 · 피해 아주 약하게 · 하늘로 쏘면 꼭대기에서 터짐(air_fuse) · 빛 = 터진 곳 아래 땅을 반경 15칸, 5칸 간격으로 밝힘
     "flare":      {"modifiers": {"damage": {"multiplier": 0.02}, "explosion": {"explode": False}},
                    "area": {"type": "burst", "radius": 4, "seconds": 30},
-                   "air_fuse": {"arm_ticks": 3, "max_ticks": 40, "max_dist": 30},   # 0.5.2(D): 머리 위로 쏘면 30칸쯤에서 터짐
+                   "air_fuse": {"arm_ticks": 3, "max_ticks": 40, "max_dist": 20},   # 0.5.4(D): 머리 위로 쏘면 20칸쯤에서 터짐
                    "flare": {"radius": 15, "spacing": 5, "lift": 3, "seconds": 30}},
     # 공중폭발: 0.4는 조금 약한 고폭(근접 신관은 0.5)
     # 0.4.1: 근접 신관 — 쏜 곳에서 arm칸 넘게 날아간 뒤 몹이 radius칸 안에 들어오면 공중에서 터짐
@@ -1319,14 +1319,17 @@ def icon_c(sil, band_key, cal_id, kind_id, N=HD_N):
     for lay in layers:
         canvas.alpha_composite(_c_shadow(lay, R, S)); canvas.alpha_composite(lay)
     # 차분한 이름표: 반투명 판 + 왼쪽 작은 종류 색 칸 + 얇은 글자
-    y0, y1 = 24 * S, 31 * S
+    framed = kind_id == "overload" or KIND_DATA.get(kind_id, {}).get("property")
+    y0, y1 = (23.2 * S, 30.4 * S) if framed else (24 * S, 31 * S)   # 0.5.4: 테두리 있으면 이름표를 테두리 위로
     ov = Image.new("RGBA", canvas.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
     od.rectangle([0, y0, R - 1, y1], fill=(20, 20, 22, 185))
     chip = (120, 120, 124) if band_key == "base" else ((60, 60, 64) if band_key == "ap" else _desat(BAND[band_key], 0.8))
     # 0.5.2(D 12-12): 테두리가 굵어지면서 왼쪽 종류 색 칸이 가려짐 → 테두리 있는 탄은 색 칸·글자를 안쪽으로
     framed = kind_id == "overload" or KIND_DATA.get(kind_id, {}).get("property")
-    cx0 = S * (2.0 if framed else 1.0)
-    od.rectangle([cx0, y0 + S * 1.4, cx0 + S * 1.6, y1 - S * 1.4], fill=chip + (255,))
+    # 0.5.4(D 12-12: 색 칸이 아직 잘 안 보임): 색 칸을 크게(가로 3칸·세로 거의 이름표 높이), 테두리 안쪽 여유 더
+    cx0 = S * (2.3 if framed else 1.0)
+    cw = S * 3.0
+    od.rectangle([cx0, y0 + S * 0.9, cx0 + cw, y1 - S * 0.9], fill=chip + (255,))
     canvas = Image.alpha_composite(canvas, ov); d = ImageDraw.Draw(canvas)
     if kind_id == "overload":   # 0.4.0(D 12-11): 과부하(5티어) = 금색 테두리
         gw = max(3, int(S * 1.3))   # 0.5.2(D): 인벤에서 잘 보이게 굵게
@@ -1335,7 +1338,7 @@ def icon_c(sil, band_key, cal_id, kind_id, N=HD_N):
         gw = max(3, int(S * 1.3))   # 0.5.2(D): 인벤에서 잘 보이게 굵게
         d.rectangle([gw // 2, gw // 2, R - 1 - gw // 2, R - 1 - gw // 2], outline=(208, 176, 255, 255), width=gw)
     label = (CAL_TAG[cal_id] + " " + KIND_TAG[kind_id]).strip()
-    hgt, x0 = y1 - y0, cx0 + S * 2.3; bw = R - x0 - S * (1.8 if framed else 0.8)
+    hgt, x0 = y1 - y0, cx0 + cw + S * 0.6; bw = R - x0 - S * (1.8 if framed else 0.8)
     for px in range(int(hgt * 0.95), 4, -1):
         f = ImageFont.truetype(C_FONT, px); bb = d.textbbox((0, 0), label, font=f)
         if bb[2] - bb[0] <= bw and bb[3] - bb[1] <= hgt * 0.7:
