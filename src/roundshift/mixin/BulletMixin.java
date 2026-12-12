@@ -48,6 +48,10 @@ public abstract class BulletMixin {
         if (k != null && k.tracer()) isTracerAmmo = true;
         if (level.isClientSide()) return;
         ((net.minecraft.world.entity.Entity) (Object) this).getPersistentData().putString(roundshift.HitEffects.AMMO, v.toString());
+        if (k != null && k.tracer()) {
+            int col = k.raw() != null && k.raw().has("color") ? k.raw().get("color").getAsInt() : 0xFF5ABE;
+            ((net.minecraft.world.entity.Entity) (Object) this).getPersistentData().putInt(TRACE, col);
+        }
         if (k != null && k.raw() != null && k.raw().has("fuse")) {
             com.google.gson.JsonObject f = k.raw().getAsJsonObject("fuse");
             var pd = ((net.minecraft.world.entity.Entity) (Object) this).getPersistentData();
@@ -62,7 +66,35 @@ public abstract class BulletMixin {
         }
     }
 
-    private static final String FUSE_R = "roundshift_fuse_r", FUSE_ARM = "roundshift_fuse_arm";
+    private static final String FUSE_R = "roundshift_fuse_r", FUSE_ARM = "roundshift_fuse_arm", TRACE = "roundshift_trace";
+
+    /**
+     * 0.4.1(D 12-12): TaCZ 예광 궤적이 시험에서 안 보임 → 우리가 직접 빛나는 점 줄을 그림(서버 → 근처 128칸 플레이어 모두).
+     * 총알이 이번 틱에 갈 길을 따라 0.5칸마다 색 점 하나, 쏜 사람 눈앞 2칸은 빼서 화면을 안 가림
+     */
+    @Inject(method = "onBulletTick", at = @At("HEAD"), remap = false)
+    private void roundshift$trace(CallbackInfo ci) {
+        net.minecraft.world.entity.Entity self = (net.minecraft.world.entity.Entity) (Object) this;
+        if (!(self.level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
+        var pd = self.getPersistentData();
+        if (!pd.contains(TRACE)) return;
+        int col = pd.getInt(TRACE);
+        var dust = new net.minecraft.core.particles.DustParticleOptions(
+                new org.joml.Vector3f(((col >> 16) & 255) / 255f, ((col >> 8) & 255) / 255f, (col & 255) / 255f), 1.3f);
+        net.minecraft.world.phys.Vec3 p0 = self.position(), dv = self.getDeltaMovement();
+        double len = dv.length();
+        if (len < 1e-4) return;
+        net.minecraft.world.phys.Vec3 dir = dv.scale(1 / len);
+        int n = (int) Math.min(80, Math.ceil(len / 0.5));
+        for (net.minecraft.server.level.ServerPlayer pl : sl.players()) {
+            if (pl.distanceToSqr(p0) > 128 * 128) continue;
+            for (int i = 0; i < n; i++) {
+                net.minecraft.world.phys.Vec3 pt = p0.add(dir.scale(i * 0.5));
+                if (startPos != null && pt.distanceToSqr(startPos) < 4) continue;
+                sl.sendParticles(pl, dust, true, pt.x, pt.y, pt.z, 1, 0, 0, 0, 0);
+            }
+        }
+    }
     @Shadow(remap = false) private boolean explosion;
     @Shadow(remap = false) private float explosionDamage;
     @Shadow(remap = false) private float explosionRadius;

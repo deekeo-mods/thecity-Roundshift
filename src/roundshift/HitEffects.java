@@ -165,18 +165,19 @@ public final class HitEffects {
         double res = target.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
         if (res <= 0) return;
         double str = (p.has("strength") ? p.get("strength").getAsDouble() : 0.9) * Math.min(1.0, res);
-        if (target.getType().is(Tags.EntityTypes.BOSSES)) {
-            long now = target.level().getGameTime();
-            int cd = (int) Math.round((p.has("boss_cooldown") ? p.get("boss_cooldown").getAsDouble() : 1.0) * 20);
-            if (now - target.getPersistentData().getLong(PUSH_T) < cd) return;
-            target.getPersistentData().putLong(PUSH_T, now);
-            str *= p.has("boss_scale") ? p.get("boss_scale").getAsDouble() : 0.5;
-        }
+        // 0.4.1(D 12-12): 산탄 8알이 각각 밀어서 100칸 날아감 → 한 몹은 0.25초에 한 번만(보스는 boss_cooldown초), 속도는 더하지 않고 정해 줌
+        boolean boss = target.getType().is(Tags.EntityTypes.BOSSES);
+        long now = target.level().getGameTime();
+        int cd = boss ? (int) Math.round((p.has("boss_cooldown") ? p.get("boss_cooldown").getAsDouble() : 1.0) * 20) : 5;
+        if (target.getPersistentData().contains(PUSH_T) && now - target.getPersistentData().getLong(PUSH_T) < cd) return;
+        target.getPersistentData().putLong(PUSH_T, now);
+        if (boss) str *= p.has("boss_scale") ? p.get("boss_scale").getAsDouble() : 0.5;
         net.minecraft.world.phys.Vec3 d = bullet.getDeltaMovement();
         d = new net.minecraft.world.phys.Vec3(d.x, 0, d.z);
         if (d.lengthSqr() < 1e-6) return;
         d = d.normalize().scale(str);
-        target.push(d.x, Math.min(0.25, str * 0.3), d.z);
+        net.minecraft.world.phys.Vec3 v = target.getDeltaMovement();
+        target.setDeltaMovement(d.x, Math.max(v.y, Math.min(0.2, str * 0.25)), d.z);
         target.hurtMarked = true;
     }
 

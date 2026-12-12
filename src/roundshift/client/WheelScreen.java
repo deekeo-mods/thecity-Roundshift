@@ -141,6 +141,12 @@ public class WheelScreen extends Screen {
             boolean cur = s.ammo() != null && s.ammo().equals(current);
             int col = i == hover ? 0xB0E8E8E8 : (cur ? 0xA0305830 : (s.propertySlot() || onPage2 ? 0xA0302040 : 0xA0181C22));
             sector(m, cx, cy, INNER, i == hover ? OUTER + 6 : OUTER, a0, a1, col);
+            // 0.4.1(D 12-12): 지금 끼운 탄 칸은 바깥에 밝은 초록 테두리(칸 위치는 그대로)
+            boolean curHere = cur || (s.propertySlot() && !onPage2 && current != null && props.contains(current));
+            if (curHere) {
+                float r0 = (i == hover ? OUTER + 6 : OUTER) + 2;
+                sector(m, cx, cy, r0, r0 + 4, a0, a1, 0xF070E070);
+            }
         }
         RenderSystem.disableBlend();
         for (int i = 0; i < n; i++) {
@@ -154,12 +160,6 @@ public class WheelScreen extends Screen {
             }
             g.renderItem(icons.get(s.ammo()), ix, iy);
             int c = counts.getOrDefault(s.ammo(), 0);
-            if (c == 0) {   // 0.4.1(D 12-12): 가진 게 없는 탄은 칸은 그대로 두고(위치 고정) 그림만 어둡게
-                g.pose().pushPose();
-                g.pose().translate(0, 0, 300);
-                g.fill(ix, iy, ix + 16, iy + 16, 0x99000000);
-                g.pose().popPose();
-            }
             String cnt = c < 0 ? "∞" : String.valueOf(c);
             int color = c == 0 ? 0xFF909090 : (i == hover ? 0xFF202020 : 0xFFFFFFFF);
             g.drawString(this.font, cnt, ix + 8 - this.font.width(cnt) / 2, iy + 18, color, i != hover);

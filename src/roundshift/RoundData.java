@@ -398,6 +398,16 @@ public final class RoundData {
         }
     }
 
+    /** 0.4.1: 변형탄이 끼워져 있으면 그 탄을 넣고 계산한 폭발 데이터(설명칸용), 기본 탄이면 null */
+    public static com.tacz.guns.resource.pojo.data.gun.ExplosionData variantExplosion(ItemStack gun) {
+        if (variantOf(gun) == null || !(gun.getItem() instanceof IGun ig)) return null;
+        CommonGunIndex idx = TimelessAPI.getCommonGunIndex(ig.getGunId(gun)).orElse(null);
+        if (idx == null) return null;
+        var c = new com.tacz.guns.resource.modifier.AttachmentCacheProperty();
+        c.eval(gun, idx.getGunData());
+        return c.getCache("explosion") instanceof com.tacz.guns.resource.pojo.data.gun.ExplosionData x ? x : null;
+    }
+
     /** 휠에 보여 줄 수치 {피해, 방어 무시, 관통, 헤드샷, 펠릿 수, 폭발 피해(-1 = 안 터짐), 폭발 반경}. 못 구하면 null */
     public static double[] preview(ItemStack gun, ResourceLocation ammo) {
         try {

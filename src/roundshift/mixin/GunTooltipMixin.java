@@ -62,4 +62,17 @@ public abstract class GunTooltipMixin {
         int o = b.getBulletAmount();
         try { return RoundData.bulletAmount(gun, o); } catch (RuntimeException e) { return o; }
     }
+
+    /** 0.4.1(D 12-12): 설명칸 "피해 6 + 40 폭발" — TaCZ는 총 데이터의 폭발만 봄 → 변형탄 폭발(공중폭발·폭발탄 등)로 바꿔 보여 줌 */
+    @Redirect(method = "getText", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/resource/pojo/data/gun/BulletData;getExplosionData()Lcom/tacz/guns/resource/pojo/data/gun/ExplosionData;"), remap = false)
+    private com.tacz.guns.resource.pojo.data.gun.ExplosionData roundshift$explosion(BulletData b) {
+        var o = b.getExplosionData();
+        try { var x = RoundData.variantExplosion(gun); return x != null ? x : o; } catch (RuntimeException e) { return o; }
+    }
+
+    @Redirect(method = "getText", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/util/AttachmentDataUtils;isExplodeEnabled(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;)Z"), remap = false)
+    private boolean roundshift$explodeOn(ItemStack s, GunData d) {
+        boolean o = AttachmentDataUtils.isExplodeEnabled(s, d);
+        try { var x = RoundData.variantExplosion(gun); return x != null ? x.isExplode() : o; } catch (RuntimeException e) { return o; }
+    }
 }
