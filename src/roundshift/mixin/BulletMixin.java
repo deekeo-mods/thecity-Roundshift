@@ -80,17 +80,17 @@ public abstract class BulletMixin {
         if (!pd.contains(TRACE)) return;
         int col = pd.getInt(TRACE);
         var dust = new net.minecraft.core.particles.DustParticleOptions(
-                new org.joml.Vector3f(((col >> 16) & 255) / 255f, ((col >> 8) & 255) / 255f, (col & 255) / 255f), 1.3f);
+                new org.joml.Vector3f(((col >> 16) & 255) / 255f, ((col >> 8) & 255) / 255f, (col & 255) / 255f), 0.6f);
         net.minecraft.world.phys.Vec3 p0 = self.position(), dv = self.getDeltaMovement();
         double len = dv.length();
         if (len < 1e-4) return;
         net.minecraft.world.phys.Vec3 dir = dv.scale(1 / len);
-        int n = (int) Math.min(80, Math.ceil(len / 0.5));
+        int n = (int) Math.min(40, Math.ceil(len / 1.2));
         for (net.minecraft.server.level.ServerPlayer pl : sl.players()) {
             if (pl.distanceToSqr(p0) > 128 * 128) continue;
             for (int i = 0; i < n; i++) {
-                net.minecraft.world.phys.Vec3 pt = p0.add(dir.scale(i * 0.5));
-                if (startPos != null && pt.distanceToSqr(startPos) < 4) continue;
+                net.minecraft.world.phys.Vec3 pt = p0.add(dir.scale(i * 1.2));
+                if (startPos != null && pt.distanceToSqr(startPos) < 36) continue;   // 0.4.3(D: 눈에 거슬림): 쏜 곳 6칸은 비움, 점 작게·듬성듬성
                 sl.sendParticles(pl, dust, true, pt.x, pt.y, pt.z, 1, 0, 0, 0, 0);
             }
         }
