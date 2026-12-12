@@ -15,5 +15,6 @@
     "ammo_speed": {
       "multiplier": 1.1
     }
-  }
+  },
+  "color": 3960520
 }

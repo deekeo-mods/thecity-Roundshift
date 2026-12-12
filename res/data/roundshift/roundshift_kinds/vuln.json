@@ -8,5 +8,6 @@
   "vulnerable": {
     "bonus": 0.3,
     "seconds": 20
-  }
+  },
+  "color": 7897640
 }

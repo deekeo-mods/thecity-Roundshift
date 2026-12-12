@@ -25,7 +25,8 @@
     "AmmoRendererMixin",
     "AmmoSlotTextureMixin",
     "WorkbenchHideMixin",
-    "WorkbenchSortMixin"
+    "WorkbenchSortMixin",
+    "GunHudMixin"
   ],
   "injectors": {
     "defaultRequire": 0

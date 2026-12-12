@@ -28,7 +28,7 @@ import java.util.Map;
 @Mod(Roundshift.ID)
 public final class Roundshift {
     public static final String ID = "roundshift";
-    public static final String VERSION = "0.3.8";
+    public static final String VERSION = "0.4.1";
     public static final Logger LOG = LogUtils.getLogger();
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
@@ -51,6 +51,7 @@ public final class Roundshift {
         TABS.register(modBus);
         RoundData.init(modBus);
         HitEffects.init();
+        CheckCommand.init();
         AreaZones.init();
         Unlocks.init();
         RoundConfig.noise(); // 설정 파일 만들기·읽기

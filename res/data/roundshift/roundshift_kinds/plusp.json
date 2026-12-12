@@ -7,5 +7,6 @@
       "multiplier": 1.1
     }
   },
-  "shot_noise": "explode"
+  "shot_noise": "explode",
+  "color": 16439130
 }

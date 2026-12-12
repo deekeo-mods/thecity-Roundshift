@@ -17,5 +17,6 @@
     "type": "smoke",
     "radius": 6,
     "seconds": 20
-  }
+  },
+  "color": 7566200
 }

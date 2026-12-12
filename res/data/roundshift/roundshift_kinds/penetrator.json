@@ -7,5 +7,6 @@
       "addend": 3
     }
   },
-  "pierce_falloff": 1.0
+  "pierce_falloff": 1.0,
+  "color": 3947680
 }

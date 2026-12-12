@@ -18,5 +18,6 @@
     "bind_seconds": 7,
     "immune_seconds": 3,
     "miniboss_seconds": 2
-  }
+  },
+  "color": 2009760
 }

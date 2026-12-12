@@ -6,7 +6,7 @@ import json, os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-MOD_VERSION = "0.4.0"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
+MOD_VERSION = "0.4.1"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
 A = os.path.join(ROOT, "res", "assets", "roundshift")
 D = os.path.join(ROOT, "res", "data", "roundshift")
 
@@ -359,14 +359,16 @@ KIND_DATA = {
     "match":      {"modifiers": {"head_shot": {"multiplier": 1.5}, "armor_ignore": {"addend": 0.15}, "inaccuracy": {"multiplier": 0.6},
                                  "aim_inaccuracy": {"multiplier": 0.5}, "ammo_speed": {"multiplier": 1.1}}},
     # 하드캐스트: 크게 밀쳐냄 + 관통 조금(보스 밀기·1초 제한은 0.5)
-    "hardcast":   {"modifiers": {"damage": {"multiplier": 1.05}, "knockback": {"addend": 1.5}, "pierce": {"addend": 1}}},
+    # 0.4.1(D 12-12): 철골램 등 넉백 저항 있는 몹도 밀림(push), 보스는 반만·1초에 한 번
+    "hardcast":   {"modifiers": {"damage": {"multiplier": 1.05}, "knockback": {"addend": 1.5}, "pierce": {"addend": 1}},
+                   "push": {"strength": 0.9, "boss_scale": 0.5, "boss_cooldown": 1.0}},
     "light":      {"modifiers": {"damage": {"multiplier": 0.9}, "recoil": {"pitch": {"multiplier": 0.5}, "yaw": {"multiplier": 0.5}}}},
     "penetrator": {"modifiers": {"damage": {"multiplier": 0.85}, "pierce": {"addend": 3}}, "pierce_falloff": 1.0},
     "stacking":   {"modifiers": {"damage": {"multiplier": 0.95}}, "stack": {"per_hit": 0.1, "max": 0.5, "reset_seconds": 1}},
     "swift":      {"modifiers": {}, "kill_speed": {"seconds": 2, "amplifier": 1}},
     "tracer":     {"modifiers": {}, "tracer": True, "effects": [{"id": "minecraft:glowing", "seconds": 2}]},
-    "snake":      {"modifiers": {"damage": {"multiplier": 0.25}, "inaccuracy": {"multiplier": 3.0}, "aim_inaccuracy": {"multiplier": 6.0}}, "bullet_amount": 6},
-    "slug":       {"modifiers": {"damage": {"multiplier": 5.0}, "inaccuracy": {"multiplier": 0.3}, "aim_inaccuracy": {"multiplier": 0.2}}, "bullet_amount": 1},
+    "snake":      {"modifiers": {"damage": {"multiplier": 1.2}, "inaccuracy": {"multiplier": 3.0}, "aim_inaccuracy": {"multiplier": 6.0}}, "bullet_amount": 6},
+    "slug":       {"modifiers": {"damage": {"multiplier": 1.15}, "inaccuracy": {"multiplier": 0.3}, "aim_inaccuracy": {"multiplier": 0.2}}, "bullet_amount": 1},
     "flechette":  {"modifiers": {"damage": {"multiplier": 0.8}, "armor_ignore": {"addend": 0.3}, "pierce": {"addend": 1}}},
     "he":         {"modifiers": {"damage": {"multiplier": 1.2}, "explosion": {"explode": True}}},
     # 다목적(Raufoss식): 뚫고 + 불 + 작은 폭발
@@ -374,7 +376,11 @@ KIND_DATA = {
                                  "explosion": {"explode": True, "radius": {"function": "y = 1.2"}, "damage": {"function": "y = 4"}}},
                    "fire_seconds": 4, "pierce_falloff": 0.7},
     # 폭발(.500·12게이지 FRAG-12·AE 클러스터): 맞은 곳 작은 폭발, 산탄은 한 발
+    # 0.4.1(D 12-12): 산탄(12게이지·AE 클러스터)은 직격 약하게(×0.15) · 폭발 35
     "explosive":  {"modifiers": {"damage": {"multiplier": 1.0}, "explosion": {"explode": True, "radius": {"function": "y = 1.5"}, "damage": {"function": "y = 6"}}},
+                   "caliber_modifiers": {c: {"damage": {"multiplier": 0.15},
+                                             "explosion": {"explode": True, "radius": {"function": "y = 2"}, "damage": {"function": "y = 35"}}}
+                                         for c in ("12g", "aa_cluster")},
                    "bullet_amount": 1},
     "tear_gas":   {"modifiers": {"damage": {"multiplier": 0.1}, "explosion": {"explode": False}},
                    "effects": [{"id": "minecraft:slowness", "seconds": 3, "amplifier": 1}, {"id": "minecraft:blindness", "seconds": 3}, {"id": "minecraft:weakness", "seconds": 3}],
@@ -389,7 +395,9 @@ KIND_DATA = {
                    "effects": [{"id": "minecraft:glowing", "seconds": 30}],
                    "area": {"type": "burst", "radius": 16, "seconds": 30}},
     # 공중폭발: 0.4는 조금 약한 고폭(근접 신관은 0.5)
-    "airburst":   {"modifiers": {"damage": {"multiplier": 0.9}, "explosion": {"explode": True, "radius": {"multiplier": 1.2}, "damage": {"multiplier": 0.8}}}},
+    # 0.4.1: 근접 신관 — 쏜 곳에서 arm칸 넘게 날아간 뒤 몹이 radius칸 안에 들어오면 공중에서 터짐
+    "airburst":   {"modifiers": {"damage": {"multiplier": 0.9}, "explosion": {"explode": True, "radius": {"multiplier": 1.2}, "damage": {"multiplier": 0.8}}},
+                   "fuse": {"radius": 2.5, "arm": 4}},
     "overload":   {"modifiers": {"damage": {"multiplier": 1.6}, "armor_ignore": {"addend": 0.2}, "pierce": {"addend": 2}, "ammo_speed": {"multiplier": 1.3},
                                  "recoil": {"pitch": {"multiplier": 2.0}, "yaw": {"multiplier": 2.0}}}, "shot_noise": "explode", "pierce_falloff": 0.85},
     "bleed":      {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
@@ -1329,7 +1337,10 @@ def main():
         ko[k] = k_
     used = {k for c in CALIBERS for k in c[6]}
     for k in used:
-        w(os.path.join(D, "roundshift_kinds", f"{k}.json"), KIND_DATA[k])
+        kd = dict(KIND_DATA[k])
+        r_, g_, b_ = BAND[KINDS[k][2]]
+        kd["color"] = (r_ << 16) | (g_ << 8) | b_   # 0.4.1: 오른쪽 아래 탄 표시(HUD) 글자 색
+        w(os.path.join(D, "roundshift_kinds", f"{k}.json"), kd)
     en["tooltip.roundshift.caliber"] = "Caliber: %s"
     ko["tooltip.roundshift.caliber"] = "구경: %s"
     en["tooltip.roundshift.kind"] = "Type: %s"

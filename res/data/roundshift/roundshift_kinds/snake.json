@@ -1,7 +1,7 @@
 {
   "modifiers": {
     "damage": {
-      "multiplier": 0.25
+      "multiplier": 1.2
     },
     "inaccuracy": {
       "multiplier": 3.0
@@ -10,5 +10,6 @@
       "multiplier": 6.0
     }
   },
-  "bullet_amount": 6
+  "bullet_amount": 6,
+  "color": 4631110
 }

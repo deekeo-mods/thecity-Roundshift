@@ -417,7 +417,10 @@ public final class RoundData {
             double hs = c.getCache("head_shot") instanceof Number n ? n.doubleValue() : 1;
             double ed = -1, er = 0;
             if (c.getCache("explosion") instanceof com.tacz.guns.resource.pojo.data.gun.ExplosionData x && x.isExplode()) { ed = x.getDamage(); er = x.getRadius(); }
-            return new double[]{dmg, Math.max(0, Math.min(1, ai)), pi, hs, bulletAmount(copy, idx.getBulletData().getBulletAmount()), ed, er};
+            // 0.4.1(D 12-12): TaCZ 총 피해 값은 "한 번 쏠 때 전체" → 펠릿이 여러 개면 나눠서 한 알 피해로(설명칸 5.25 ×8과 같게)
+            int pel = Math.max(1, bulletAmount(copy, idx.getBulletData().getBulletAmount()));
+            if (dmg > 0 && pel > 1) dmg /= pel;
+            return new double[]{dmg, Math.max(0, Math.min(1, ai)), pi, hs, pel, ed, er};
         } catch (RuntimeException e) {
             return null;
         }

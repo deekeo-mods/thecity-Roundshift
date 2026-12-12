@@ -13,5 +13,36 @@
       }
     }
   },
-  "bullet_amount": 1
+  "caliber_modifiers": {
+    "12g": {
+      "damage": {
+        "multiplier": 0.15
+      },
+      "explosion": {
+        "explode": true,
+        "radius": {
+          "function": "y = 2"
+        },
+        "damage": {
+          "function": "y = 35"
+        }
+      }
+    },
+    "aa_cluster": {
+      "damage": {
+        "multiplier": 0.15
+      },
+      "explosion": {
+        "explode": true,
+        "radius": {
+          "function": "y = 2"
+        },
+        "damage": {
+          "function": "y = 35"
+        }
+      }
+    }
+  },
+  "bullet_amount": 1,
+  "color": 14435860
 }

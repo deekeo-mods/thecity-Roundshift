@@ -9,5 +9,11 @@
     "pierce": {
       "addend": 1
     }
-  }
+  },
+  "push": {
+    "strength": 0.9,
+    "boss_scale": 0.5,
+    "boss_cooldown": 1.0
+  },
+  "color": 6250340
 }

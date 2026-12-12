@@ -12,5 +12,6 @@
     "radius": 1,
     "seconds": 30,
     "lure_radius": 48
-  }
+  },
+  "color": 7884845
 }

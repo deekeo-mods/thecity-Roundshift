@@ -3,5 +3,6 @@
   "kill_speed": {
     "seconds": 2,
     "amplifier": 1
-  }
+  },
+  "color": 11200090
 }

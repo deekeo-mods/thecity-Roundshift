@@ -12,5 +12,10 @@
         "multiplier": 0.8
       }
     }
-  }
+  },
+  "fuse": {
+    "radius": 2.5,
+    "arm": 4
+  },
+  "color": 6594780
 }

@@ -17,5 +17,6 @@
     "type": "burst",
     "radius": 16,
     "seconds": 30
-  }
+  },
+  "color": 16773270
 }

@@ -75,6 +75,10 @@ public final class HitEffects {
         if (k.fireTicks() > 0 && !target.fireImmune() && target.isAlive()) {
             target.setRemainingFireTicks(Math.max(target.getRemainingFireTicks(), k.fireTicks()));
         }
+        if (k.raw() != null && k.raw().has("push")) {
+            try { push(target, e.getSource().getDirectEntity(), k.raw().getAsJsonObject("push")); }
+            catch (RuntimeException ex) { Roundshift.LOG.warn("[roundshift] 하드캐스트 밀기 실패: {}", ex.toString()); }
+        }
         if (k.effects().isEmpty()) return;
         if (target.getType().is(Tags.EntityTypes.BOSSES)) return;
         for (RoundData.Eff f : k.effects()) {
@@ -151,4 +155,30 @@ public final class HitEffects {
         if (id == null) return null;
         return BuiltInRegistries.MOB_EFFECT.getHolder(id).map(r -> (Holder<MobEffect>) r).orElse(null);
     }
+
+    /**
+     * 0.4.1(D 12-12) 하드캐스트: TaCZ 넉백은 넉백 저항(철골램 100%)에 막힘 → 저항만큼 따로 밀어 줌.
+     * 보통 좀비(저항 0)는 TaCZ 넉백 그대로, 철골램은 strength만큼. 보스는 boss_scale배 + boss_cooldown초에 한 번
+     */
+    private static void push(LivingEntity target, Entity bullet, com.google.gson.JsonObject p) {
+        if (bullet == null || !target.isAlive()) return;
+        double res = target.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+        if (res <= 0) return;
+        double str = (p.has("strength") ? p.get("strength").getAsDouble() : 0.9) * Math.min(1.0, res);
+        if (target.getType().is(Tags.EntityTypes.BOSSES)) {
+            long now = target.level().getGameTime();
+            int cd = (int) Math.round((p.has("boss_cooldown") ? p.get("boss_cooldown").getAsDouble() : 1.0) * 20);
+            if (now - target.getPersistentData().getLong(PUSH_T) < cd) return;
+            target.getPersistentData().putLong(PUSH_T, now);
+            str *= p.has("boss_scale") ? p.get("boss_scale").getAsDouble() : 0.5;
+        }
+        net.minecraft.world.phys.Vec3 d = bullet.getDeltaMovement();
+        d = new net.minecraft.world.phys.Vec3(d.x, 0, d.z);
+        if (d.lengthSqr() < 1e-6) return;
+        d = d.normalize().scale(str);
+        target.push(d.x, Math.min(0.25, str * 0.3), d.z);
+        target.hurtMarked = true;
+    }
+
+    private static final String PUSH_T = "roundshift_push_t";
 }

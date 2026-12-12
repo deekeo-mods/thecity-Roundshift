@@ -22,5 +22,6 @@
     }
   },
   "shot_noise": "explode",
-  "pierce_falloff": 0.85
+  "pierce_falloff": 0.85,
+  "color": 16757760
 }

@@ -27,5 +27,6 @@
       }
     }
   },
-  "pierce_falloff": 0.7
+  "pierce_falloff": 0.7,
+  "color": 2631724
 }

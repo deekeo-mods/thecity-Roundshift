@@ -27,5 +27,6 @@
     "radius": 4.5,
     "seconds": 12,
     "players": true
-  }
+  },
+  "color": 3980860
 }

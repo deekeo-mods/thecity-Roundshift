@@ -154,6 +154,12 @@ public class WheelScreen extends Screen {
             }
             g.renderItem(icons.get(s.ammo()), ix, iy);
             int c = counts.getOrDefault(s.ammo(), 0);
+            if (c == 0) {   // 0.4.1(D 12-12): 가진 게 없는 탄은 칸은 그대로 두고(위치 고정) 그림만 어둡게
+                g.pose().pushPose();
+                g.pose().translate(0, 0, 300);
+                g.fill(ix, iy, ix + 16, iy + 16, 0x99000000);
+                g.pose().popPose();
+            }
             String cnt = c < 0 ? "∞" : String.valueOf(c);
             int color = c == 0 ? 0xFF909090 : (i == hover ? 0xFF202020 : 0xFFFFFFFF);
             g.drawString(this.font, cnt, ix + 8 - this.font.width(cnt) / 2, iy + 18, color, i != hover);
