@@ -99,12 +99,25 @@ public abstract class BulletMixin {
         var pd = self.getPersistentData();
         if (!pd.contains(FUSE_R)) return;
         float r = pd.getFloat(FUSE_R), arm = pd.getFloat(FUSE_ARM);
-        net.minecraft.world.phys.Vec3 pos = self.position();
-        if (startPos != null && pos.distanceToSqr(startPos) < arm * arm) return;
+        net.minecraft.world.phys.Vec3 p0 = self.position();
+        if (startPos != null && p0.distanceToSqr(startPos) < arm * arm) return;
         net.minecraft.world.entity.Entity owner = ((Projectile) (Object) this).getOwner();
-        var near = self.level().getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(r),
-                e -> e.isAlive() && e != owner && !(e instanceof Player) && !e.isSpectator() && e.distanceToSqr(pos) <= (r + e.getBbWidth()) * (r + e.getBbWidth()));
-        if (near.isEmpty()) return;
+        // 0.5.5(D 12-12: 감지가 1칸 정도) — 총알이 한 틱에 여러 칸 움직여서 그 사이 몹을 건너뛰었음 → 이번 틱에 갈 길 전체(선분)에서 r칸 안을 찾음
+        net.minecraft.world.phys.Vec3 p1 = p0.add(self.getDeltaMovement());
+        net.minecraft.world.phys.Vec3 seg = p1.subtract(p0);
+        double sl2 = Math.max(1e-6, seg.lengthSqr());
+        net.minecraft.world.phys.Vec3 best = null;
+        double bestT = 2;
+        for (LivingEntity e : self.level().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(p0, p1).inflate(r + 1),
+                x -> x.isAlive() && x != owner && !(x instanceof Player) && !x.isSpectator())) {
+            net.minecraft.world.phys.Vec3 c = e.getBoundingBox().getCenter();
+            double t = Math.max(0, Math.min(1, c.subtract(p0).dot(seg) / sl2));
+            net.minecraft.world.phys.Vec3 q = p0.add(seg.scale(t));
+            double reach = r + e.getBbWidth() * 0.5;
+            if (q.distanceToSqr(c) <= reach * reach && t < bestT) { bestT = t; best = q; }
+        }
+        if (best == null) return;
+        net.minecraft.world.phys.Vec3 pos = best;
         try {
             com.tacz.guns.util.ExplodeUtil.createExplosion(self, owner, explosionDamage, explosionRadius, explosionKnockback, explosionDestroyBlock, pos);
         } catch (RuntimeException e) {

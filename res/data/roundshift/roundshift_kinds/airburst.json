@@ -14,7 +14,7 @@
     }
   },
   "fuse": {
-    "radius": 2.5,
+    "radius": 3,
     "arm": 4
   },
   "color": 6594780

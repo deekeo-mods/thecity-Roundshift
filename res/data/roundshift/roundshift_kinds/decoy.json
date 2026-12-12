@@ -1,7 +1,7 @@
 {
   "modifiers": {
     "damage": {
-      "multiplier": 0.05
+      "function": "y = 1"
     },
     "explosion": {
       "explode": false

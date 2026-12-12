@@ -6,7 +6,7 @@ import json, os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-MOD_VERSION = "0.5.4"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
+MOD_VERSION = "0.5.5"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
 A = os.path.join(ROOT, "res", "assets", "roundshift")
 D = os.path.join(ROOT, "res", "data", "roundshift")
 
@@ -401,24 +401,24 @@ KIND_DATA = {
                                              "explosion": {"explode": True, "radius": {"function": "y = 2"}, "damage": {"function": "y = 35"}}}
                                          for c in ("12g", "aa_cluster")},
                    "bullet_amount": 1},
-    "tear_gas":   {"modifiers": {"damage": {"multiplier": 0.1}, "explosion": {"explode": False}},
+    "tear_gas":   {"modifiers": {"damage": {"function": "y = 1"}, "explosion": {"explode": False}},
                    "effects": [{"id": "minecraft:slowness", "seconds": 3, "amplifier": 1}, {"id": "minecraft:blindness", "seconds": 3}, {"id": "minecraft:weakness", "seconds": 3}],
                    "area": {"type": "cloud", "radius": 4.5, "seconds": 12, "players": True}},
-    "smoke":      {"modifiers": {"damage": {"multiplier": 0.1}, "explosion": {"explode": False}},
+    "smoke":      {"modifiers": {"damage": {"function": "y = 1"}, "explosion": {"explode": False}},
                    "effects": [{"id": "minecraft:blindness", "seconds": 2}],
                    "area": {"type": "smoke", "radius": 6, "seconds": 20}},
-    "decoy":      {"modifiers": {"damage": {"multiplier": 0.05}, "explosion": {"explode": False}},
+    "decoy":      {"modifiers": {"damage": {"function": "y = 1"}, "explosion": {"explode": False}},
                    "area": {"type": "lure", "radius": 1, "seconds": 30, "lure_radius": 48}},
     # 조명: 0.4는 떨어진 곳 둘레 몹 발광(하늘에 뜨는 빛은 0.5)
-    # 0.5.1(D 12-12): 발광 뺌 · 피해 아주 약하게 · 하늘로 쏘면 꼭대기에서 터짐(air_fuse) · 빛 = 터진 곳 아래 땅을 반경 15칸, 5칸 간격으로 밝힘
-    "flare":      {"modifiers": {"damage": {"multiplier": 0.02}, "explosion": {"explode": False}},
+    # 0.5.5(D 12-12): 최루·연막·유인·조명 직격 = 1 고정 · 0.5.1: 발광 뺌 · 하늘로 쏘면 꼭대기에서 터짐(air_fuse) · 빛 = 터진 곳 아래 땅을 반경 15칸, 5칸 간격으로 밝힘
+    "flare":      {"modifiers": {"damage": {"function": "y = 1"}, "explosion": {"explode": False}},
                    "area": {"type": "burst", "radius": 4, "seconds": 30},
-                   "air_fuse": {"arm_ticks": 3, "max_ticks": 40, "max_dist": 20},   # 0.5.4(D): 머리 위로 쏘면 20칸쯤에서 터짐
+                   "air_fuse": {"arm_ticks": 3, "max_ticks": 40, "max_dist": 15},   # 0.5.5(D 12-12): 머리 위로 쏘면 15칸쯤에서 터짐
                    "flare": {"radius": 15, "spacing": 5, "lift": 3, "seconds": 30}},
     # 공중폭발: 0.4는 조금 약한 고폭(근접 신관은 0.5)
     # 0.4.1: 근접 신관 — 쏜 곳에서 arm칸 넘게 날아간 뒤 몹이 radius칸 안에 들어오면 공중에서 터짐
     "airburst":   {"modifiers": {"damage": {"multiplier": 0.9}, "explosion": {"explode": True, "radius": {"multiplier": 1.2}, "damage": {"multiplier": 0.8}}},
-                   "fuse": {"radius": 2.5, "arm": 4}},
+                   "fuse": {"radius": 3, "arm": 4}},   # 0.5.5(D): 감지 3칸
     "overload":   {"modifiers": {"damage": {"multiplier": 1.6}, "armor_ignore": {"addend": 0.2}, "pierce": {"addend": 2}, "ammo_speed": {"multiplier": 1.3},
                                  "recoil": {"pitch": {"multiplier": 2.0}, "yaw": {"multiplier": 2.0}}}, "shot_noise": "explode", "pierce_falloff": 0.85},
     # 0.5.0: 자체 효과. dot.per_tick = 효과가 한 번 돌 때 단계마다 피해(총알 피해와 상관없는 고정값)

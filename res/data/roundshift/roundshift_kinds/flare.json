@@ -1,7 +1,7 @@
 {
   "modifiers": {
     "damage": {
-      "multiplier": 0.02
+      "function": "y = 1"
     },
     "explosion": {
       "explode": false
@@ -15,7 +15,7 @@
   "air_fuse": {
     "arm_ticks": 3,
     "max_ticks": 40,
-    "max_dist": 20
+    "max_dist": 15
   },
   "flare": {
     "radius": 15,
