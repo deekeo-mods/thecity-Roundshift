@@ -1,0 +1,16 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 0.9
+    },
+    "head_shot": {
+      "multiplier": 0.85
+    }
+  },
+  "homing": {
+    "cone": 10,
+    "turn": 3.0,
+    "range": 64
+  },
+  "color": 9877975
+}

@@ -32,7 +32,6 @@ import net.minecraft.world.level.Level;
 /** 쏠 때 총알 엔티티에 변형탄 id를 적어 둠(맞았을 때 효과·관통 감쇠용, HitEffects) */
 @Mixin(value = EntityKineticBullet.class, remap = false)
 public abstract class BulletMixin {
-    @Shadow(remap = false) private boolean isTracerAmmo;
 
     @Inject(method = "<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;ZLcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/pojo/data/gun/BulletData;)V",
             at = @At("RETURN"), remap = false)
@@ -43,16 +42,17 @@ public abstract class BulletMixin {
         ResourceLocation v = RoundData.variantOf(gun);
         if (v == null) return;
         roundshift.RoundData.Kind k = RoundData.kindOf(v);
-        // 0.4.0(D 12-11): 예광탄 = TaCZ 예광 궤적 켜기(이 값은 생성 패킷으로 클라이언트에 감 → 궤적 색은 총 데이터 tracer 색)
-        // 0.4.1: 클라이언트에서 만들어지는 경우도 있어서 양쪽에서 켬(+ 아래 isTracerAmmo 보충)
-        if (k != null && k.tracer()) isTracerAmmo = true;
         // 0.5.1: 종류 데이터 explode:false = 이 총알은 안 터짐(TaCZ 수치로는 못 끔)
         if (RoundData.noExplode(v)) explosion = false;
         if (level.isClientSide()) return;
         ((net.minecraft.world.entity.Entity) (Object) this).getPersistentData().putString(roundshift.HitEffects.AMMO, v.toString());
-        if (k != null && k.tracer()) {
-            int col = k.raw() != null && k.raw().has("color") ? k.raw().get("color").getAsInt() : 0xFF5ABE;
-            ((net.minecraft.world.entity.Entity) (Object) this).getPersistentData().putInt(TRACE, col);
+        // 0.6.0 스마트탄: 유도 수치를 총알에 적어 둠(서버). 손님 쪽은 쏜 사람이 든 총으로 알아냄(roundshift$resolveHoming)
+        if (k != null && k.raw() != null && k.raw().has("homing")) {
+            com.google.gson.JsonObject h = k.raw().getAsJsonObject("homing");
+            var pd = ((net.minecraft.world.entity.Entity) (Object) this).getPersistentData();
+            pd.putFloat(HOME_CONE, h.has("cone") ? h.get("cone").getAsFloat() : 10f);
+            pd.putFloat(HOME_TURN, h.has("turn") ? h.get("turn").getAsFloat() : 3f);
+            pd.putFloat(HOME_RANGE, h.has("range") ? h.get("range").getAsFloat() : 64f);
         }
         if (k != null && k.raw() != null && k.raw().has("fuse")) {
             com.google.gson.JsonObject f = k.raw().getAsJsonObject("fuse");
@@ -76,10 +76,70 @@ public abstract class BulletMixin {
         }
     }
 
-    private static final String FUSE_R = "roundshift_fuse_r", FUSE_ARM = "roundshift_fuse_arm", TRACE = "roundshift_trace",
+    private static final String FUSE_R = "roundshift_fuse_r", FUSE_ARM = "roundshift_fuse_arm",
+            HOME_CONE = "roundshift_home_cone", HOME_TURN = "roundshift_home_turn", HOME_RANGE = "roundshift_home_range",
             AIR_ARM = "roundshift_air_arm", AIR_MAX = "roundshift_air_max", AIR_DIST = "roundshift_air_dist";
 
-    // 0.5.1(D 12-12): 서버 점 줄 예광은 없앰 → 클라이언트가 레이저 줄로 그림(client/TracerRender)
+    // 0.6.0(D 12-13): 예광 없앰(점 줄·레이저 모두) → 스마트탄 유도
+
+    @org.spongepowered.asm.mixin.Unique private int roundshift$home = -1;   // -1 모름, 0 아님, 1 스마트탄
+    @org.spongepowered.asm.mixin.Unique private float roundshift$cone, roundshift$turn, roundshift$range;
+
+    /** 서버 = 총알에 적은 값, 손님 = 쏜 사람이 지금 든 총의 탄 종류(총알 생성 패킷엔 우리 값이 안 감) */
+    @org.spongepowered.asm.mixin.Unique
+    private void roundshift$resolveHoming(net.minecraft.world.entity.Entity self) {
+        roundshift$home = 0;
+        com.google.gson.JsonObject h = null;
+        if (!self.level().isClientSide()) {
+            var pd = self.getPersistentData();
+            if (pd.contains(HOME_CONE)) { roundshift$cone = pd.getFloat(HOME_CONE); roundshift$turn = pd.getFloat(HOME_TURN); roundshift$range = pd.getFloat(HOME_RANGE); roundshift$home = 1; }
+            return;
+        }
+        if (self.tickCount > 3 || !(((Projectile) (Object) this).getOwner() instanceof Player p)) return;
+        roundshift.RoundData.Kind k = RoundData.kindOf(RoundData.variantOf(p.getMainHandItem()));
+        if (k == null || k.raw() == null || !k.raw().has("homing")) return;
+        h = k.raw().getAsJsonObject("homing");
+        roundshift$cone = h.has("cone") ? h.get("cone").getAsFloat() : 10f;
+        roundshift$turn = h.has("turn") ? h.get("turn").getAsFloat() : 3f;
+        roundshift$range = h.has("range") ? h.get("range").getAsFloat() : 64f;
+        roundshift$home = 1;
+    }
+
+    /**
+     * 0.6.0(D 12-13) 스마트탄: 매 틱 앞쪽 원뿔(cone°) 안, range칸 안에서 가장 가까운 몹(쏜 사람·플레이어 빼고, 벽 뒤 빼고)의 눈 높이 쪽으로
+     * 한 틱에 turn°까지 휨(속력은 그대로). 총구에서 바로 시작. 서버와 손님이 같은 계산을 해서 화면 총알과 실제 궤적이 같이 휨
+     */
+    @Inject(method = "onBulletTick", at = @At("HEAD"), remap = false)
+    private void roundshift$homing(CallbackInfo ci) {
+        net.minecraft.world.entity.Entity self = (net.minecraft.world.entity.Entity) (Object) this;
+        if (roundshift$home < 0) roundshift$resolveHoming(self);
+        if (roundshift$home != 1) return;
+        net.minecraft.world.phys.Vec3 v = self.getDeltaMovement();
+        double sp = v.length();
+        if (sp < 1e-3) return;
+        net.minecraft.world.phys.Vec3 dir = v.scale(1 / sp), p = self.position();
+        double cos = Math.cos(Math.toRadians(roundshift$cone)), range = roundshift$range;
+        net.minecraft.world.entity.Entity owner = ((Projectile) (Object) this).getOwner();
+        var box = new net.minecraft.world.phys.AABB(p, p.add(dir.scale(range))).inflate(range * Math.tan(Math.toRadians(roundshift$cone)) + 2);
+        net.minecraft.world.phys.Vec3 best = null;
+        double bd = Double.MAX_VALUE;
+        for (LivingEntity e : self.level().getEntitiesOfClass(LivingEntity.class, box,
+                x -> x.isAlive() && x != owner && !(x instanceof Player) && !x.isSpectator())) {
+            net.minecraft.world.phys.Vec3 eye = e.getEyePosition();
+            net.minecraft.world.phys.Vec3 to = eye.subtract(p);
+            double d = to.length();
+            if (d < 0.5 || d > range || d >= bd || to.scale(1 / d).dot(dir) < cos) continue;
+            var hit = self.level().clip(new net.minecraft.world.level.ClipContext(p, eye, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE, self));
+            if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) continue;
+            bd = d; best = eye;
+        }
+        if (best == null) return;
+        net.minecraft.world.phys.Vec3 want = best.subtract(p).normalize();
+        double ang = Math.acos(Math.max(-1, Math.min(1, dir.dot(want)))), max = Math.toRadians(roundshift$turn);
+        net.minecraft.world.phys.Vec3 nd = ang <= max ? want : dir.scale(1 - max / ang).add(want.scale(max / ang)).normalize();
+        self.setDeltaMovement(nd.scale(sp));
+    }
 
     @Shadow(remap = false) private boolean explosion;
     @Shadow(remap = false) private float explosionDamage;
@@ -145,14 +205,4 @@ public abstract class BulletMixin {
         ci.cancel();
     }
 
-    /** 0.4.1: 예광 보충 — 클라이언트에서 총알을 쏜 플레이어가 예광탄을 끼운 총을 들고 있으면 궤적을 그림(서버 값이 안 왔을 때 대비) */
-    @Inject(method = "isTracerAmmo", at = @At("RETURN"), cancellable = true, remap = false)
-    private void roundshift$tracerClient(CallbackInfoReturnable<Boolean> cir) {
-        if (cir.getReturnValueZ()) return;
-        net.minecraft.world.entity.Entity self = (net.minecraft.world.entity.Entity) (Object) this;
-        if (!self.level().isClientSide() || self.tickCount > 200) return;
-        if (!(((Projectile) (Object) this).getOwner() instanceof Player p)) return;
-        roundshift.RoundData.Kind k = RoundData.kindOf(RoundData.variantOf(p.getMainHandItem()));
-        if (k != null && k.tracer()) cir.setReturnValue(true);
-    }
 }

@@ -1,0 +1,15 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 1.2
+    },
+    "inaccuracy": {
+      "addend": 0.8
+    },
+    "aim_inaccuracy": {
+      "addend": 0.6
+    }
+  },
+  "bullet_amount": 2,
+  "color": 9854770
+}

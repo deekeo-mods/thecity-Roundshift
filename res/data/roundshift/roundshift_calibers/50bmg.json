@@ -5,7 +5,7 @@
   "variants": [
     "roundshift:ap_50bmg",
     "roundshift:api_50bmg",
-    "roundshift:tracer_50bmg",
+    "roundshift:smart_50bmg",
     "roundshift:multi_50bmg",
     "roundshift:overload_50bmg",
     "roundshift:vuln_50bmg"
