@@ -7,9 +7,8 @@
   "property": true,
   "effects": [
     {
-      "id": "minecraft:slowness",
-      "seconds": 8,
-      "amplifier": 1
+      "id": "roundshift:slowed",
+      "seconds": 8
     }
   ],
   "caliber_area": {

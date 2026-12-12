@@ -5,16 +5,10 @@
     }
   },
   "property": true,
-  "effects": [
-    {
-      "id": "minecraft:slowness",
-      "seconds": 2,
-      "amplifier": 6
-    }
-  ],
   "chain": {
     "targets": 5,
     "range": 6,
+    "damage": 1.0,
     "bind_seconds": 7,
     "immune_seconds": 3,
     "miniboss_seconds": 2

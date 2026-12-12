@@ -6,7 +6,7 @@ import json, os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-MOD_VERSION = "0.4.3"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
+MOD_VERSION = "0.5.0"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
 A = os.path.join(ROOT, "res", "assets", "roundshift")
 D = os.path.join(ROOT, "res", "data", "roundshift")
 
@@ -299,10 +299,28 @@ CAL_SHAPE["aa_battery"] = ([(0, 1, 5.6, 5.6, "rim"), (1, 2, 4.8, 4.8, "steel"), 
 CAL_SHAPE["40mm"] = ([(0, 1, 5.0, 5.0, "rim"), (1, 11, 4.9, 4.9, "case"), (11, 17, 4.9, 4.8, "steel")]
                      + [(17 + i, 18 + i, 4.8 * max(0.2, 1 - (i / 7) ** 2) ** 0.5, 4.8 * max(0.2, 1 - ((i + 1) / 7) ** 2) ** 0.5, "steel") for i in range(7)], [16], 26)
 CAL_SHAPE["aa_grenade"] = CAL_SHAPE["40mm"]
+# 0.5.0(D 12-11): .50 BMG AP = 사보(APDS) 모양 — 탄피 위 플라스틱 사보(꽃잎 줄) + 가는 텅스텐 관통자(끝 1/4만 AP 칠)
+def _sabot_50():
+    oal, case, rim, b0, b1, sh0, sh1, neck, bul, nose = REAL["50bmg"]
+    k, wf, base = GROUP["50bmg"]
+    segs = [sg for sg in CAL_SHAPE["50bmg"][0] if sg[4] != "tip"]
+    ce, top, rb = case * k, oal * k, bul / 2 * k * wf
+    sab = ce + (top - ce) * 0.42
+    segs.append((ce, sab, rb * 1.02, rb * 0.9, "sabot"))
+    rp, n = rb * 0.4, 8
+    L = top - sab
+    for i in range(n):
+        x0, x1 = i / n, (i + 1) / n
+        f = lambda x: 1.0 if x < 0.45 else max(0.05, 1 - ((x - 0.45) / 0.55) ** 1.4) ** 0.8
+        segs.append((sab + x0 * L, sab + x1 * L, rp * f(x0), rp * f(x1), "tip"))
+    return segs, CAL_SHAPE["50bmg"][1], CAL_SHAPE["50bmg"][2]
+
+
+SABOT_50 = _sabot_50()
 # 몇 발을 어디에 세우나(가운데 x)
 STAND = {"pistol": [6.5, 16, 25.5], "rifle": [8, 16, 24], "large": [10.5, 21.5], "shell": [10, 22],
          "grenade": [16], "arrow": [9, 16, 23]}
-MAT = {"rim": BRASS, "case": BRASS, "tip": COPPER, "hull": ((185, 38, 34), (130, 24, 22), (225, 80, 70)),
+MAT = {"rim": BRASS, "case": BRASS, "tip": COPPER, "sabot": ((196, 192, 172), (150, 146, 130), (225, 222, 205)), "hull": ((185, 38, 34), (130, 24, 22), (225, 80, 70)),
        "steel": STEEL, "tip_steel": STEEL, "shaft": ((150, 110, 60), (110, 80, 40), (185, 145, 90)),
        "fletch": ((230, 230, 225), (180, 180, 175), (250, 250, 248))}
 # 종류 색이 들어가는 재질(탄두 끝 / 산탄 몸통 띠 / 유탄 머리 / 화살 깃)
@@ -329,7 +347,7 @@ CAL_TAG = {"9mm": "9MM", "45acp": ".45", "magnum": ".50AE", "300blk": ".300", "5
            "545": "5.45", "58": "5.8", "762x39": "7.62", "308": ".308", "68x51": "6.8", "338": ".338", "50bmg": ".50",
            "416": ".416", "12g": "12G", "40mm": "40MM", "arrow": "ARW",
            "357mag": ".357", "500mag": ".500", "762x25": "7.62T", "22wmr": ".22", "3006": "30-06", "4570": "45-70",
-           "762x54": "7.62R", "792x57": "7.92",
+           "762x54": "7.62R", "792x57": "8MM",   # 0.5.0(D 12-12): TaCZ 기본 이름 "8mm 마우저"로 통일
            "aa_etched": "ETCH", "aa_hardcore": "HCORE", "aa_cluster": "CLUST", "aa_grenade": "FLUIX", "aa_battery": "BATT"}
 CAL_SHORT = {"9mm": "9", "40mm": "40", "magnum": "AE", "12g": "12", "762x25": "TT", "3006": "3006", "4570": "4570", "762x54": "54R", "357mag": "357", "500mag": "500"}   # 이름표가 넘칠 때 줄인 구경
 KIND_TAG = {"hp": "HP", "ap": "AP", "api": "API", "incendiary": "INC", "frag": "FRAG", "snake": "SNAKE", "slug": "SLUG", "flechette": "FLEC",
@@ -393,24 +411,26 @@ KIND_DATA = {
     # 조명: 0.4는 떨어진 곳 둘레 몹 발광(하늘에 뜨는 빛은 0.5)
     "flare":      {"modifiers": {"damage": {"multiplier": 0.05}, "explosion": {"explode": False}},
                    "effects": [{"id": "minecraft:glowing", "seconds": 30}],
-                   "area": {"type": "burst", "radius": 16, "seconds": 30}},
+                   "area": {"type": "burst", "radius": 16, "seconds": 30},
+                   "flare": {"height": 7, "ring": 7, "seconds": 30}},   # 0.5.0: 하늘에 빛(빛 블록)
     # 공중폭발: 0.4는 조금 약한 고폭(근접 신관은 0.5)
     # 0.4.1: 근접 신관 — 쏜 곳에서 arm칸 넘게 날아간 뒤 몹이 radius칸 안에 들어오면 공중에서 터짐
     "airburst":   {"modifiers": {"damage": {"multiplier": 0.9}, "explosion": {"explode": True, "radius": {"multiplier": 1.2}, "damage": {"multiplier": 0.8}}},
                    "fuse": {"radius": 2.5, "arm": 4}},
     "overload":   {"modifiers": {"damage": {"multiplier": 1.6}, "armor_ignore": {"addend": 0.2}, "pierce": {"addend": 2}, "ammo_speed": {"multiplier": 1.3},
                                  "recoil": {"pitch": {"multiplier": 2.0}, "yaw": {"multiplier": 2.0}}}, "shot_noise": "explode", "pierce_falloff": 0.85},
+    # 0.5.0: 자체 효과. dot.per_second = 단계마다 1초 피해(총알 피해와 상관없는 고정값), 출혈은 맞을 때마다 단계 +1(max_level까지)
     "bleed":      {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
-                   "effects": [{"id": "minecraft:wither", "seconds": 5}]},
+                   "effects": [{"id": "roundshift:bleed", "seconds": 6}], "dot": {"per_second": 0.6, "max_level": 5}},
     "venom":      {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
-                   "effects": [{"id": "minecraft:wither", "seconds": 8, "amplifier": 1}]},
+                   "effects": [{"id": "roundshift:venom", "seconds": 8}], "dot": {"per_second": 1.5}},
     "vuln":       {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True, "vulnerable": {"bonus": 0.3, "seconds": 20}},
     "slow":       {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
-                   "effects": [{"id": "minecraft:slowness", "seconds": 8, "amplifier": 1}],
+                   "effects": [{"id": "roundshift:slowed", "seconds": 8}],
                    "caliber_area": {"40mm": {"type": "burst", "radius": 4}, "aa_grenade": {"type": "burst", "radius": 4}}},
+    # 0.5.0: 전격 = 맞은 몹 묶음 + 번개가 targets-1마리로 튐(튄 몹은 damage만큼 작은 피해 + 묶임)
     "shock":      {"modifiers": {"damage": {"multiplier": 0.8}}, "property": True,
-                   "effects": [{"id": "minecraft:slowness", "seconds": 2, "amplifier": 6}],
-                   "chain": {"targets": 5, "range": 6, "bind_seconds": 7, "immune_seconds": 3, "miniboss_seconds": 2}},
+                   "chain": {"targets": 5, "range": 6, "damage": 1.0, "bind_seconds": 7, "immune_seconds": 3, "miniboss_seconds": 2}},
     "execute":    {"modifiers": {"damage": {"multiplier": 0.95}}, "property": True, "execute": {"below": 0.25, "bonus": 1.5}},
 }
 
@@ -434,6 +454,18 @@ UI_LANG = {
     # 0.3.0 분열탄 파편 피해(damage_type roundshift:fragment)
     "death.attack.roundshift.fragment": ("%1$s was shredded by fragments", "%1$s이(가) 파편에 맞아 죽었습니다"),
     "death.attack.roundshift.fragment.player": ("%1$s was shredded by fragments from %2$s", "%1$s이(가) %2$s의 파편에 맞아 죽었습니다"),
+    # 0.5.0 자체 효과
+    "effect.roundshift.bleed": ("Bleeding", "출혈"),
+    "effect.roundshift.venom": ("Venom", "맹독"),
+    "effect.roundshift.vulnerable": ("Vulnerable", "취약"),
+    "effect.roundshift.slowed": ("Slowed", "둔화"),
+    "effect.roundshift.shocked": ("Shocked", "감전"),
+    "death.attack.roundshift.bleed": ("%1$s bled out", "%1$s이(가) 피를 흘리다 죽었습니다"),
+    "death.attack.roundshift.bleed.player": ("%1$s bled out from %2$s's round", "%1$s이(가) %2$s의 탄에 피를 흘리다 죽었습니다"),
+    "death.attack.roundshift.venom": ("%1$s succumbed to venom", "%1$s이(가) 맹독으로 죽었습니다"),
+    "death.attack.roundshift.venom.player": ("%1$s succumbed to %2$s's venom", "%1$s이(가) %2$s의 맹독으로 죽었습니다"),
+    "death.attack.roundshift.shock": ("%1$s was electrocuted", "%1$s이(가) 감전되어 죽었습니다"),
+    "death.attack.roundshift.shock.player": ("%1$s was electrocuted by %2$s", "%1$s이(가) %2$s에게 감전되어 죽었습니다"),
 }
 
 
@@ -1173,7 +1205,11 @@ def _desat(c, k):
 def _c_round(sil, band_key, cal, cx, base_y, rng, R, S):
     import numpy as np
     from scipy import ndimage
-    shape = CAL_SHAPE.get(cal, (PROFILE[sil], STAND[sil])); prof = shape[0]
+    shape = CAL_SHAPE.get(cal, (PROFILE[sil], STAND[sil]))
+    sabot = cal == "50bmg" and band_key == "ap"
+    if sabot:
+        shape = SABOT_50
+    prof = shape[0]
     wide = 1.0 if sil in ("shell", "grenade") else PX_WIDE
     t0, t1 = _tip_start(prof), _tip_end(prof)
     rgb = np.zeros((R, R, 3), np.float32); mask = np.zeros((R, R), bool)
@@ -1194,7 +1230,7 @@ def _c_round(sil, band_key, cal, cx, base_y, rng, R, S):
                 if cal in TWO_TONE and h < TWO_TONE[cal][0]:
                     base = TWO_TONE[cal][1][0]
             elif mat == "tip":
-                base = C_TIPCOL.get(cal, C_COPPER)
+                base = (92, 95, 102) if sabot else C_TIPCOL.get(cal, C_COPPER)   # 0.5.0 사보 관통자 = 텅스텐
             elif mat in ("steel", "tip_steel"):
                 base = C_STEEL
             elif mat == "hull":
@@ -1218,6 +1254,10 @@ def _c_round(sil, band_key, cal, cx, base_y, rng, R, S):
             col = col + (255 - col) * np.exp(-((k + 0.48) / 0.05) ** 2)[:, None] * (0.45 if metal else 0.12)
             if mat == "rim":
                 col = col * 0.75
+            if mat == "sabot":   # 사보 꽃잎 이음 줄
+                col = col * np.where(np.abs(k) < 0.07, 0.62, 1.0)[:, None]
+                if s1 - h < 0.3:
+                    col = col * 0.8
             if mat == "case" and sil in ("rifle", "pistol", "large") and 1.0 <= h < 1.55:
                 col = col * 0.5                                    # 추출 홈
             if mat == "case" and s1 - h < 0.35 and abs(s1 - t0) < 0.05:
@@ -1294,6 +1334,53 @@ def w(path, data):
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
+# ── 0.5.0: 자체 효과 아이콘(18×18, 효과 목록·몹 머리 위) — 직접 그림 ──
+def effect_icons():
+    from PIL import ImageDraw
+    out = os.path.join(A, "textures", "mob_effect")
+    os.makedirs(out, exist_ok=True)
+    S = 8; N = 18 * S
+    ol = (24, 20, 22, 255)
+
+    def drop(d, cx, top, w, col, hi):
+        # 물방울: 아래 원 + 위 뾰족한 삼각형
+        r = w / 2
+        cy = N - top - r * 1.05
+        d.polygon([(cx, top), (cx - r * 0.98, cy - r * 0.1), (cx + r * 0.98, cy - r * 0.1)], fill=col, outline=ol, width=S)
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col, outline=ol, width=S)
+        d.polygon([(cx - r * 0.85, cy - r * 0.2), (cx + r * 0.85, cy - r * 0.2), (cx, top + S * 1.5)], fill=col)
+        d.ellipse([cx - r * 0.55, cy - r * 0.45, cx - r * 0.15, cy - r * 0.0], fill=hi)
+
+    icons = {}
+    im = Image.new("RGBA", (N, N), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    drop(d, N / 2, S * 1.5, N * 0.62, (176, 18, 28, 255), (240, 120, 120, 255))
+    icons["bleed"] = im
+    im = Image.new("RGBA", (N, N), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    drop(d, N * 0.44, S * 2.5, N * 0.58, (120, 46, 168, 255), (200, 150, 235, 255))
+    d.ellipse([N * 0.70, N * 0.12, N * 0.88, N * 0.30], fill=(150, 220, 90, 255), outline=ol, width=S // 2)   # 독 거품
+    d.ellipse([N * 0.76, N * 0.36, N * 0.88, N * 0.48], fill=(150, 220, 90, 255), outline=ol, width=S // 2)
+    icons["venom"] = im
+    im = Image.new("RGBA", (N, N), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    sh = [(N * 0.5, N * 0.08), (N * 0.86, N * 0.2), (N * 0.8, N * 0.6), (N * 0.5, N * 0.92), (N * 0.2, N * 0.6), (N * 0.14, N * 0.2)]
+    d.polygon(sh, fill=(138, 143, 58, 255), outline=ol, width=S)
+    d.line([(N * 0.52, N * 0.12), (N * 0.42, N * 0.38), (N * 0.58, N * 0.52), (N * 0.46, N * 0.86)], fill=ol, width=int(S * 1.3))   # 금 간 방패
+    icons["vulnerable"] = im
+    im = Image.new("RGBA", (N, N), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    c = (183, 160, 230, 255)
+    d.rectangle([N * 0.18, N * 0.06, N * 0.82, N * 0.16], fill=(120, 100, 160, 255), outline=ol, width=S // 2)
+    d.rectangle([N * 0.18, N * 0.84, N * 0.82, N * 0.94], fill=(120, 100, 160, 255), outline=ol, width=S // 2)
+    d.polygon([(N * 0.26, N * 0.16), (N * 0.74, N * 0.16), (N * 0.53, N * 0.5), (N * 0.74, N * 0.84), (N * 0.26, N * 0.84), (N * 0.47, N * 0.5)],
+              fill=c, outline=ol, width=S)   # 모래시계
+    d.polygon([(N * 0.36, N * 0.84), (N * 0.64, N * 0.84), (N * 0.5, N * 0.64)], fill=(240, 220, 150, 255))
+    icons["slowed"] = im
+    im = Image.new("RGBA", (N, N), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    bolt = [(N * 0.6, N * 0.04), (N * 0.2, N * 0.56), (N * 0.46, N * 0.56), (N * 0.34, N * 0.96), (N * 0.82, N * 0.4), (N * 0.55, N * 0.4), (N * 0.72, N * 0.04)]
+    d.polygon(bolt, fill=(70, 225, 220, 255), outline=ol, width=S)
+    icons["shocked"] = im
+    for name, im in icons.items():
+        im.resize((18, 18), Image.LANCZOS).save(os.path.join(out, f"{name}.png"))
+
+
 def main():
     # 0.4.0: 종류를 빼거나 이름을 바꾸면 옛 파일이 남지 않게 만드는 폴더를 먼저 비움
     import shutil
@@ -1301,6 +1388,7 @@ def main():
                 os.path.join(D, "roundshift_kinds"), os.path.join(D, "roundshift_calibers")):
         shutil.rmtree(sub, ignore_errors=True)
     en, ko = {"itemGroup.roundshift": "Roundshift"}, {"itemGroup.roundshift": "Roundshift"}
+    effect_icons()   # 0.5.0
     variants = []
     for cid, cen, cko, base, sil, stack, kinds in sorted(CALIBERS, key=lambda c: CAL_ORDER.index(c[0])):
         vlist = []

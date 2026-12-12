@@ -7,9 +7,13 @@
   "property": true,
   "effects": [
     {
-      "id": "minecraft:wither",
-      "seconds": 5
+      "id": "roundshift:bleed",
+      "seconds": 6
     }
   ],
+  "dot": {
+    "per_second": 0.6,
+    "max_level": 5
+  },
   "color": 9177640
 }

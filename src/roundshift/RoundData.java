@@ -78,6 +78,7 @@ public final class RoundData {
         r.playToServer(SelectPayload.TYPE, SelectPayload.CODEC, RoundData::onSelect);
         r.playToClient(DataPayload.TYPE, DataPayload.CODEC, (p, ctx) -> ctx.enqueueWork(() -> build(p.cal(), p.kind())));
         Unlocks.registerPayload(r);
+        Effects.registerPayload(r);
     }
 
     // ------------------------------------------------------------------ 데이터 읽기

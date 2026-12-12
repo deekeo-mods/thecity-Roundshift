@@ -7,10 +7,12 @@
   "property": true,
   "effects": [
     {
-      "id": "minecraft:wither",
-      "seconds": 8,
-      "amplifier": 1
+      "id": "roundshift:venom",
+      "seconds": 8
     }
   ],
+  "dot": {
+    "per_second": 1.5
+  },
   "color": 9190590
 }

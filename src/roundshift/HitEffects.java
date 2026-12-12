@@ -21,7 +21,7 @@ import java.util.Arrays;
  *   <li>총알 엔티티에 쏠 때 탄 id를 적어 둠(mixin/BulletMixin) → 여기서 읽음</li>
  *   <li>관통 감쇠(pierce_falloff): 같은 총알이 두 번째·세 번째 몹을 맞힐 때마다 피해 × 값(AP, D 12-03)</li>
  *   <li>0.3.0 분열(fragment, D 12-09): 맞은 몹 뒤쪽으로 원뿔 모양 파편 → 근처 몹에 작은 피해(유사 산탄). 파편 피해는 직접 맞는 엔티티가 없어서 다시 분열하지 않음</li>
- *   <li>상태이상(effects): 맞은 몹에 걸기. 효과가 게임에 없으면 fallback(있을 때만). 0.4.0부터 MPE 안 씀(바닐라 효과로 임시, 0.5에서 자체 효과). 보스(c:bosses)는 안 걸림</li>
+ *   <li>상태이상(effects): 맞은 몹에 걸기 → 0.5.0부터 {@link Effects#apply}(자체 효과, 보스는 줄여서, 면역 표)</li>
  * </ul>
  */
 public final class HitEffects {
@@ -79,15 +79,15 @@ public final class HitEffects {
             try { push(target, e.getSource().getDirectEntity(), k.raw().getAsJsonObject("push")); }
             catch (RuntimeException ex) { Roundshift.LOG.warn("[roundshift] 하드캐스트 밀기 실패: {}", ex.toString()); }
         }
-        if (k.effects().isEmpty()) return;
-        if (target.getType().is(Tags.EntityTypes.BOSSES)) return;
-        for (RoundData.Eff f : k.effects()) {
-            Holder<MobEffect> h = holder(f.id());
-            if (h == null) h = holder(f.fallback());
-            if (h == null) continue;
-            target.addEffect(new MobEffectInstance(h, f.ticks(), f.amp()), e.getSource().getEntity());
-        }
+        // 0.5.0: 자체 효과(출혈 중첩·맹독·취약·둔화) + 전격 연쇄. 보스는 줄여서(Effects)
+        try {
+            Effects.apply(target, k, e.getSource().getEntity());
+            if (k.raw() != null && k.raw().has("chain")) Effects.chain(target, e.getSource().getDirectEntity(), k);
+        } catch (RuntimeException ex) { Roundshift.LOG.warn("[roundshift] 효과 실패: {}", ex.toString()); }
     }
+
+    /** 0.5.0: 총알에 적어 둔 변형탄 id(Effects가 씀) */
+    public static ResourceLocation ammoOfPublic(Entity bullet) { return ammoOf(bullet); }
 
     private static boolean inFrag;
     public static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> FRAGMENT =

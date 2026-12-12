@@ -53,7 +53,7 @@ public final class AreaZones {
     public static final String MARKER_TAG = "roundshift_marker", DONE = "roundshift_area_done";
 
     private record Zone(ServerLevel level, Vec3 pos, String type, double radius, int end, List<RoundData.Eff> effects,
-                        boolean players, double lureRadius, Entity owner, Entity marker, int fireTicks) {}
+                        boolean players, double lureRadius, Entity owner, Entity marker, int fireTicks, RoundData.Kind kind) {}
 
     private static final List<Zone> ZONES = new ArrayList<>();
     private static final ParticleOptions GAS = new DustParticleOptions(new Vector3f(0.45f, 0.85f, 0.25f), 3.0f);
@@ -112,7 +112,8 @@ public final class AreaZones {
         double lure = a.has("lure_radius") ? a.get("lure_radius").getAsDouble() : 40;
         Entity owner = bullet instanceof net.minecraft.world.entity.projectile.Projectile p ? p.getOwner() : null;
         Entity marker = type.equals("lure") ? spawnMarker(sl, at) : null;
-        Zone z = new Zone(sl, at, type, r, now + Math.max(1, ticks), k.effects(), players, lure, owner, marker, k.fireTicks());
+        Zone z = new Zone(sl, at, type, r, now + Math.max(1, ticks), k.effects(), players, lure, owner, marker, k.fireTicks(), k);
+        if (k.raw() != null && k.raw().has("flare")) FlareLights.start(sl, at, k.raw().getAsJsonObject("flare"));
         if (type.equals("burst")) {
             apply(z);
             puff(z, ParticleTypes.EXPLOSION, 3);
@@ -158,21 +159,18 @@ public final class AreaZones {
 
     private static boolean immune(LivingEntity e) { return e.getType().is(Tags.EntityTypes.BOSSES); }
 
+    /** 0.5.0: 보스도 범위 안 효과를 받음(Effects가 줄임). 연막 눈가림·유인은 보스 제외 그대로 */
     private static List<LivingEntity> inside(Zone z, double r) {
         AABB box = new AABB(z.pos(), z.pos()).inflate(r);
-        return z.level().getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && e.position().distanceToSqr(z.pos()) <= r * r && !immune(e));
+        return z.level().getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && e.position().distanceToSqr(z.pos()) <= r * r);
     }
 
     private static void apply(Zone z) {
         for (LivingEntity e : inside(z, z.radius())) {
             if (e instanceof Player p && (!z.players() || p.isCreative() || p.isSpectator())) continue;
-            if (z.fireTicks() > 0 && !e.fireImmune() && !immune(e))   // 0.3.7: 소이 유탄 = 떨어진 곳 범위 안 몹에 불
+            if (z.fireTicks() > 0 && !e.fireImmune())   // 0.3.7: 소이 유탄 = 떨어진 곳 범위 안 몹에 불
                 e.setRemainingFireTicks(Math.max(e.getRemainingFireTicks(), z.fireTicks()));
-            for (RoundData.Eff f : z.effects()) {
-                Holder<MobEffect> h = holder(f.id());
-                if (h == null) h = holder(f.fallback());
-                if (h != null) e.addEffect(new MobEffectInstance(h, f.ticks(), f.amp()), z.owner());
-            }
+            if (z.kind() != null) Effects.apply(e, z.kind(), z.owner());   // 0.5.0: 자체 효과·보스 줄이기
         }
     }
 

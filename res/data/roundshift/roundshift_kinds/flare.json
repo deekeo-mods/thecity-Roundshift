@@ -18,5 +18,10 @@
     "radius": 16,
     "seconds": 30
   },
+  "flare": {
+    "height": 7,
+    "ring": 7,
+    "seconds": 30
+  },
   "color": 16773270
 }

@@ -28,7 +28,7 @@ import java.util.Map;
 @Mod(Roundshift.ID)
 public final class Roundshift {
     public static final String ID = "roundshift";
-    public static final String VERSION = "0.4.3";
+    public static final String VERSION = "0.5.0";
     public static final Logger LOG = LogUtils.getLogger();
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
@@ -51,11 +51,13 @@ public final class Roundshift {
         TABS.register(modBus);
         RoundData.init(modBus);
         HitEffects.init();
+        Effects.init(modBus);
+        FlareLights.init();
         CheckCommand.init();
         AreaZones.init();
         Unlocks.init();
         RoundConfig.noise(); // 설정 파일 만들기·읽기
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) roundshift.client.WheelClient.init();
+        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) { roundshift.client.WheelClient.init(); roundshift.client.EffectIcons.init(); }
         LOG.info("[roundshift] {} 시작 — 변형탄 {}종", VERSION, Variants.ALL.length);
     }
 
