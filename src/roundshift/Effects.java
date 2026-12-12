@@ -206,7 +206,7 @@ public final class Effects {
                 if (burstAt > 0 && amp + 1 >= burstAt) {
                     float dmg = dot.has("burst_damage") ? dot.get("burst_damage").getAsFloat() : 15f;
                     if (boss) dmg *= (float) RoundConfig.bossEffectScale();
-                    burst(t, dmg, owner);
+                    burst(t, dmg, owner, dot);
                     continue;
                 }
                 amp = Math.min(max - 1, amp);
@@ -231,13 +231,27 @@ public final class Effects {
     }
 
     /** 출혈 터짐: 출혈을 지우고 큰 피해 한 번 + 피 튀는 입자·소리 */
-    private static void burst(LivingEntity t, float dmg, Entity owner) {
+    private static void burst(LivingEntity t, float dmg, Entity owner, JsonObject dot) {
         t.removeEffect(BLEED);
         if (!(t.level() instanceof ServerLevel sl)) return;
-        hurtKeep(t, new DamageSource(sl.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(BLEED_DMG), null, owner), dmg);
+        DamageSource src = new DamageSource(sl.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(BLEED_DMG), null, owner);
+        hurtKeep(t, src, dmg);
         double y = t.getY() + t.getBbHeight() * 0.6;
-        sl.sendParticles(new DustParticleOptions(new Vector3f(0.7f, 0.02f, 0.02f), 2.0f), t.getX(), y, t.getZ(), 40, t.getBbWidth() * 0.5, t.getBbHeight() * 0.35, t.getBbWidth() * 0.5, 0.1);
+        // 0.5.2(D 12-12): 터질 때 빨간 효과 크게 + 주변 몹에게 작은 범위 피해
+        double r = dot.has("burst_radius") ? dot.get("burst_radius").getAsDouble() : 2.5;
+        float splash = dmg * (dot.has("burst_splash") ? dot.get("burst_splash").getAsFloat() : 0.3f);
+        var blood = new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState());
+        sl.sendParticles(blood, t.getX(), y, t.getZ(), 60, t.getBbWidth() * 0.4, t.getBbHeight() * 0.3, t.getBbWidth() * 0.4, 0.25);
+        sl.sendParticles(new DustParticleOptions(new Vector3f(0.75f, 0.02f, 0.02f), 2.5f), t.getX(), y, t.getZ(), 50, t.getBbWidth() * 0.6, t.getBbHeight() * 0.4, t.getBbWidth() * 0.6, 0.1);
+        for (int i = 0; i < 24; i++) {   // 바닥에 퍼지는 붉은 고리
+            double a = Math.PI * 2 * i / 24;
+            sl.sendParticles(new DustParticleOptions(new Vector3f(0.6f, 0.0f, 0.0f), 1.6f), t.getX() + Math.cos(a) * r, t.getY() + 0.2, t.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
+        }
         sl.sendParticles(ParticleTypes.DAMAGE_INDICATOR, t.getX(), y, t.getZ(), 6, 0.3, 0.3, 0.3, 0.1);
+        if (splash > 0 && r > 0)
+            for (LivingEntity o : sl.getEntitiesOfClass(LivingEntity.class, t.getBoundingBox().inflate(r), x -> x != t && x != owner && x.isAlive()
+                    && !(x instanceof Player) && x.distanceToSqr(t) <= r * r && (x instanceof Enemy || (x instanceof Mob m && owner != null && m.getTarget() == owner))))
+                hurtKeep(o, src, splash);
         sl.playSound(null, t.getX(), t.getY(), t.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0f, 0.5f);
         sl.playSound(null, t.getX(), t.getY(), t.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 1.0f, 0.6f);
     }
@@ -269,7 +283,8 @@ public final class Effects {
                 float below = x.has("below") ? x.get("below").getAsFloat() : 0.25f;
                 float bonus = x.has("bonus") ? x.get("bonus").getAsFloat() : 1.5f;
                 if (isBoss(t)) bonus *= (float) RoundConfig.bossEffectScale();
-                if (t.getHealth() <= t.getMaxHealth() * below) {
+                // 0.5.2: 보통 몹은 맞고 나서 기준 아래면 바로 처형(executeAfter). 보스·사람은 처형 대신 이 추가 피해만
+                if ((isBoss(t) || t instanceof Player) && t.getHealth() <= t.getMaxHealth() * below) {
                     e.setAmount(e.getAmount() * (1f + bonus));
                     if (t.level() instanceof ServerLevel sl) {
                         sl.sendParticles(ParticleTypes.ENCHANTED_HIT, t.getX(), t.getY() + t.getBbHeight() * 0.6, t.getZ(), 10, 0.3, 0.3, 0.3, 0.2);
@@ -282,6 +297,27 @@ public final class Effects {
             float b = t.getPersistentData().contains(VULN) ? t.getPersistentData().getFloat(VULN) : 0.3f;
             e.setAmount(e.getAmount() * (1f + b));
         }
+    }
+
+    public static final ResourceKey<DamageType> EXECUTE_DMG = dmg("execute");
+
+    /**
+     * 0.5.2(D 12-12): 처형 = 한 발 맞고 피해 계산이 끝난 뒤 체력이 기준(below) 아래면 그 자리에서 바로 처형(죽음) + 처형 효과.
+     * 보스(c:bosses)·사람은 처형 안 됨(맞기 전 추가 피해만, incoming)
+     */
+    public static void executeAfter(LivingEntity t, RoundData.Kind k, Entity owner) {
+        if (k.raw() == null || !k.raw().has("execute") || !t.isAlive() || isBoss(t) || t instanceof Player || immune(t, k.id())) return;
+        if (!(t.level() instanceof ServerLevel sl)) return;
+        JsonObject x = k.raw().getAsJsonObject("execute");
+        float below = x.has("below") ? x.get("below").getAsFloat() : 0.25f;
+        if (t.getHealth() > t.getMaxHealth() * below) return;
+        double y = t.getY() + t.getBbHeight() * 0.6;
+        sl.sendParticles(ParticleTypes.SOUL, t.getX(), y, t.getZ(), 18, t.getBbWidth() * 0.4, t.getBbHeight() * 0.3, t.getBbWidth() * 0.4, 0.06);
+        sl.sendParticles(ParticleTypes.SWEEP_ATTACK, t.getX(), y, t.getZ(), 2, 0.2, 0.2, 0.2, 0);
+        sl.sendParticles(new DustParticleOptions(new Vector3f(0.91f, 0.88f, 0.78f), 1.8f), t.getX(), y, t.getZ(), 30, t.getBbWidth() * 0.5, t.getBbHeight() * 0.4, t.getBbWidth() * 0.5, 0.05);
+        sl.playSound(null, t.getX(), t.getY(), t.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0f, 0.5f);
+        sl.playSound(null, t.getX(), t.getY(), t.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 2.0f, 0.8f);
+        hurtKeep(t, new DamageSource(sl.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(EXECUTE_DMG), null, owner), t.getHealth() + 1000f);
     }
 
     /** 누적: 같은 사람이 같은 몹을 reset_seconds 안에 다시 맞히면 한 발마다 +per_hit(최대 max) */

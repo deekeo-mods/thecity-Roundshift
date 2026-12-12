@@ -3,7 +3,6 @@ package roundshift.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.tacz.guns.entity.EntityKineticBullet;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -17,6 +16,8 @@ import org.joml.Matrix4f;
 import roundshift.RoundData;
 
 /**
+ * 0.5.2(D 12-12: 레이저가 내 머리 쪽으로 반대로 나옴, 탄낙을 안 따라감): 속도 방향으로 꼬리를 그리지 않고,
+ * 손님 쪽에서 총알이 실제로 지나간 자리를 틱마다 적어 두고 그 길을 따라 띠를 그림 → 쏜 곳보다 뒤로 안 나가고 탄낙 곡선도 그대로.
  * 0.5.1(D 12-12: 예광이 점 줄이라 볼품없음, 현실처럼 레이저 한 줄): 예광탄 총알 뒤에 빛나는 줄(가운데 밝은 심 + 바깥 은은한 빛)을 그림.
  * 총알이 날아간 길이만큼(최대 TAIL칸) 꼬리가 생기고, 내 눈앞 2칸 안은 안 그려서 화면을 안 가림. 색 = 종류 데이터 color(없으면 주황빛 빨강)
  */
@@ -25,39 +26,72 @@ public final class TracerRender {
 
     private TracerRender() {}
 
+    /** 총알 id → 지나간 자리(오래된 것부터). 처음 본 자리 = 쏜 곳 근처 */
+    private static final java.util.Map<Integer, java.util.ArrayDeque<Vec3>> PATH = new java.util.HashMap<>();
+
     public static void init() {
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, TracerRender::render);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ClientTickEvent.Post.class, e -> tick());
+    }
+
+    private static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) { PATH.clear(); return; }
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        for (Entity en : mc.level.entitiesForRendering()) {
+            if (!(en instanceof EntityKineticBullet b) || !b.isTracerAmmo()) continue;
+            seen.add(en.getId());
+            var q = PATH.computeIfAbsent(en.getId(), k -> new java.util.ArrayDeque<>());
+            Vec3 p = en.position();
+            if (q.isEmpty() || q.peekLast().distanceToSqr(p) > 1e-4) q.addLast(p);
+            while (q.size() > 12) q.pollFirst();
+        }
+        PATH.keySet().retainAll(seen);
     }
 
     private static void render(RenderLevelStageEvent ev) {
-        if (ev.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+        if (ev.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || PATH.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
-        Camera cam = ev.getCamera();
-        Vec3 cp = cam.getPosition();
+        Vec3 cp = ev.getCamera().getPosition();
         float pt = ev.getPartialTick().getGameTimeDeltaPartialTick(false);
         MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
         VertexConsumer vc = null;
         Matrix4f m = new PoseStack().last().pose();
-        for (Entity en : mc.level.entitiesForRendering()) {
-            if (!(en instanceof EntityKineticBullet b) || !b.isTracerAmmo()) continue;
+        for (var en2 : PATH.entrySet()) {
+            Entity en = mc.level.getEntity(en2.getKey());
+            if (!(en instanceof EntityKineticBullet b) || en2.getValue().isEmpty()) continue;
             Vec3 head = new Vec3(en.xo + (en.getX() - en.xo) * pt, en.yo + (en.getY() - en.yo) * pt, en.zo + (en.getZ() - en.zo) * pt);
             if (head.distanceToSqr(cp) > 256 * 256) continue;
-            Vec3 v = en.getDeltaMovement();
-            double speed = v.length();
-            if (speed < 1e-3) continue;
-            Vec3 dir = v.scale(1 / speed);
-            double len = Math.min(TAIL, speed * (en.tickCount + pt));
-            Vec3 tail = head.subtract(dir.scale(len));
-            // 내 눈앞 2칸은 비움(쏠 때 화면 가림 방지)
-            double tc = tail.subtract(cp).dot(dir), hc = head.subtract(cp).dot(dir);
-            if (hc < 2.0) continue;
-            if (tc < 2.0 && tail.distanceTo(cp) < 3.0) tail = tail.add(dir.scale(2.0 - tc));
+            // 머리 → 지나간 자리들을 거꾸로 따라가며 TAIL칸까지
+            java.util.List<Vec3> pts = new java.util.ArrayList<>();
+            pts.add(head);
+            double left = TAIL;
+            var it = en2.getValue().descendingIterator();
+            Vec3 prev = head;
+            while (it.hasNext() && left > 0) {
+                Vec3 p = it.next();
+                double d = p.distanceTo(prev);
+                if (d < 1e-4) continue;
+                if (d > left) { p = prev.add(p.subtract(prev).scale(left / d)); d = left; }
+                pts.add(p); left -= d; prev = p;
+            }
+            if (pts.size() < 2) continue;
             int col = color(b);
             if (vc == null) vc = buf.getBuffer(RenderType.lightning());
-            ribbon(vc, m, head.subtract(cp), tail.subtract(cp), 0.09f, col, 50, 0);
-            ribbon(vc, m, head.subtract(cp), tail.subtract(cp), 0.035f, col, 160, 30);
-            ribbon(vc, m, head.subtract(cp), tail.subtract(cp), 0.012f, 0xFFFFFF, 230, 80);
+            double total = TAIL - left, acc = 0;
+            for (int i = 0; i + 1 < pts.size(); i++) {
+                Vec3 h = pts.get(i), t = pts.get(i + 1);
+                double seg = h.distanceTo(t);
+                // 내 눈앞 2칸 안은 안 그림(쏠 때 화면 가림 방지)
+                if (h.distanceToSqr(cp) < 4 && t.distanceToSqr(cp) < 4) { acc += seg; continue; }
+                float fa = (float) (1 - acc / Math.max(total, 1e-3)), fb = (float) (1 - (acc + seg) / Math.max(total, 1e-3));
+                Vec3 hh = h.subtract(cp), tt = t.subtract(cp);
+                ribbon(vc, m, hh, tt, 0.09f, col, (int) (50 * fa), (int) (50 * fb));
+                ribbon(vc, m, hh, tt, 0.035f, col, (int) (170 * fa), (int) (170 * fb));
+                ribbon(vc, m, hh, tt, 0.012f, 0xFFFFFF, (int) (235 * fa), (int) (235 * fb));
+                acc += seg;
+            }
         }
         if (vc != null) buf.endBatch(RenderType.lightning());
     }

@@ -6,7 +6,7 @@ import json, os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-MOD_VERSION = "0.5.1"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
+MOD_VERSION = "0.5.2"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
 A = os.path.join(ROOT, "res", "assets", "roundshift")
 D = os.path.join(ROOT, "res", "data", "roundshift")
 
@@ -388,7 +388,8 @@ KIND_DATA = {
     "snake":      {"modifiers": {"damage": {"multiplier": 1.2}, "inaccuracy": {"multiplier": 3.0}, "aim_inaccuracy": {"multiplier": 6.0}}, "bullet_amount": 6},
     "slug":       {"modifiers": {"damage": {"multiplier": 1.15}, "inaccuracy": {"multiplier": 0.3}, "aim_inaccuracy": {"multiplier": 0.2}}, "bullet_amount": 1},
     "flechette":  {"modifiers": {"damage": {"multiplier": 0.8}, "armor_ignore": {"addend": 0.3}, "pierce": {"addend": 1}}},
-    "he":         {"modifiers": {"damage": {"multiplier": 1.2}, "explosion": {"explode": True}}},
+    # 0.5.2(D 12-12): 기본 유탄도 폭발이 같아서 고폭이 의미 없었음 → 폭발 피해 ×1.5 · 반경 ×1.2
+    "he":         {"modifiers": {"damage": {"multiplier": 1.3}, "explosion": {"explode": True, "damage": {"multiplier": 1.5}, "radius": {"multiplier": 1.2}}}},
     # 다목적(Raufoss식): 뚫고 + 불 + 작은 폭발
     "multi":      {"modifiers": {"damage": {"multiplier": 1.1}, "armor_ignore": {"addend": 0.3}, "pierce": {"addend": 1}, "ignite": {"entity": True, "block": False},
                                  "explosion": {"explode": True, "radius": {"function": "y = 1.2"}, "damage": {"function": "y = 4"}}},
@@ -412,7 +413,7 @@ KIND_DATA = {
     # 0.5.1(D 12-12): 발광 뺌 · 피해 아주 약하게 · 하늘로 쏘면 꼭대기에서 터짐(air_fuse) · 빛 = 터진 곳 아래 땅을 반경 15칸, 5칸 간격으로 밝힘
     "flare":      {"modifiers": {"damage": {"multiplier": 0.02}, "explosion": {"explode": False}},
                    "area": {"type": "burst", "radius": 4, "seconds": 30},
-                   "air_fuse": {"arm_ticks": 15, "max_ticks": 50},
+                   "air_fuse": {"arm_ticks": 3, "max_ticks": 40, "max_dist": 30},   # 0.5.2(D): 머리 위로 쏘면 30칸쯤에서 터짐
                    "flare": {"radius": 15, "spacing": 5, "lift": 3, "seconds": 30}},
     # 공중폭발: 0.4는 조금 약한 고폭(근접 신관은 0.5)
     # 0.4.1: 근접 신관 — 쏜 곳에서 arm칸 넘게 날아간 뒤 몹이 radius칸 안에 들어오면 공중에서 터짐
@@ -425,12 +426,15 @@ KIND_DATA = {
     #   맹독과 겹치지 않게: 맹독 = 길고 꾸준한 피해 / 출혈 = 계속 맞혀서 터뜨리는 피해
     "bleed":      {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
                    "effects": [{"id": "roundshift:bleed", "seconds": 8}],
-                   "dot": {"per_tick": 0.4, "max_level": 5, "burst_at": 5, "burst_damage": 15}},
+                   "dot": {"per_tick": 0.4, "max_level": 5, "burst_at": 5, "burst_damage": 15, "burst_radius": 2.5, "burst_splash": 0.3}},
     "venom":      {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
                    "effects": [{"id": "roundshift:venom", "seconds": 8}], "dot": {"per_tick": 1.5}},
     "vuln":       {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True, "vulnerable": {"bonus": 0.3, "seconds": 20}},
     "slow":       {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
                    "effects": [{"id": "roundshift:slowed", "seconds": 8}],
+                   # 0.5.2(D 12-12): 둔화 유탄은 피해 낮게(그래도 유탄이니 직격 5 · 폭발 5 · 반경 3)
+                   "caliber_modifiers": {c: {"damage": {"multiplier": 0.5}, "explosion": {"explode": True, "damage": {"function": "y = 5"}, "radius": {"function": "y = 3"}}}
+                                         for c in ("40mm", "aa_grenade")},
                    "caliber_area": {"40mm": {"type": "burst", "radius": 4}, "aa_grenade": {"type": "burst", "radius": 4}}},
     # 0.5.0: 전격 = 맞은 몹 묶음 + 번개가 targets-1마리로 튐(튄 몹은 damage만큼 작은 피해 + 묶임)
     "shock":      {"modifiers": {"damage": {"multiplier": 0.8}}, "property": True,
@@ -468,6 +472,8 @@ UI_LANG = {
     "death.attack.roundshift.bleed.player": ("%1$s bled out from %2$s's round", "%1$s이(가) %2$s의 탄에 피를 흘리다 죽었습니다"),
     "death.attack.roundshift.venom": ("%1$s succumbed to venom", "%1$s이(가) 맹독으로 죽었습니다"),
     "death.attack.roundshift.venom.player": ("%1$s succumbed to %2$s's venom", "%1$s이(가) %2$s의 맹독으로 죽었습니다"),
+    "death.attack.roundshift.execute": ("%1$s was executed", "%1$s이(가) 처형당했습니다"),
+    "death.attack.roundshift.execute.player": ("%1$s was executed by %2$s", "%1$s이(가) %2$s에게 처형당했습니다"),
     "death.attack.roundshift.shock": ("%1$s was electrocuted", "%1$s이(가) 감전되어 죽었습니다"),
     "death.attack.roundshift.shock.player": ("%1$s was electrocuted by %2$s", "%1$s이(가) %2$s에게 감전되어 죽었습니다"),
 }
@@ -1320,10 +1326,10 @@ def icon_c(sil, band_key, cal_id, kind_id, N=HD_N):
     od.rectangle([S * 1, y0 + S * 1.4, S * 2.6, y1 - S * 1.4], fill=chip + (255,))
     canvas = Image.alpha_composite(canvas, ov); d = ImageDraw.Draw(canvas)
     if kind_id == "overload":   # 0.4.0(D 12-11): 과부하(5티어) = 금색 테두리
-        gw = max(2, int(S * 0.7))
+        gw = max(3, int(S * 1.3))   # 0.5.2(D): 인벤에서 잘 보이게 굵게
         d.rectangle([gw // 2, gw // 2, R - 1 - gw // 2, R - 1 - gw // 2], outline=(222, 176, 52, 255), width=gw)
     elif KIND_DATA.get(kind_id, {}).get("property"):   # 0.5.1(D 12-12): 특수탄(휠 2페이지) = 휠 "특수" 글자와 같은 연보라 테두리
-        gw = max(2, int(S * 0.7))
+        gw = max(3, int(S * 1.3))   # 0.5.2(D): 인벤에서 잘 보이게 굵게
         d.rectangle([gw // 2, gw // 2, R - 1 - gw // 2, R - 1 - gw // 2], outline=(208, 176, 255, 255), width=gw)
     label = (CAL_TAG[cal_id] + " " + KIND_TAG[kind_id]).strip()
     hgt, x0 = y1 - y0, S * 3.3; bw = R - x0 - S * 0.8

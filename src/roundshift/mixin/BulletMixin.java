@@ -66,6 +66,7 @@ public abstract class BulletMixin {
             var pd = ((net.minecraft.world.entity.Entity) (Object) this).getPersistentData();
             pd.putInt(AIR_ARM, f.has("arm_ticks") ? f.get("arm_ticks").getAsInt() : 15);
             pd.putInt(AIR_MAX, f.has("max_ticks") ? f.get("max_ticks").getAsInt() : 50);
+            pd.putFloat(AIR_DIST, f.has("max_dist") ? f.get("max_dist").getAsFloat() : 30f);
         }
         // 0.2.7: 종류 데이터 "shot_noise"(예: +P = "explode") → 쏜 자리에 소리 하나 더(한 틱에 한 번)
         if (k != null && k.shotNoise() != null && shooter != null && level instanceof net.minecraft.server.level.ServerLevel sl
@@ -76,7 +77,7 @@ public abstract class BulletMixin {
     }
 
     private static final String FUSE_R = "roundshift_fuse_r", FUSE_ARM = "roundshift_fuse_arm", TRACE = "roundshift_trace",
-            AIR_ARM = "roundshift_air_arm", AIR_MAX = "roundshift_air_max";
+            AIR_ARM = "roundshift_air_arm", AIR_MAX = "roundshift_air_max", AIR_DIST = "roundshift_air_dist";
 
     // 0.5.1(D 12-12): 서버 점 줄 예광은 없앰 → 클라이언트가 레이저 줄로 그림(client/TracerRender)
 
@@ -122,7 +123,9 @@ public abstract class BulletMixin {
         if (!pd.contains(AIR_ARM)) return;
         int t = self.tickCount;
         if (t < pd.getInt(AIR_ARM)) return;
-        if (self.getDeltaMovement().y > 0 && t < pd.getInt(AIR_MAX)) return;
+        // 0.5.2(D 12-12: 머리 위로 쏘면 30칸쯤에서 터지게): 쏜 곳에서 max_dist칸 넘게 날아가도 터짐
+        double dist = startPos == null ? 0 : self.position().distanceTo(startPos);
+        if (self.getDeltaMovement().y > 0 && t < pd.getInt(AIR_MAX) && dist < pd.getFloat(AIR_DIST)) return;
         try { roundshift.AreaZones.onImpact(self, self.position()); }
         catch (RuntimeException e) { roundshift.Roundshift.LOG.warn("[roundshift] 조명탄 공중 신관 실패: {}", e.toString()); }
         self.discard();

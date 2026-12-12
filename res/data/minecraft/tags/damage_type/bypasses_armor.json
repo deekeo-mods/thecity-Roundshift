@@ -1,4 +1,8 @@
 {
   "replace": false,
-  "values": ["roundshift:bleed", "roundshift:venom"]
+  "values": [
+    "roundshift:bleed",
+    "roundshift:venom",
+    "roundshift:execute"
+  ]
 }

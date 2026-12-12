@@ -13,8 +13,9 @@
     "seconds": 30
   },
   "air_fuse": {
-    "arm_ticks": 15,
-    "max_ticks": 50
+    "arm_ticks": 3,
+    "max_ticks": 40,
+    "max_dist": 30
   },
   "flare": {
     "radius": 15,

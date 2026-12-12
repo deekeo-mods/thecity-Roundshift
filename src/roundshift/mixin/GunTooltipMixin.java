@@ -67,7 +67,11 @@ public abstract class GunTooltipMixin {
     @Redirect(method = "getText", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/resource/pojo/data/gun/BulletData;getExplosionData()Lcom/tacz/guns/resource/pojo/data/gun/ExplosionData;"), remap = false)
     private com.tacz.guns.resource.pojo.data.gun.ExplosionData roundshift$explosion(BulletData b) {
         var o = b.getExplosionData();
-        try { var x = RoundData.variantExplosion(gun); return x != null ? x : o; } catch (RuntimeException e) { return o; }
+        try {
+            // 0.5.2(D 12-12): 연막·조명 등 안 터지는 탄은 설명칸 폭발도 0
+            if (RoundData.noExplode(RoundData.variantOf(gun))) return new com.tacz.guns.resource.pojo.data.gun.ExplosionData(false, 0, 0, false, 0, false);
+            var x = RoundData.variantExplosion(gun); return x != null ? x : o;
+        } catch (RuntimeException e) { return o; }
     }
 
     @Redirect(method = "getText", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/util/AttachmentDataUtils;isExplodeEnabled(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;)Z"), remap = false)

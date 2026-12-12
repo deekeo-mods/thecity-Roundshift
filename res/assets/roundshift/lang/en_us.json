@@ -268,6 +268,8 @@
   "death.attack.roundshift.bleed.player": "%1$s bled out from %2$s's round",
   "death.attack.roundshift.venom": "%1$s succumbed to venom",
   "death.attack.roundshift.venom.player": "%1$s succumbed to %2$s's venom",
+  "death.attack.roundshift.execute": "%1$s was executed",
+  "death.attack.roundshift.execute.player": "%1$s was executed by %2$s",
   "death.attack.roundshift.shock": "%1$s was electrocuted",
   "death.attack.roundshift.shock.player": "%1$s was electrocuted by %2$s",
   "tooltip.roundshift.caliber": "Caliber: %s",

@@ -11,6 +11,36 @@
       "seconds": 8
     }
   ],
+  "caliber_modifiers": {
+    "40mm": {
+      "damage": {
+        "multiplier": 0.5
+      },
+      "explosion": {
+        "explode": true,
+        "damage": {
+          "function": "y = 5"
+        },
+        "radius": {
+          "function": "y = 3"
+        }
+      }
+    },
+    "aa_grenade": {
+      "damage": {
+        "multiplier": 0.5
+      },
+      "explosion": {
+        "explode": true,
+        "damage": {
+          "function": "y = 5"
+        },
+        "radius": {
+          "function": "y = 3"
+        }
+      }
+    }
+  },
   "caliber_area": {
     "40mm": {
       "type": "burst",

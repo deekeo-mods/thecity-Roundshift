@@ -83,6 +83,7 @@ public final class HitEffects {
         try {
             Effects.apply(target, k, e.getSource().getEntity());
             if (k.raw() != null && k.raw().has("chain")) Effects.chain(target, e.getSource().getDirectEntity(), k);
+            Effects.executeAfter(target, k, e.getSource().getEntity());
         } catch (RuntimeException ex) { Roundshift.LOG.warn("[roundshift] 효과 실패: {}", ex.toString()); }
     }
 
