@@ -69,7 +69,10 @@ public final class CheckCommand {
                     if (info != null && ratio > 2.5) bad.add(String.format(Locale.ROOT, "피해 너무 큼(x%.2f)", ratio));
                     if (info != null && !low && ratio >= 0 && ratio < 0.3 && !hasExplosion(k)) bad.add(String.format(Locale.ROOT, "피해 너무 작음(x%.2f)", ratio));
                     if (hasExplosion(k) && st[5] < 0) bad.add("폭발이 안 켜짐");
-                    if (st[5] > 60) bad.add("폭발 피해 큼");
+                    // 0.6.1(D 12-13): 고폭을 일부러 올려서(50 → 75) 고정 기준 60에 걸림 → 기본 탄 폭발보다 2배 넘게 클 때만(기본 탄이 안 터지면 60)
+                    double baseX = base == null ? -1 : base[5];
+                    if (st[5] > 60 && (baseX <= 0 || st[5] > baseX * 2))
+                        bad.add(String.format(Locale.ROOT, "폭발 피해 큼(%.0f, 기본 %.0f)", st[5], Math.max(0, baseX)));
                     if (k != null && k.bulletAmount() != null && k.bulletAmount() > 0 && (int) st[4] != k.bulletAmount()) bad.add("펠릿 수 다름");
                 }
                 String prob = String.join(" / ", bad);
