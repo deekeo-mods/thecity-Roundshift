@@ -2,7 +2,8 @@
 
 TaCZ 총의 **변형탄** 모드 (NeoForge 1.21.1, MIT). 모드 ID `roundshift`.
 
-## 지금 버전 0.6.1 (아래 목록은 0.2.0 기준, 바뀐 것은 CHANGELOG)
+## 지금 버전 0.6.2 (아래 목록은 0.2.0 기준, 바뀐 것은 CHANGELOG)
+- 0.6.2: 첫 배포 준비(mods.toml·로고·`docs/` 소개글·탄 능력치 표)
 - 0.6.1: check 폭발 기준 = 기본 탄의 2배
 - 0.6.0: 예광 없앰 → 이중탄(탄두 2개) · 스마트탄(머리 쪽으로 휨, BulletMixin)
 - 0.5.5: 공중폭발 감지 3칸(길 전체) · 최루·연막·유인·조명 직격 1 · 조명탄 15칸
@@ -23,6 +24,8 @@ TaCZ 총의 **변형탄** 모드 (NeoForge 1.21.1, MIT). 모드 ID `roundshift`.
 
 ## 빌드
 ```
+python3 tools/make_rounds_doc.py  # docs/ROUNDS.md · ROUNDS_KO.md (탄 능력치 표)
+python3 tools/make_logo.py        # res/logo.png · docs/logo.png
 python3 tools/make_assets.py      # 그림·모델·이름·데이터·Variants.java 다시 만들기
 ./build.sh <jar 폴더> <TaCZ·Mixin 폴더> <gson jar>   # roundshift.jar
 ```
@@ -39,3 +42,11 @@ python3 tools/make_assets.py      # 그림·모델·이름·데이터·Variants.
 | `src/roundshift/mixin/*` | TaCZ에 끼어드는 곳: 탄·탄박스 판정, 탄 아이템 만들기, 탄 빼기·버리기, 부착물 계산, 총알 표시, 펠릿 수, 총 이름, 설명칸, R 키 |
 | `src/roundshift/Variants.java` | 변형탄 목록(스크립트가 만듦) |
 | `tools/make_assets.py` | 목록 표(구경·종류·한 칸 개수)·그림·모델·한/영 이름·구경 데이터·기본탄 그림·작업대 제작법(0.3.0) |
+
+## docs/ (배포)
+| 파일 | 내용 |
+|---|---|
+| `CURSEFORGE.md` | CurseForge 소개글(영 + 한) |
+| `ROUNDS.md` · `ROUNDS_KO.md` | 탄 역할·능력치 전체 표(스크립트가 만듦) |
+| `CHANGELOG_EN_<버전>.txt` · `CHANGELOG_KO_<버전>.txt` | CurseForge 파일 변경 내역 |
+| `logo.png` | CurseForge 로고 512 |

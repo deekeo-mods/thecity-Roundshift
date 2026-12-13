@@ -1,5 +1,12 @@
 # Roundshift 변경 기록
 
+## 0.6.2 (2026-12-13) — 첫 배포 준비 (배포방, 코드 동작은 그대로)
+- mods.toml: 설명에서 예광 빼고 지금 목록으로 · 작성자 `D (Deekeo)` · `displayURL`(저장소) · `logoFile = "logo.png"` · JEI 선택 의존 표시
+- 로고 `res/logo.png`(256, jar 안) · `docs/logo.png`(512, CurseForge) — `tools/make_logo.py`(탄 그림 함수로 그림)
+- 탄 역할·능력치 표 `docs/ROUNDS.md`(영) · `docs/ROUNDS_KO.md`(한) — `tools/make_rounds_doc.py`가 종류·구경 데이터에서 숫자를 그대로 뽑음(데이터 바꾸면 다시 돌리기)
+- CurseForge 소개글 `docs/CURSEFORGE.md`, 변경 내역 `docs/CHANGELOG_EN_0.6.2.txt` · `docs/CHANGELOG_KO_0.6.2.txt`
+- THIRD_PARTY_NOTICES 영/한, MPE 줄 정리(0.5.0부터 안 씀), JEI 추가
+
 ## 0.6.1 (2026-12-13)
 - `/roundshift check`: "폭발 피해 큼"을 고정 기준 60 대신 **기본 탄 폭발보다 2배 넘게 클 때만**(기본 탄이 안 터지면 60). 고폭 40mm(50 → 75, D가 올림)가 걸리던 것. 메시지에 숫자도 같이
 - 시험 확인(D 12-13): 이중탄 2발·거리 맞음 · 스마트탄 살짝 휨·벽 뒤 안 노림 · 그림·이름 · 공중폭발 3칸 · 직격 1 · 조명탄 15칸 ✅

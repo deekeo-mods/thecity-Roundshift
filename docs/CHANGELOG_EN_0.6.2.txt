@@ -1,0 +1,11 @@
+Roundshift 0.6.2 (Beta) — first public release
+
+- 176 ammo variants for TaCZ across 30 calibers (TaCZ default gun pack, .416 Barrett, Applied Armorer gun pack)
+- Hold R for the round wheel: page 1 = the caliber's rounds, Special slot = page 2
+- Standard rounds: Hollow Point, AP, API, Fragmenting, +P, Match, Hard Cast, Lightweight, Penetrator, Stacking, Swift, Duplex, Smart, Incendiary, Snake Shot, Slug, Flechette, HE, Multipurpose, Explosive, Tear Gas, Smoke, Decoy, Illumination, Airburst, Overload
+- Special rounds (own effects with icons): Bleeding, Venom, Exposing, Slowing, Shock, Execution
+- Bosses take effects scaled down instead of being immune (configurable)
+- Crafted at the TaCZ ammo workbench (5 Roundshift tabs)
+- Optional: JEI (guns per round), Mob Senses (loud rounds)
+- Numbers are beta and will be balanced before 1.0.0
+- Full stats table: https://github.com/deekeo-mods/thecity-Roundshift/blob/main/docs/ROUNDS.md
