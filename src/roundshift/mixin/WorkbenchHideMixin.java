@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import roundshift.BaseAmmoCheck;
 import roundshift.Roundshift;
 import roundshift.Unlocks;
 import roundshift.Variants;
@@ -27,6 +28,8 @@ public abstract class WorkbenchHideMixin {
             for (List<ResourceLocation> l : recipes.values()) {
                 l.removeIf(id -> {
                     if (!id.getNamespace().equals(Roundshift.ID)) return false;
+                    // 0.7.0: 새 구경 기본 탄 제작법(ammo_<구경>) — 그 구경이 숨김이면 뺌
+                    if (id.getPath().startsWith("ammo_")) return !BaseAmmoCheck.present(id.getPath().substring(5));
                     if (!Unlocks.clientOpen(id)) return true;
                     for (Variants.V v : Variants.ALL) if (v.id().equals(id.getPath())) return !v.enabled();
                     return false;

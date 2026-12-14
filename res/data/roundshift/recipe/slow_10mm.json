@@ -1,0 +1,31 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "tag": "c:ingots/copper"
+      },
+      "count": 12
+    },
+    {
+      "item": {
+        "tag": "c:gunpowders"
+      },
+      "count": 3
+    },
+    {
+      "item": {
+        "item": "minecraft:fermented_spider_eye"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "group": "roundshift:pistol",
+    "item": {
+      "id": "roundshift:slow_10mm",
+      "count": 30
+    }
+  }
+}

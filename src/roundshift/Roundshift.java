@@ -28,7 +28,7 @@ import java.util.Map;
 @Mod(Roundshift.ID)
 public final class Roundshift {
     public static final String ID = "roundshift";
-    public static final String VERSION = "0.6.2";
+    public static final String VERSION = "0.7.0";
     public static final Logger LOG = LogUtils.getLogger();
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
@@ -87,7 +87,7 @@ public final class Roundshift {
             tip.add(Component.translatable("tooltip.roundshift.caliber", Component.translatable("roundshift.caliber." + v.caliber())).withStyle(ChatFormatting.GRAY));
             tip.add(Component.translatable("tooltip.roundshift.kind", Component.translatable("roundshift.kind." + v.kind())).withStyle(ChatFormatting.GRAY));
             if (!v.modOk()) tip.add(Component.translatable("tooltip.roundshift.disabled", v.requires()).withStyle(ChatFormatting.RED));
-            else if (!v.enabled()) tip.add(Component.translatable("tooltip.roundshift.no_base").withStyle(ChatFormatting.RED));
+            else if (!v.enabled()) tip.add(Component.translatable(BaseAmmoCheck.extra(v.caliber()) ? "tooltip.roundshift.no_gun" : "tooltip.roundshift.no_base").withStyle(ChatFormatting.RED));
         }
     }
 }

@@ -1,0 +1,15 @@
+{
+  "base": [
+    "roundshift:10mm"
+  ],
+  "variants": [
+    "roundshift:hp_10mm",
+    "roundshift:ap_10mm",
+    "roundshift:frag_10mm",
+    "roundshift:plusp_10mm",
+    "roundshift:hardcast_10mm",
+    "roundshift:bleed_10mm",
+    "roundshift:slow_10mm"
+  ],
+  "unlock": 0
+}

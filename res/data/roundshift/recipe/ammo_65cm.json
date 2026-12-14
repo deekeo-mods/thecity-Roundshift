@@ -1,0 +1,29 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "tag": "c:ingots/copper"
+      },
+      "count": 25
+    },
+    {
+      "item": {
+        "tag": "c:gunpowders"
+      },
+      "count": 8
+    },
+    {
+      "item": {
+        "tag": "c:gems/lapis"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "type": "ammo",
+    "group": "roundshift:rifle",
+    "id": "roundshift:65creedmoor",
+    "count": 40
+  }
+}

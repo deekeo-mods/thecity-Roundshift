@@ -23,10 +23,13 @@ import java.util.Properties;
  * 0.3.8: unlock_prefix = 비어 있음(기본, 해금 표 안 씀 = 전부 열림) | 플레이어 태그 앞부분(우리 팩: perk_ammocraft_).
  *   켜면 태그 접두사+N(N = 1·2·3…)을 가진 플레이어만 랭크 N 이하 변형탄을 만듦. 랭크 값은 구경 데이터 unlock(D 12-10)
  * 0.5.0: boss_effect_scale(기본 0.4) · boss_immune(몹id/종류, 기본 minecraft:wither/venom) · miniboss_tag(기본 thecity_miniboss, 비면 꺼짐)
+ * 0.7.0: extra_calibers = auto(기본) | on | off — Roundshift가 직접 넣는 기본 탄(10mm·9x39·6.5 크리드무어)과 그 변형탄.
+ *   auto = 그 탄을 쓰는 총이 하나라도 있을 때만 보임, on = 늘 보임, off = 늘 숨김(D 12-14)
  * 0.3.0: base_ammo_icons = true(기본) | false — true면 TaCZ 기본 탄(구경 데이터의 base)의 인벤토리 아이콘을 Roundshift 그림으로, false면 TaCZ 원래 그림(D 12-09)
  */
 public final class RoundConfig {
     public enum NoiseMode { MOBSENSES, VANILLA, OFF }
+    public enum ExtraMode { AUTO, ON, OFF }
 
     private static NoiseMode noise;
     private static boolean baseIcons = true;
@@ -34,6 +37,7 @@ public final class RoundConfig {
     private static double bossScale = 0.4;
     private static java.util.Set<String> bossImmune = java.util.Set.of();
     private static String minibossTag = "";
+    private static ExtraMode extra = ExtraMode.AUTO;
 
     private RoundConfig() {}
 
@@ -72,6 +76,16 @@ public final class RoundConfig {
         return minibossTag;
     }
 
+    /** 0.7.0: Roundshift 기본 탄(새 구경) 보이기 방식 */
+    public static synchronized ExtraMode extraCalibers() {
+        if (noise == null) load();
+        return extra;
+    }
+
+    private static final String EXTRA_LINES = "# extra_calibers: ammo that Roundshift adds itself (10mm Auto, 9x39, 6.5 Creedmoor) and their variants.\n"
+            + "#   auto = shown only when at least one gun uses that ammo (default), on = always shown, off = always hidden\n"
+            + "extra_calibers=auto\n";
+
     private static final String IMMUNE_DEFAULT = "minecraft:wither/venom,minecraft:wither_skeleton/venom";
 
     private static final String BOSS_LINES = "# boss_effect_scale: bosses (tag c:bosses) are not immune to round effects, they get them scaled by this (duration, vulnerable bonus, execute bonus). 0..1\n"
@@ -98,6 +112,8 @@ public final class RoundConfig {
                 }
                 if (!pr.containsKey("unlock_prefix"))
                     Files.writeString(p, "\n" + UNLOCK_LINES, StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.APPEND);
+                if (!pr.containsKey("extra_calibers"))
+                    Files.writeString(p, "\n" + EXTRA_LINES, StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.APPEND);
                 if (!pr.containsKey("boss_effect_scale")) {
                     Files.writeString(p, "\n" + BOSS_LINES, StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.APPEND);
                     try (Reader r = Files.newBufferedReader(p, StandardCharsets.UTF_8)) { pr.load(r); }
@@ -113,7 +129,8 @@ public final class RoundConfig {
                         + "# base_ammo_icons: true = draw TaCZ base ammo inventory icons in the Roundshift style, false = keep TaCZ icons\n"
                         + "base_ammo_icons=true\n"
                         + UNLOCK_LINES
-                        + BOSS_LINES);
+                        + BOSS_LINES
+                        + EXTRA_LINES);
             }
         } catch (Exception e) {
             Roundshift.LOG.warn("[roundshift] 설정 파일 읽기 실패, 기본값(auto) 사용: {}", e.toString());
@@ -135,8 +152,13 @@ public final class RoundConfig {
         for (String x : imv.split(",")) if (!x.isBlank()) im.add(x.trim().toLowerCase(Locale.ROOT));
         bossImmune = java.util.Set.copyOf(im);
         minibossTag = pr.getProperty("miniboss_tag", "thecity_miniboss").trim();
+        extra = switch (pr.getProperty("extra_calibers", "auto").trim().toLowerCase(Locale.ROOT)) {
+            case "on", "true" -> ExtraMode.ON;
+            case "off", "false" -> ExtraMode.OFF;
+            default -> ExtraMode.AUTO;
+        };
         baseIcons = !"false".equalsIgnoreCase(pr.getProperty("base_ammo_icons", "true").trim());
-        Roundshift.LOG.info("[roundshift] 소리 방식: {} (설정 noise_mode={}, Mob Senses {}), 기본탄 그림: {}, 해금 표: {}", noise, v, ms ? "있음" : "없음", baseIcons ? "Roundshift" : "TaCZ",
-                unlockPrefix.isEmpty() ? "꺼짐" : unlockPrefix + "N");
+        Roundshift.LOG.info("[roundshift] 소리 방식: {} (설정 noise_mode={}, Mob Senses {}), 기본탄 그림: {}, 해금 표: {}, 새 구경: {}", noise, v, ms ? "있음" : "없음", baseIcons ? "Roundshift" : "TaCZ",
+                unlockPrefix.isEmpty() ? "꺼짐" : unlockPrefix + "N", extra);
     }
 }

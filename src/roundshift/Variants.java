@@ -1,6 +1,6 @@
 package roundshift;
 
-/** 변형탄 목록 — tools/make_assets.py가 만듦(손으로 고치지 말 것). 176종 */
+/** 변형탄 목록 — tools/make_assets.py가 만듦(손으로 고치지 말 것). 196종 */
 public final class Variants {
     /** requires = 이 탄이 쓰는 효과를 가진 모드 id(없으면 ""). 그 모드가 없으면 탄이 꺼짐(0.2.4) */
     public record V(String id, String caliber, String kind, int stack, String requires) {
@@ -26,6 +26,13 @@ public final class Variants {
         new V("vuln_45acp", "45acp", "vuln", 80, ""),
         new V("slow_45acp", "45acp", "slow", 80, ""),
         new V("shock_45acp", "45acp", "shock", 80, ""),
+        new V("hp_10mm", "10mm", "hp", 70, ""),
+        new V("ap_10mm", "10mm", "ap", 70, ""),
+        new V("frag_10mm", "10mm", "frag", 70, ""),
+        new V("plusp_10mm", "10mm", "plusp", 70, ""),
+        new V("hardcast_10mm", "10mm", "hardcast", 70, ""),
+        new V("bleed_10mm", "10mm", "bleed", 70, ""),
+        new V("slow_10mm", "10mm", "slow", 70, ""),
         new V("hp_762x25", "762x25", "hp", 60, ""),
         new V("ap_762x25", "762x25", "ap", 60, ""),
         new V("frag_762x25", "762x25", "frag", 60, ""),
@@ -104,12 +111,25 @@ public final class Variants {
         new V("bleed_762x39", "762x39", "bleed", 60, ""),
         new V("venom_762x39", "762x39", "venom", 60, ""),
         new V("vuln_762x39", "762x39", "vuln", 60, ""),
+        new V("hp_9x39", "9x39", "hp", 60, ""),
+        new V("ap_9x39", "9x39", "ap", 60, ""),
+        new V("match_9x39", "9x39", "match", 60, ""),
+        new V("penetrator_9x39", "9x39", "penetrator", 60, ""),
+        new V("bleed_9x39", "9x39", "bleed", 60, ""),
+        new V("venom_9x39", "9x39", "venom", 60, ""),
         new V("hp_68x51", "68x51", "hp", 40, ""),
         new V("api_68x51", "68x51", "api", 40, ""),
         new V("plusp_68x51", "68x51", "plusp", 40, ""),
         new V("match_68x51", "68x51", "match", 40, ""),
         new V("smart_68x51", "68x51", "smart", 40, ""),
         new V("overload_68x51", "68x51", "overload", 40, ""),
+        new V("hp_65cm", "65cm", "hp", 40, ""),
+        new V("api_65cm", "65cm", "api", 40, ""),
+        new V("plusp_65cm", "65cm", "plusp", 40, ""),
+        new V("match_65cm", "65cm", "match", 40, ""),
+        new V("smart_65cm", "65cm", "smart", 40, ""),
+        new V("bleed_65cm", "65cm", "bleed", 40, ""),
+        new V("vuln_65cm", "65cm", "vuln", 40, ""),
         new V("hp_308", "308", "hp", 40, ""),
         new V("api_308", "308", "api", 40, ""),
         new V("match_308", "308", "match", 40, ""),

@@ -6,7 +6,7 @@ import json, os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-MOD_VERSION = "0.6.2"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
+MOD_VERSION = "0.7.0"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
 A = os.path.join(ROOT, "res", "assets", "roundshift")
 D = os.path.join(ROOT, "res", "data", "roundshift")
 
@@ -44,11 +44,20 @@ CALIBERS = [
     ("aa_cluster",  "Cluster Quartz",  "클러스터 석영탄", ["applied_armorer:cluster_quartz_bullet"],   "shell",   24, ["slug", "flechette", "incendiary", "hardcast", "explosive"]),
     ("aa_grenade",  "Fluix Grenade",   "플럭스 유탄",     ["applied_armorer:fluix_infused_grenade"],   "grenade", 24, ["incendiary", "tear_gas", "smoke", "slow"]),
     ("aa_battery",  "Fluix Battery",   "플럭스 배터리",   ["applied_armorer:fluix_battery"],           "grenade", 20, ["plusp"]),
+    # 0.7.0(D 12-14 설계방 01.E): 새 구경 3종 — 기본 탄도 Roundshift가 넣음(EXTRA_AMMO). 쓰는 총이 없으면 숨김(설정 extra_calibers)
+    ("10mm",   "10mm Auto",  "10mm 오토",       ["roundshift:10mm"],        "pistol",  70, ["hp", "ap", "frag", "plusp", "hardcast", "bleed", "slow"]),
+    ("9x39",   "9x39",       "9x39",            ["roundshift:9x39"],        "rifle",   60, ["hp", "ap", "match", "penetrator", "bleed", "venom"]),
+    ("65cm",   "6.5 Creedmoor", "6.5 크리드무어", ["roundshift:65creedmoor"], "rifle",   40, ["hp", "api", "plusp", "match", "smart", "bleed", "vuln"]),
 ]
+# 0.7.0: Roundshift가 직접 넣는 TaCZ 기본 탄(구경 id → 탄 id, 3D 모델·탄피를 빌려 쓸 TaCZ 기본 탄, 한 칸 개수, 정렬, 예광 색)
+#   3D 모델은 TaCZ 기본 팩 것을 이름으로만 가리킴(파일은 안 넣음). 인벤토리 그림은 우리 그림(textures/ammo/slot)
+EXTRA_AMMO = {"10mm": ("10mm", "45acp", 60, 1, "#FF8888"),
+              "9x39": ("9x39", "762x39", 60, 3, "#FF8888"),
+              "65cm": ("65creedmoor", "308", 48, 4, "#FF8888")}
 
 # 0.3.8(D 12-10): 창작 탭·작업대·JEI에 나오는 순서 = 권총 → PDW → 소총(+ 플럭스 배터리) → 대구경 → 산탄 → 유탄(작은 것부터), 구경 안에서는 KIND_ORDER
-CAL_ORDER = ["9mm", "45acp", "762x25", "22wmr", "357mag", "magnum", "500mag", "57x28", "46x30", "aa_etched",
-             "556", "545", "58", "300blk", "762x39", "68x51", "308", "762x54", "792x57", "3006", "4570", "aa_hardcore", "aa_battery",
+CAL_ORDER = ["9mm", "45acp", "10mm", "762x25", "22wmr", "357mag", "magnum", "500mag", "57x28", "46x30", "aa_etched",
+             "556", "545", "58", "300blk", "762x39", "9x39", "68x51", "65cm", "308", "762x54", "792x57", "3006", "4570", "aa_hardcore", "aa_battery",
              "338", "416", "50bmg",
              "12g", "aa_cluster", "40mm", "aa_grenade"]
 # 0.4.0(D 12-11, 02.B.1): HP → AP → 철갑소이 → 분열 → +P → 매치 → 하드캐스트 → 경량 → 침투 → 누적 → 기동 → 예광 → 소이 → 특수
@@ -97,6 +106,9 @@ NAMES = {
     "40mm": ("40mm", "유탄", "§d", "40mm", "Grenade", "§d"),
     "aa_grenade": ("플럭스 주입", "유탄", "§b", "Fluix Infused", "Grenade", "§b"),
     "aa_battery": ("플럭스 배터리", "", "§b", "Fluix Battery", "", "§b"),
+    "10mm": ("10mm 오토", "탄약", "§a", "10mm Auto", "Bullet", "§a"),
+    "9x39": ("9x39mm", "탄약", "§e", "9x39mm", "Bullet", "§e"),
+    "65cm": ("6.5 크리드무어", "탄약", "§b", "6.5 Creedmoor", "Bullet", "§b"),
 }
 # 이름 안에 들어가는 종류 낱말(한국어, 영어)
 KIND_WORD = {"hp": ("할로포인트", "Hollow Point"), "ap": ("철갑", "AP"), "api": ("철갑소이", "API"), "frag": ("분열", "Fragmenting"),
@@ -217,7 +229,9 @@ CASE_COLOR = {"545": ((112, 128, 78), (80, 92, 55), (150, 166, 110)),
               "aa_etched": ((176, 186, 200), (126, 134, 148), (214, 222, 234)),
               "aa_hardcore": ((100, 106, 118), (70, 74, 84), (140, 146, 160)),
               "aa_grenade": ((128, 78, 178), (88, 50, 130), (170, 120, 220)),
-              "aa_battery": ((120, 70, 175), (82, 44, 128), (162, 112, 216))}
+              "aa_battery": ((120, 70, 175), (82, 44, 128), (162, 112, 216)),
+              # 0.7.0: 9x39 = 칠한 강철(짙은 녹색 — 7.62x39 회색과 구분)
+              "9x39": ((104, 120, 92), (72, 84, 62), (146, 162, 130))}
 # 6.8x51(실제 하이브리드 탄피): 아랫부분 강철 + 윗부분 황동
 TWO_TONE = {"68x51": (9, ((150, 155, 162), (105, 110, 118), (195, 200, 208)))}
 # ── 0.2.6(D 12-03 20:29): 실제 크기 맞추기 ──
@@ -255,6 +269,10 @@ REAL = {  # oal, case, rim, body0, body1, sh0, sh1, neck, bullet, nose
     # 0.3.7: Applied Armorer 석영탄(가상의 탄 — 우리가 정한 치수)
     "aa_etched":   (32.0, 20.0, 10.2, 10.0, 9.8, None, None, None, 9.2, "round"),
     "aa_hardcore": (62.0, 45.0, 11.5, 11.0, 10.4, 36.0, 39.0, 7.8, 7.4, "sharp"),
+    # 0.7.0: 새 구경 3종
+    "10mm":   (32.0, 25.2, 10.8, 10.8, 10.7, None, None, None, 10.17, "blunt"),
+    "9x39":   (56.0, 38.7, 11.35, 11.35, 10.07, 30.5, 33.0, 9.9, 9.25, "ogive"),
+    "65cm":   (71.8, 48.8, 11.95, 11.95, 11.7, 39.2, 41.9, 7.5, 6.72, "sharp"),
 }
 GROUP = {**{c: (0.489, 1.15, 21) for c in ("9mm", "45acp", "magnum", "57x28", "46x30")},
          **{c: (0.366, 1.35, 26) for c in ("300blk", "556", "545", "58", "762x39", "308", "68x51")},
@@ -263,10 +281,11 @@ GROUP = {**{c: (0.489, 1.15, 21) for c in ("9mm", "45acp", "magnum", "57x28", "4
          # 0.3.2: 추가 구경 — 권총 묶음 배율, 긴 것은 32칸에 들어가게 따로 줄임
          **{c: (0.489, 1.15, 21) for c in ("357mag", "762x25", "22wmr")}, "500mag": (0.37, 1.15, 21),
          "4570": (0.366, 1.35, 26), "762x54": (0.33, 1.35, 26), "3006": (0.30, 1.4, 26), "792x57": (0.31, 1.4, 26),
-         "aa_etched": (0.489, 1.15, 21), "aa_hardcore": (0.366, 1.35, 26)}
+         "aa_etched": (0.489, 1.15, 21), "aa_hardcore": (0.366, 1.35, 26),
+         "10mm": (0.489, 1.15, 21), "9x39": (0.366, 1.35, 26), "65cm": (0.366, 1.35, 26)}
 STAND_OF = {"9mm": [7, 16, 25], "45acp": [6, 16, 26], "magnum": [6, 16, 26], "57x28": [8, 16, 24], "46x30": [8, 16, 24],
             "50bmg": [10, 22], "416": [10, 22], "338": [7, 16, 25],
-            "357mag": [6, 16, 26], "500mag": [6.5, 16, 25.5], "762x25": [7, 16, 25], "22wmr": [8, 16, 24], "4570": [6.5, 16, 25.5]}
+            "357mag": [6, 16, 26], "500mag": [6.5, 16, 25.5], "762x25": [7, 16, 25], "22wmr": [8, 16, 24], "4570": [6.5, 16, 25.5], "10mm": [6, 16, 26]}
 
 
 def real_profile(cid):
@@ -351,8 +370,9 @@ CAL_TAG = {"9mm": "9MM", "45acp": ".45", "magnum": ".50AE", "300blk": ".300", "5
            "416": ".416", "12g": "12G", "40mm": "40MM", "arrow": "ARW",
            "357mag": ".357", "500mag": ".500", "762x25": "7.62T", "22wmr": ".22", "3006": "30-06", "4570": "45-70",
            "762x54": "7.62R", "792x57": "8MM",   # 0.5.0(D 12-12): TaCZ 기본 이름 "8mm 마우저"로 통일
-           "aa_etched": "ETCH", "aa_hardcore": "HCORE", "aa_cluster": "CLUST", "aa_grenade": "FLUIX", "aa_battery": "BATT"}
-CAL_SHORT = {"9mm": "9", "40mm": "40", "magnum": "AE", "12g": "12", "762x25": "TT", "3006": "3006", "4570": "4570", "762x54": "54R", "357mag": "357", "500mag": "500"}   # 이름표가 넘칠 때 줄인 구경
+           "aa_etched": "ETCH", "aa_hardcore": "HCORE", "aa_cluster": "CLUST", "aa_grenade": "FLUIX", "aa_battery": "BATT",
+           "10mm": "10MM", "9x39": "9X39", "65cm": "6.5CM"}
+CAL_SHORT = {"9mm": "9", "40mm": "40", "magnum": "AE", "12g": "12", "762x25": "TT", "3006": "3006", "4570": "4570", "762x54": "54R", "357mag": "357", "500mag": "500", "10mm": "10", "9x39": "939", "65cm": "6.5"}   # 이름표가 넘칠 때 줄인 구경
 KIND_TAG = {"hp": "HP", "ap": "AP", "api": "API", "incendiary": "INC", "frag": "FRAG", "snake": "SNAKE", "slug": "SLUG", "flechette": "FLEC",
             "tear_gas": "GAS", "smoke": "SMK", "he": "HE", "explosive": "EXP", "multi": "MP", "plusp": "+P", "duplex": "DPX", "smart": "SMART", "decoy": "DCY",
             "match": "MATCH", "hardcast": "HC", "light": "LT", "penetrator": "PEN", "stacking": "STK", "swift": "SWF",
@@ -797,7 +817,11 @@ CAL_RECIPE = {
     "aa_hardcore": ([(CU, 12), (LAPIS, 4), (GP, 4)], 24, "rifle"),
     "aa_cluster":  ([(CU, 12), (LAPIS, 2), (GP, 4)], 24, "special"),
     "aa_grenade":  ([(CU, 8), (LAPIS, 4), ("#c:dusts/redstone", 6), (GP, 6)], 12, "grenade"),
-    "aa_battery":  ([(FE, 4), ("#c:dusts/redstone", 16)], 4, "rifle"),   # 0.3.8: 산탄 탭 → 소총 탭(유탄 탭을 나누면서)
+    "aa_battery":  ([(FE, 4), ("#c:dusts/redstone", 16)], 4, "rifle"),
+    # 0.7.0: 새 구경 3종(기본 탄 제작법도 이 값) — .45·7.62x39·.308 기준으로 조금씩 많게
+    "10mm":   ([(CU, 12), (GP, 3)], 30, "pistol"),
+    "9x39":   ([(CU, 15), (GP, 4)], 30, "rifle"),
+    "65cm":   ([(CU, 25), (GP, 8), (LAPIS, 1)], 40, "rifle"),   # 0.3.8: 산탄 탭 → 소총 탭(유탄 탭을 나누면서)
     "12g":    ([(CU, 15), (GP, 6), (FE_NUG, 18)], 18, "special"),
     "40mm":   ([(FE, 3), (CU, 9), (GP, 9)], 6, "grenade"),
 }
@@ -854,6 +878,33 @@ def recipe(cid, kind, item, stack):
             "materials": [{"item": ing(m), "count": n} for m, n in merged.items()],
             # TaCZ "custom" 결과 = 아무 아이템(ItemStack 형식 {"id", "count"})
             "result": {"type": "custom", "group": f"roundshift:{tab}", "item": {"id": f"roundshift:{item}", "count": count}}}
+
+
+# ── 0.7.0(D 12-14): Roundshift가 넣는 TaCZ 기본 탄(새 구경 3종) ──
+# TaCZ는 데이터팩(모드 jar 포함)의 data/<ns>/index/ammo · assets/<ns>/display/ammo를 읽음 → 우리 jar에 넣으면 TaCZ 탄이 됨
+EXTRA_SCALE = {"45acp": ([0.4] * 3, [0.75] * 3), "762x39": ([0.9] * 3, [1.25] * 3), "308": ([0.4] * 3, [0.75] * 3)}
+
+
+def extra_ammo(cid, sil, en, ko):
+    aid, ref, stack, sort, tracer = EXTRA_AMMO[cid]
+    w(os.path.join(D, "index", "ammo", f"{aid}.json"),
+      {"name": f"roundshift.ammo.{aid}.name", "display": f"roundshift:{aid}_display", "stack_size": stack, "sort": sort})
+    tp, fx = EXTRA_SCALE[ref]
+    w(os.path.join(A, "display", "ammo", f"{aid}_display.json"),
+      {"model": f"tacz:ammo/{ref}", "texture": f"tacz:ammo/uv/{ref}", "slot": f"roundshift:ammo/slot/{aid}",
+       "shell": {"model": f"tacz:shell/{ref}_shell", "texture": f"tacz:shell/{ref}_shell"}, "tracer_color": tracer,
+       "transform": {"scale": {"thirdperson": tp, "ground": tp, "fixed": fx}}})
+    os.makedirs(os.path.join(A, "textures", "ammo", "slot"), exist_ok=True)
+    icon_c(sil, "base", cid, "base").save(os.path.join(A, "textures", "ammo", "slot", f"{aid}.png"))
+    kp, ks, kc, ep, es, ec = NAMES[cid]
+    en[f"roundshift.ammo.{aid}.name"] = ec + " ".join(x for x in (ep, es) if x)
+    ko[f"roundshift.ammo.{aid}.name"] = kc + " ".join(x for x in (kp, ks) if x)
+    # 기본 탄 제작법 = 그 구경 변형탄 탭 맨 앞(id ammo_<구경>)
+    mats, count, tab = CAL_RECIPE[cid]
+    ing = lambda m: {"tag": m[1:]} if m.startswith("#") else {"item": m}
+    w(os.path.join(D, "recipe", f"ammo_{cid}.json"),
+      {"type": "tacz:gun_smith_table_crafting", "materials": [{"item": ing(m), "count": n} for m, n in mats],
+       "result": {"type": "ammo", "group": f"roundshift:{tab}", "id": f"roundshift:{aid}", "count": min(count, stack)}})
 
 
 # ── 0.3.2(D 12-09): 32×32 픽셀 그림(사실풍) ──
@@ -1205,10 +1256,10 @@ C_LINE, C_LINE_W, C_TIP, C_PAINT, C_NOISE = (12, 10, 10), 0.45, 0.25, 0.7, 3
 C_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf"
 C_TIPCOL = {"aa_etched": (226, 214, 232), "aa_hardcore": (206, 226, 244)}   # 0.3.7 석영 탄두(흰 수정빛)
 C_HULL = {"aa_cluster": (200, 200, 218)}                                    # 0.3.7 석영 산탄 몸통
-C_CAT = {**{c: "small" for c in ("9mm", "45acp", "762x25", "22wmr", "57x28", "46x30")},
+C_CAT = {**{c: "small" for c in ("9mm", "45acp", "10mm", "762x25", "22wmr", "57x28", "46x30")},
          **{c: "magnum" for c in ("magnum", "357mag", "500mag")},
          **{c: "five" for c in ("556", "545", "58", "300blk")},
-         **{c: "mid" for c in ("762x39", "308", "68x51", "762x54", "792x57", "3006", "4570")},
+         **{c: "mid" for c in ("762x39", "9x39", "308", "68x51", "65cm", "762x54", "792x57", "3006", "4570")},
          "338": "large", "416": "large_pair", "50bmg": "huge", "12g": "shell", "40mm": "grenade",   # 0.3.8: 대구경 3종 배치를 다르게
          "aa_etched": "small", "aa_hardcore": "mid", "aa_cluster": "shell", "aa_grenade": "grenade", "aa_battery": "grenade"}
 C_ARR = {"small": ([7, 16, 25], True, 20.8), "magnum": ([10, 21.5], True, 20.6), "five": ([8, 16, 24], False, 0),
@@ -1447,6 +1498,8 @@ def main():
         # 0.3.0: 기본탄 그림(아이템이 아니라 TaCZ 탄 칸 그림으로 씀 → 아틀라스 밖 textures/base_ammo)
         os.makedirs(os.path.join(A, "textures", "base_ammo"), exist_ok=True)
         icon_c(sil, "base", cid, "base").save(os.path.join(A, "textures", "base_ammo", f"{cid}.png"))
+        if cid in EXTRA_AMMO:
+            extra_ammo(cid, sil, en, ko)
         en[f"roundshift.caliber.{cid}"] = NAMES[cid][3]   # 0.3.8: 설명칸·휠의 구경 이름도 TaCZ 이름(색 없이)
         ko[f"roundshift.caliber.{cid}"] = NAMES[cid][0]
         # 구경 데이터: 기본탄(TaCZ 탄 id) → 이 구경의 변형탄 목록. 수치(stats)는 5단계 밸런스에서 채움
@@ -1480,6 +1533,8 @@ def main():
     ko["tooltip.roundshift.disabled"] = "꺼짐: '%s' 모드가 필요함"
     en["tooltip.roundshift.no_base"] = "Disabled: its base ammo (gun pack) is not installed"
     ko["tooltip.roundshift.no_base"] = "꺼짐: 기본 탄(총기팩)이 없음"
+    en["tooltip.roundshift.no_gun"] = "Disabled: no gun uses this caliber (config extra_calibers)"
+    ko["tooltip.roundshift.no_gun"] = "꺼짐: 이 구경을 쓰는 총이 없음 (설정 extra_calibers)"
     # 0.3.8: TaCZ 탄약 작업대 오른쪽 "팩 정보" 칸. 이 파일이 없으면 변형탄마다 빨간 "오류 / ID: roundshift:…"가 뜸(D 12-10)
     w(os.path.join(A, "gunpack_info.json"), {"version": MOD_VERSION, "name": "pack.roundshift.name", "desc": "pack.roundshift.desc",
                                              "license": "MIT", "authors": ["D"], "date": "2026-12-11",

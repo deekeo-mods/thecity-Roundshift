@@ -1,6 +1,6 @@
 # Roundshift — rounds and stats
 
-Roundshift 0.6.2 · 176 round items · generated from the mod's data by `tools/make_rounds_doc.py`.
+Roundshift 0.7.0 · 196 round items · generated from the mod's data by `tools/make_rounds_doc.py`.
 
 **How to read the numbers**
 - Every number is **relative to the base round of the same caliber** (TaCZ damage comes from the gun, so a variant changes the base value, it does not set it). `×1.25` = 25% more, `+1` = one more, `fixed` = always that value.
@@ -15,19 +15,19 @@ Roundshift 0.6.2 · 176 round items · generated from the mod's data by `tools/m
 
 | Round | Pick it for | Calibers |
 |---|---|---|
-| **Hollow Point** | Soft targets. A little more damage, a small flinch, but armor hurts it and it never pierces. | 9mm, .45 ACP, 7.62x25mm Tokarev, .22 Winchester Magnum, .357 Magnum, .50 AE, .500 Magnum, 5.7x28mm, 4.6mm, Etched Quartz, 5.56x45mm, 5.45x39mm, 5.8mm DBP87, .300BLK, 7.62x39mm, 6.8×51mm Fury, .308 Winchester, 7.62x54mm, 8mm Mauser, .30-06 Springfield, .45-70 |
-| **AP** | Armored targets and lines of mobs. Ignores a big part of armor and pierces. | 9mm, .45 ACP, 7.62x25mm Tokarev, .357 Magnum, .50 AE, .500 Magnum, Etched Quartz, 5.56x45mm, 5.45x39mm, 5.8mm DBP87, Hard Core Quartz, .338 Lapua, .416 Barrett, .50 BMG |
-| **API** | AP and incendiary in one round, each a bit weaker than on its own. | .300BLK, 7.62x39mm, 6.8×51mm Fury, .308 Winchester, 7.62x54mm, 8mm Mauser, .30-06 Springfield, .45-70, .338 Lapua, .416 Barrett, .50 BMG |
-| **Fragmenting** | Packs. Fragments spray out behind the mob you hit. | 9mm, .45 ACP, 7.62x25mm Tokarev, .22 Winchester Magnum, .357 Magnum, 5.7x28mm, 4.6mm, Etched Quartz, 5.45x39mm, .300BLK, 7.62x54mm, 8mm Mauser |
-| **+P** | Raw damage. Hits much harder and flies faster, but it is loud. | 9mm, .45 ACP, 7.62x25mm Tokarev, .357 Magnum, .50 AE, .500 Magnum, Etched Quartz, 5.56x45mm, 5.8mm DBP87, 7.62x39mm, 6.8×51mm Fury, 7.62x54mm, .30-06 Springfield, Fluix Battery |
-| **Match** | Headshots. Tighter spread, faster round, bigger headshot bonus. | 5.8mm DBP87, .300BLK, 6.8×51mm Fury, .308 Winchester, 8mm Mauser, .30-06 Springfield, .338 Lapua, .416 Barrett |
-| **Hard Cast** | Stopping power. Shoves mobs back hard, even knockback-resistant ones. | .357 Magnum, .50 AE, .500 Magnum, .45-70, 12 Gauge, Cluster Quartz |
+| **Hollow Point** | Soft targets. A little more damage, a small flinch, but armor hurts it and it never pierces. | 9mm, .45 ACP, 10mm Auto, 7.62x25mm Tokarev, .22 Winchester Magnum, .357 Magnum, .50 AE, .500 Magnum, 5.7x28mm, 4.6mm, Etched Quartz, 5.56x45mm, 5.45x39mm, 5.8mm DBP87, .300BLK, 7.62x39mm, 9x39mm, 6.8×51mm Fury, 6.5 Creedmoor, .308 Winchester, 7.62x54mm, 8mm Mauser, .30-06 Springfield, .45-70 |
+| **AP** | Armored targets and lines of mobs. Ignores a big part of armor and pierces. | 9mm, .45 ACP, 10mm Auto, 7.62x25mm Tokarev, .357 Magnum, .50 AE, .500 Magnum, Etched Quartz, 5.56x45mm, 5.45x39mm, 5.8mm DBP87, 9x39mm, Hard Core Quartz, .338 Lapua, .416 Barrett, .50 BMG |
+| **API** | AP and incendiary in one round, each a bit weaker than on its own. | .300BLK, 7.62x39mm, 6.8×51mm Fury, 6.5 Creedmoor, .308 Winchester, 7.62x54mm, 8mm Mauser, .30-06 Springfield, .45-70, .338 Lapua, .416 Barrett, .50 BMG |
+| **Fragmenting** | Packs. Fragments spray out behind the mob you hit. | 9mm, .45 ACP, 10mm Auto, 7.62x25mm Tokarev, .22 Winchester Magnum, .357 Magnum, 5.7x28mm, 4.6mm, Etched Quartz, 5.45x39mm, .300BLK, 7.62x54mm, 8mm Mauser |
+| **+P** | Raw damage. Hits much harder and flies faster, but it is loud. | 9mm, .45 ACP, 10mm Auto, 7.62x25mm Tokarev, .357 Magnum, .50 AE, .500 Magnum, Etched Quartz, 5.56x45mm, 5.8mm DBP87, 7.62x39mm, 6.8×51mm Fury, 6.5 Creedmoor, 7.62x54mm, .30-06 Springfield, Fluix Battery |
+| **Match** | Headshots. Tighter spread, faster round, bigger headshot bonus. | 5.8mm DBP87, .300BLK, 9x39mm, 6.8×51mm Fury, 6.5 Creedmoor, .308 Winchester, 8mm Mauser, .30-06 Springfield, .338 Lapua, .416 Barrett |
+| **Hard Cast** | Stopping power. Shoves mobs back hard, even knockback-resistant ones. | 10mm Auto, .357 Magnum, .50 AE, .500 Magnum, .45-70, 12 Gauge, Cluster Quartz |
 | **Lightweight** | Control. Half the recoil for a little less damage. | 4.6mm |
-| **Penetrator** | Lines of mobs. Pierces three more targets with no damage loss. | 4.6mm |
+| **Penetrator** | Lines of mobs. Pierces three more targets with no damage loss. | 4.6mm, 9x39mm |
 | **Stacking** | Bursting one target. Each quick follow-up hit deals more. | 5.7x28mm |
 | **Swift** | Moving fights. A kill gives you a short burst of speed. | 7.62x25mm Tokarev, 5.7x28mm |
 | **Duplex** | Crowds at short to mid range. Two projectiles per shot with a little spread. | 5.56x45mm, 5.45x39mm, 5.8mm DBP87, 7.62x39mm, 7.62x54mm, Hard Core Quartz |
-| **Smart** | Easy headshots at range. The round bends toward the nearest mob's head. | 6.8×51mm Fury, .308 Winchester, .30-06 Springfield, .50 BMG |
+| **Smart** | Easy headshots at range. The round bends toward the nearest mob's head. | 6.8×51mm Fury, 6.5 Creedmoor, .308 Winchester, .30-06 Springfield, .50 BMG |
 | **Incendiary** | Damage over time. Sets mobs on fire (grenades: a fire burst). | Etched Quartz, 5.56x45mm, Hard Core Quartz, 12 Gauge, Cluster Quartz, 40mm, Fluix Infused |
 | **Snake Shot** | Close range with a revolver. Turns the round into a small shotgun blast. | .357 Magnum, .500 Magnum |
 | **Slug** | Range with a shotgun. One heavy, accurate projectile. | 12 Gauge, Cluster Quartz |
@@ -77,10 +77,10 @@ Roundshift 0.6.2 · 176 round items · generated from the mod's data by `tools/m
 
 | Round | Pick it for | Damage | Special effect | Calibers |
 |---|---|---|---|---|
-| **Bleeding** | Long fights. Bleeding stacks with each hit and bursts at the top stack. | ×0.9 | Bleeding 8s; each hit adds a stack (timer resets); 0.8 damage/s per stack; at stack 5 it bursts: 15 damage + 30% to enemies within 2.5 blocks | 9mm, .45 ACP, 7.62x25mm Tokarev, .22 Winchester Magnum, .357 Magnum, .500 Magnum, 5.56x45mm, 5.45x39mm, .300BLK, 7.62x39mm, .308 Winchester, 7.62x54mm, .45-70 |
-| **Venom** | Undead and tough mobs. Strong poison damage that also works on undead. | ×0.9 | Venom 8s: 1.5 damage/s, direct damage (works on undead) | 9mm, .22 Winchester Magnum, 5.56x45mm, .300BLK, 7.62x39mm, .308 Winchester, 8mm Mauser, 12 Gauge |
-| **Exposing** | Team or follow-up damage. The target takes more damage from everything. | ×0.9 | Exposed 20s: takes +30% damage from everything | .45 ACP, 5.56x45mm, 7.62x39mm, .308 Winchester, 7.62x54mm, .30-06 Springfield, .338 Lapua, .50 BMG |
-| **Slowing** | Kiting. Slows movement and attack speed. | ×0.9 (40mm, Fluix Infused: ×0.5) | Slowed 8s: movement −35%, attack speed −15%; 40mm, Fluix Infused: hit ×0.5, blast 5 (fixed), radius 3 (fixed), slows everything within 4 blocks | 9mm, .45 ACP, .22 Winchester Magnum, .357 Magnum, 5.56x45mm, 8mm Mauser, 12 Gauge, 40mm, Fluix Infused |
+| **Bleeding** | Long fights. Bleeding stacks with each hit and bursts at the top stack. | ×0.9 | Bleeding 8s; each hit adds a stack (timer resets); 0.8 damage/s per stack; at stack 5 it bursts: 15 damage + 30% to enemies within 2.5 blocks | 9mm, .45 ACP, 10mm Auto, 7.62x25mm Tokarev, .22 Winchester Magnum, .357 Magnum, .500 Magnum, 5.56x45mm, 5.45x39mm, .300BLK, 7.62x39mm, 9x39mm, 6.5 Creedmoor, .308 Winchester, 7.62x54mm, .45-70 |
+| **Venom** | Undead and tough mobs. Strong poison damage that also works on undead. | ×0.9 | Venom 8s: 1.5 damage/s, direct damage (works on undead) | 9mm, .22 Winchester Magnum, 5.56x45mm, .300BLK, 7.62x39mm, 9x39mm, .308 Winchester, 8mm Mauser, 12 Gauge |
+| **Exposing** | Team or follow-up damage. The target takes more damage from everything. | ×0.9 | Exposed 20s: takes +30% damage from everything | .45 ACP, 5.56x45mm, 7.62x39mm, 6.5 Creedmoor, .308 Winchester, 7.62x54mm, .30-06 Springfield, .338 Lapua, .50 BMG |
+| **Slowing** | Kiting. Slows movement and attack speed. | ×0.9 (40mm, Fluix Infused: ×0.5) | Slowed 8s: movement −35%, attack speed −15%; 40mm, Fluix Infused: hit ×0.5, blast 5 (fixed), radius 3 (fixed), slows everything within 4 blocks | 9mm, .45 ACP, 10mm Auto, .22 Winchester Magnum, .357 Magnum, 5.56x45mm, 8mm Mauser, 12 Gauge, 40mm, Fluix Infused |
 | **Shock** | Crowds. Chains to nearby mobs and locks them in place. | ×0.8 | chains to up to 4 more mobs (each jump ≤ 6 blocks, in sight, 1 damage); every mob hit is locked in place 7s (can't move or attack), then immune 3s; minibosses 2s | 9mm, .45 ACP |
 | **Execution** | Finishing. Instantly kills a mob left at low health. | ×0.95 | if the mob is at or below 25% health after the hit, it is executed; bosses and players are not executed but take +150% damage below that line | .50 AE, .500 Magnum, .45-70, .338 Lapua, .416 Barrett |
 
@@ -90,6 +90,7 @@ Roundshift 0.6.2 · 176 round items · generated from the mod's data by `tools/m
 |---|---|---|---|---|
 | **9mm** | Pistol / PDW | Hollow Point, AP, Fragmenting, +P | Bleeding, Venom, Slowing, Shock | TaCZ default pack |
 | **.45 ACP** | Pistol / PDW | Hollow Point, AP, Fragmenting, +P | Bleeding, Exposing, Slowing, Shock | TaCZ default pack |
+| **10mm Auto** | Pistol / PDW | Hollow Point, AP, Fragmenting, +P, Hard Cast | Bleeding, Slowing | TaCZ default pack |
 | **7.62x25mm Tokarev** | Pistol / PDW | Hollow Point, AP, Fragmenting, +P, Swift | Bleeding | TaCZ default pack |
 | **.22 Winchester Magnum** | Pistol / PDW | Hollow Point, Fragmenting | Bleeding, Venom, Slowing | TaCZ default pack |
 | **.357 Magnum** | Pistol / PDW | Hollow Point, AP, Fragmenting, +P, Hard Cast, Snake Shot | Bleeding, Slowing | TaCZ default pack |
@@ -103,7 +104,9 @@ Roundshift 0.6.2 · 176 round items · generated from the mod's data by `tools/m
 | **5.8mm DBP87** | Rifle | Hollow Point, AP, +P, Match, Duplex | — | TaCZ default pack |
 | **.300BLK** | Rifle | Hollow Point, API, Fragmenting, Match | Bleeding, Venom | TaCZ default pack |
 | **7.62x39mm** | Rifle | Hollow Point, API, +P, Duplex | Bleeding, Venom, Exposing | TaCZ default pack |
+| **9x39mm** | Rifle | Hollow Point, AP, Match, Penetrator | Bleeding, Venom | TaCZ default pack |
 | **6.8×51mm Fury** | Rifle | Hollow Point, API, +P, Match, Smart, Overload | — | TaCZ default pack |
+| **6.5 Creedmoor** | Rifle | Hollow Point, API, +P, Match, Smart | Bleeding, Exposing | TaCZ default pack |
 | **.308 Winchester** | Rifle | Hollow Point, API, Match, Smart, Overload | Bleeding, Venom, Exposing | TaCZ default pack |
 | **7.62x54mm** | Rifle | Hollow Point, API, Fragmenting, +P, Duplex | Bleeding, Exposing | TaCZ default pack |
 | **8mm Mauser** | Rifle | Hollow Point, API, Fragmenting, Match | Venom, Slowing | TaCZ default pack |

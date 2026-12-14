@@ -1,5 +1,13 @@
 # Roundshift 변경 기록
 
+## 0.7.0 (2026-12-14) — 새 구경 3종 (자작모드방, 설계방 01.E 탄종 32종)
+- **기본 탄 3종을 Roundshift가 직접 넣음**(다른 총기팩에 없어서): `roundshift:10mm`(10mm 오토) · `roundshift:9x39` · `roundshift:65creedmoor`(6.5 크리드무어). TaCZ 데이터(`data/roundshift/index/ammo/` · `assets/roundshift/display/ammo/`). 3D 모델·탄피는 TaCZ 기본 탄(.45 · 7.62x39 · .308)을 이름으로 빌려 씀(파일은 안 넣음), 인벤토리 그림은 우리 그림(`textures/ammo/slot/`)
+- 기본 탄 제작법 = 그 구경 변형탄 탭 맨 앞(`recipe/ammo_<구경>`): 10mm 구리 12 + 화약 3 → 30 · 9x39 구리 15 + 화약 4 → 30 · 6.5 구리 25 + 화약 8 + 청금석 1 → 40 (임시)
+- **변형탄 20종**(196종): 10mm = HP · AP · 분열 · +P · 하드캐스트 / 출혈 · 둔화 · 9x39 = HP · AP · 매치 · 침투 / 출혈 · 맹독 · 6.5 = HP · 철갑소이 · +P · 매치 · 스마트 / 출혈 · 취약. 해금 = 탭 기준(10mm 0, 9x39·6.5 1)
+- **설정 `extra_calibers`** = `auto`(기본, 그 탄을 쓰는 총이 하나라도 있을 때만 보임) | `on` | `off`. 숨기면 기본 탄(TaCZ 탄 창작 탭·JEI·작업대 제작법)과 변형탄 모두 숨김(`BaseAmmoCheck`, `mixin/AmmoTabMixin`). 꺼진 변형탄 설명칸 = "이 구경을 쓰는 총이 없음"
+- 작업대 순서: 기본 탄 → 그 구경 변형탄(`WorkbenchSortMixin`)
+- 그림: 10mm = 권총 3+1발(황동) · 9x39 = 짙은 녹색 칠한 강철 2발 · 6.5 = 긴 황동 2발, 이름표 10MM · 9X39 · 6.5CM
+
 ## 0.6.2 (2026-12-13) — 첫 배포 준비 (배포방, 코드 동작은 그대로)
 - mods.toml: 설명에서 예광 빼고 지금 목록으로 · 작성자 `D (Deekeo)` · `displayURL`(저장소) · `logoFile = "logo.png"` · JEI 선택 의존 표시
 - 로고 `res/logo.png`(256, jar 안) · `docs/logo.png`(512, CurseForge) — `tools/make_logo.py`(탄 그림 함수로 그림)

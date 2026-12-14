@@ -1,0 +1,15 @@
+{
+  "base": [
+    "roundshift:65creedmoor"
+  ],
+  "variants": [
+    "roundshift:hp_65cm",
+    "roundshift:api_65cm",
+    "roundshift:plusp_65cm",
+    "roundshift:match_65cm",
+    "roundshift:smart_65cm",
+    "roundshift:bleed_65cm",
+    "roundshift:vuln_65cm"
+  ],
+  "unlock": 1
+}

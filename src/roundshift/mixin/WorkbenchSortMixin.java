@@ -31,7 +31,11 @@ public abstract class WorkbenchSortMixin {
             if (!id.getNamespace().equals(Roundshift.ID)) return;
             if (roundshift$order == null) {
                 Map<String, Integer> m = new HashMap<>();
-                for (int i = 0; i < Variants.ALL.length; i++) m.put(Variants.ALL[i].id(), i);
+                // 0.7.0: 새 구경 기본 탄(ammo_<구경>)은 그 구경 변형탄 바로 앞
+                for (int i = 0; i < Variants.ALL.length; i++) {
+                    m.put(Variants.ALL[i].id(), i * 2 + 1);
+                    m.putIfAbsent("ammo_" + Variants.ALL[i].caliber(), i * 2);
+                }
                 roundshift$order = m;
             }
             Integer n = roundshift$order.get(id.getPath());

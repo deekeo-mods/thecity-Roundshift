@@ -16,7 +16,8 @@
     "GunNameMixin",
     "MobSensesGunshotMixin",
     "WorkbenchTabsMixin",
-    "CraftLockMixin"
+    "CraftLockMixin",
+    "AmmoTabMixin"
   ],
   "client": [
     "ReloadKeyMixin",

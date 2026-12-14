@@ -1,0 +1,14 @@
+{
+  "base": [
+    "roundshift:9x39"
+  ],
+  "variants": [
+    "roundshift:hp_9x39",
+    "roundshift:ap_9x39",
+    "roundshift:match_9x39",
+    "roundshift:penetrator_9x39",
+    "roundshift:bleed_9x39",
+    "roundshift:venom_9x39"
+  ],
+  "unlock": 1
+}
