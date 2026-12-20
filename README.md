@@ -2,7 +2,8 @@
 
 TaCZ 총의 **변형탄** 모드 (NeoForge 1.21.1, MIT). 모드 ID `roundshift`.
 
-## 지금 버전 0.7.0 (아래 목록은 0.2.0 기준, 바뀐 것은 CHANGELOG)
+## 지금 버전 0.7.1 (아래 목록은 0.2.0 기준, 바뀐 것은 CHANGELOG)
+- 0.7.1: 탄 이름표를 그림에서 빼고 게임이 아이콘 왼쪽 위에 작은 글씨로 씀(개수 숫자와 안 겹침)
 - 0.7.0: 새 구경 3종(10mm · 9x39 · 6.5 크리드무어) 기본 탄 + 변형탄 20종(196종), 설정 `extra_calibers`(auto = 쓰는 총이 있을 때만)
 - 0.6.2: 첫 배포 준비(mods.toml·로고·`docs/` 소개글·탄 능력치 표)
 - 0.6.1: check 폭발 기준 = 기본 탄의 2배
@@ -30,6 +31,7 @@ python3 tools/make_logo.py        # res/logo.png · docs/logo.png
 python3 tools/make_assets.py      # 그림·모델·이름·데이터·Variants.java 다시 만들기
 ./build.sh <jar 폴더> <TaCZ·Mixin 폴더> <gson jar>   # roundshift.jar
 ```
+- jar 폴더(12-21 확인): D PC `curseforge\minecraft\Install\libraries`에서 `neoforge-21.1.265-client.jar` · `neoforge-21.1.265-universal.jar` · `client-1.21.1-20240808.144430-srg.jar` + brigadier · datafixerupper · guava(+failureaccess) · joml · fastutil · log4j-api · slf4j-api · bus · fancymodloader loader · netty(buffer·common·transport·handler) · authlib · logging · night-config(core·toml) · commons-lang3 · lwjgl(+glfw·opengl) · jopt-simple · jsr305 · gson · **mergetool-api**(없으면 javac가 ClassCastException으로 죽음). TaCZ·Mixin 폴더 = tacz jar · sponge-mixin · jei
 
 ## 파일
 | 파일 | 역할 |
@@ -37,6 +39,7 @@ python3 tools/make_assets.py      # 그림·모델·이름·데이터·Variants.
 | `src/roundshift/Roundshift.java` | 시작점, 아이템·창작 탭 등록, 변형탄 아이템(TaCZ 탄으로 동작, 설명칸: 구경·종류) |
 | `src/roundshift/RoundData.java` | 구경·종류 데이터 읽기·보내기, 총에 고른 탄, 서버 탄 바꾸기, TaCZ 부착물 계산에 수치 넣기 |
 | `src/roundshift/HitEffects.java` | 맞았을 때: 관통 감쇠, 분열 파편(0.3.0), 상태이상(보스 제외) |
+| `src/roundshift/client/AmmoLabels.java` | 0.7.1: 탄 아이콘 위쪽 이름표(아이템 장식). 글자·색 표 = `client/LabelData.java`(make_assets가 만듦) |
 | `src/roundshift/Workbench.java` | 탄약 작업대 변형탄 탭 5개(0.3.0, 유탄 탭 0.3.8) |
 | `src/roundshift/client/BaseAmmoIcons.java` | TaCZ 기본 탄 인벤토리 아이콘 → Roundshift 그림(설정 `base_ammo_icons`, 0.3.0) |
 | `src/roundshift/client/WheelClient.java` · `WheelScreen.java` | R 짧게/꾹, 원형 휠 2페이지 |

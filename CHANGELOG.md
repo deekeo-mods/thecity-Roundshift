@@ -1,5 +1,11 @@
 # Roundshift 변경 기록
 
+## 0.7.1 (2026-12-21) — 이름표를 게임이 위쪽에 씀 (D: 개수 숫자와 겹쳐 안 보임)
+- 탄 그림에서 아래쪽 이름표 띠(판·종류 색 칸·글자)를 뺌. 탄은 칸 맨 아래로 내려 위쪽을 비움(`make_assets.py` `icon_c`)
+- **`client/AmmoLabels`**(NeoForge 아이템 장식): 아이콘 왼쪽 위에 작은 글씨. 변형탄 = 구경(흰색) + 종류(종류 색), 기본 탄 = 구경만. 글자·색 표는 `client/LabelData.java`(make_assets가 만듦)
+- 글씨 크기 = GUI 배율에 맞춘 반 크기(배율 2·4 → 0.5, 3 → 2/3). 칸 폭에 안 들어가면 줄인 구경 → 점 뺀 구경 → 글씨를 더 작게(구경은 안 뺌)
+- 기본 탄은 우리 그림을 쓸 때만 씀(새 구경 3종은 늘, TaCZ 기본 탄은 설정 `base_ammo_icons`가 켜져 있을 때)
+
 ## 0.7.0 (2026-12-14) — 새 구경 3종 (자작모드방, 설계방 01.E 탄종 32종)
 - **기본 탄 3종을 Roundshift가 직접 넣음**(다른 총기팩에 없어서): `roundshift:10mm`(10mm 오토) · `roundshift:9x39` · `roundshift:65creedmoor`(6.5 크리드무어). TaCZ 데이터(`data/roundshift/index/ammo/` · `assets/roundshift/display/ammo/`). 3D 모델·탄피는 TaCZ 기본 탄(.45 · 7.62x39 · .308)을 이름으로 빌려 씀(파일은 안 넣음), 인벤토리 그림은 우리 그림(`textures/ammo/slot/`)
 - 기본 탄 제작법 = 그 구경 변형탄 탭 맨 앞(`recipe/ammo_<구경>`): 10mm 구리 12 + 화약 3 → 30 · 9x39 구리 15 + 화약 4 → 30 · 6.5 구리 25 + 화약 8 + 청금석 1 → 40 (임시)
