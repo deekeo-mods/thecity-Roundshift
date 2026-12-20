@@ -15,7 +15,7 @@ import roundshift.Roundshift;
 /**
  * 0.7.1 (D 12-21): 탄 이름표를 그림에 박지 않고 게임이 아이콘 위쪽에 작은 글씨로 씀.
  * 예전엔 이름표가 그림 아래쪽이라 개수 숫자(오른쪽 아래)와 겹쳐 안 보였음.
- * 변형탄 = "구경 종류"(종류는 종류 색), 기본 탄 = "구경"만. 칸 폭(16)에 안 들어가면 줄인 구경 → 점 뺀 구경 → 글씨를 더 작게.
+ * 변형탄 = "구경 종류"(종류는 종류 색), 기본 탄 = "구경"만. 칸 폭(16)에 안 들어가면 글씨를 더 작게(구경은 늘 원래 이름, 12-21 D).
  */
 public final class AmmoLabels {
     private AmmoLabels() {}
@@ -43,24 +43,17 @@ public final class AmmoLabels {
         String[] c = LabelData.CAL.get(cal);
         Object[] k = kind == null ? null : LabelData.KIND.get(kind);
         if (c == null && k == null) return;
-        String calTag = c == null ? "" : c[0], calShort = c == null ? "" : c[1];
+        String calTag = c == null ? "" : c[0];
         String kindTag = k == null ? "" : (String) k[0];
         int kindCol = k == null ? 0xFFFFFF : (Integer) k[1];
 
         // 글씨 크기: 화면 픽셀에 딱 맞게(GUI 배율 4 → 0.5, 3 → 2/3, 2 → 0.5) — 흐려지지 않게
         double gs = Minecraft.getInstance().getWindow().getGuiScale();
         float s = (float) (Math.max(1, Math.round(gs * 0.5)) / gs);
-        // 넣어 볼 순서: 원래 이름 → 줄인 구경 → 줄인 구경에서 점 빼기. 다 넘치면 가장 짧은 것을 글씨만 더 작게(구경은 안 뺌)
-        String noDot = calShort.startsWith(".") ? calShort.substring(1) : calShort;
-        String[] cands = {calTag, calShort, noDot};
-        String a = null, b = kindTag;
-        int best = Integer.MAX_VALUE;
-        for (String t : cands) {
-            int w = width(font, t, b);
-            if (w * s <= 16) { a = t; best = w; break; }
-            if (w < best) { best = w; a = t; }
-        }
-        if (best * s > 16) s = 16f / best;
+        // 12-21 D: 줄인 이름(TT·AE·54R…)은 알아보기 어려움 → 구경은 늘 원래 이름. 칸에 안 들어가면 글씨만 작게
+        String a = calTag, b = kindTag;
+        int w = width(font, a, b);
+        if (w * s > 16) s = 16f / w;
 
         g.pose().pushPose();
         g.pose().translate(x, y, 200);   // 200 = 개수 숫자와 같은 높이(아이템 그림 위)
