@@ -254,17 +254,12 @@ public final class Effects {
         DamageSource src = new DamageSource(sl.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(BLEED_DMG), null, owner);
         hurtKeep(t, src, dmg);
         double y = t.getY() + t.getBbHeight() * 0.6;
-        // 0.5.2(D 12-12): 터질 때 빨간 효과 크게 + 주변 몹에게 작은 범위 피해
+        // 0.5.2(D 12-12): 주변 몹에게 작은 범위 피해 · 0.7.2(D 12-23: 터질 때 너무 화려함): 입자 140개쯤 → 26개, 바닥 고리·하트 뺌
         double r = dot.has("burst_radius") ? dot.get("burst_radius").getAsDouble() : 2.5;
         float splash = dmg * (dot.has("burst_splash") ? dot.get("burst_splash").getAsFloat() : 0.3f);
         var blood = new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState());
-        sl.sendParticles(blood, t.getX(), y, t.getZ(), 60, t.getBbWidth() * 0.4, t.getBbHeight() * 0.3, t.getBbWidth() * 0.4, 0.25);
-        sl.sendParticles(new DustParticleOptions(new Vector3f(0.75f, 0.02f, 0.02f), 2.5f), t.getX(), y, t.getZ(), 50, t.getBbWidth() * 0.6, t.getBbHeight() * 0.4, t.getBbWidth() * 0.6, 0.1);
-        for (int i = 0; i < 24; i++) {   // 바닥에 퍼지는 붉은 고리
-            double a = Math.PI * 2 * i / 24;
-            sl.sendParticles(new DustParticleOptions(new Vector3f(0.6f, 0.0f, 0.0f), 1.6f), t.getX() + Math.cos(a) * r, t.getY() + 0.2, t.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
-        }
-        sl.sendParticles(ParticleTypes.DAMAGE_INDICATOR, t.getX(), y, t.getZ(), 6, 0.3, 0.3, 0.3, 0.1);
+        sl.sendParticles(blood, t.getX(), y, t.getZ(), 16, t.getBbWidth() * 0.3, t.getBbHeight() * 0.2, t.getBbWidth() * 0.3, 0.12);
+        sl.sendParticles(new DustParticleOptions(new Vector3f(0.6f, 0.02f, 0.02f), 1.4f), t.getX(), y, t.getZ(), 10, t.getBbWidth() * 0.35, t.getBbHeight() * 0.25, t.getBbWidth() * 0.35, 0);
         if (splash > 0 && r > 0)
             for (LivingEntity o : sl.getEntitiesOfClass(LivingEntity.class, t.getBoundingBox().inflate(r), x -> x != t && x != owner && x.isAlive()
                     && !(x instanceof Player) && x.distanceToSqr(t) <= r * r && (x instanceof Enemy || (x instanceof Mob m && owner != null && m.getTarget() == owner))))
