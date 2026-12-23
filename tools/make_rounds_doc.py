@@ -51,8 +51,8 @@ ROLE = {
                "가까운·중간 거리의 떼. 한 발에 탄두 2개, 살짝 퍼짐."),
     "smart": ("Easy headshots at range. The round bends toward the nearest mob's head.",
               "먼 거리 헤드샷. 가장 가까운 몹 머리 쪽으로 휨."),
-    "incendiary": ("Damage over time. Sets mobs on fire (grenades: a fire burst).",
-                   "지속 피해. 몹에 불을 붙임(유탄은 불 폭발)."),
+    "incendiary": ("Damage over time. Sets mobs on fire (grenades: a fire burst, 40mm also burning ground).",
+                   "지속 피해. 몹에 불을 붙임(유탄은 불 폭발, 40mm는 불장판도)."),
     "snake": ("Close range with a revolver. Turns the round into a small shotgun blast.",
               "리볼버로 근거리. 탄 한 발이 작은 산탄이 됨."),
     "slug": ("Range with a shotgun. One heavy, accurate projectile.",
@@ -233,6 +233,11 @@ def effect_col(k, lang):  # noqa: C901 — 종류마다 한 줄
             cs = ", ".join(cal_name(c, lang) for c in M.CAL_ORDER if c in a)
             r = list(a.values())[0]["radius"]
             s += (f"; {cs}: fire burst, radius {num(r)}" if E else f"; {cs}: 반경 {num(r)}칸 불")
+            for c, v in a.items():
+                if "fire_zone" in v:
+                    z = v["fire_zone"]
+                    s += (f"; {cal_name(c, lang)} also leaves burning ground, radius {num(v['radius'])}, {sec(z['seconds'], lang)}: {num(z['per_second'])} + {num(z['max_health'] * 100)}% max health per second (up to {num(z['cap'])}) to mobs inside; does not stack, does not hurt players, places no fire blocks" if E else
+                          f"; {cal_name(c, lang)}는 불장판도 남김: 반경 {num(v['radius'])}칸·{sec(z['seconds'], lang)}, 안의 몹 초당 {num(z['per_second'])} + 최대 체력 {num(z['max_health'] * 100)}%(최대 {num(z['cap'])}); 안 겹침·사람은 안 다침·진짜 불 블록 아님")
         return s
     if k == "hardcast":
         p = d["push"]
@@ -302,12 +307,12 @@ def effect_col(k, lang):  # noqa: C901 — 종류마다 한 줄
     # 2페이지
     if k == "bleed":
         e, dot = d["effects"][0], d["dot"]
-        return (f"Bleeding {sec(e['seconds'], lang)}; each hit adds a stack (timer resets); {num(dot['per_tick'] * 2)} damage/s per stack; at stack {dot['burst_at']} it bursts: {num(dot['burst_damage'])} damage + {num(dot['burst_splash'] * 100)}% to enemies within {num(dot['burst_radius'])} blocks" if E else
-                f"출혈 {sec(e['seconds'], lang)}; 맞힐 때마다 1단계씩(시간 처음부터); 단계마다 초당 {num(dot['per_tick'] * 2)}; {dot['burst_at']}단계에서 터짐: {num(dot['burst_damage'])} 피해 + 반경 {num(dot['burst_radius'])}칸 적에게 {num(dot['burst_splash'] * 100)}%")
+        return (f"Bleeding {sec(e['seconds'], lang)}; each hit adds a stack (timer resets); {num(dot['per_tick'] * 2)} damage/s per stack; at stack {dot['burst_at']} it bursts: {num(dot['burst_damage'])} + {num(dot['burst_max_health'] * 100)}% max health (up to {num(dot['burst_cap'])}), and {num(dot['burst_splash'] * 100)}% of that to enemies within {num(dot['burst_radius'])} blocks" if E else
+                f"출혈 {sec(e['seconds'], lang)}; 맞힐 때마다 1단계씩(시간 처음부터); 단계마다 초당 {num(dot['per_tick'] * 2)}; {dot['burst_at']}단계에서 터짐: {num(dot['burst_damage'])} + 최대 체력 {num(dot['burst_max_health'] * 100)}%(최대 {num(dot['burst_cap'])}) + 반경 {num(dot['burst_radius'])}칸 적에게 그 {num(dot['burst_splash'] * 100)}%")
     if k == "venom":
         e, dot = d["effects"][0], d["dot"]
-        return (f"Venom {sec(e['seconds'], lang)}: {num(dot['per_tick'])} damage/s, direct damage (works on undead)" if E else
-                f"맹독 {sec(e['seconds'], lang)}: 초당 {num(dot['per_tick'])}, 직접 피해(언데드에게도 들어감)")
+        return (f"Venom {sec(e['seconds'], lang)}: {num(dot['per_tick'])} + {num(dot['max_health'] * 100)}% max health per second (up to {num(dot['cap'])}), direct damage (works on undead)" if E else
+                f"맹독 {sec(e['seconds'], lang)}: 초당 {num(dot['per_tick'])} + 최대 체력 {num(dot['max_health'] * 100)}%(최대 {num(dot['cap'])}), 직접 피해(언데드에게도 들어감)")
     if k == "vuln":
         v = d["vulnerable"]
         return (f"Exposed {sec(v['seconds'], lang)}: takes +{num(v['bonus'] * 100)}% damage from everything" if E else
@@ -384,7 +389,7 @@ Roundshift {ver} · {n} round items · generated from the mod's data by `tools/m
 - **Pierce**: how many extra mobs the round can go through.
 - **Beta numbers.** Balance is not final and will change before 1.0.0.
 - Hold **R** to open the wheel. Page 1 = the caliber's rounds, the **Special** slot opens page 2.
-- **Bosses** (`c:bosses`) are not immune: they take effects scaled down (config `boss_effect_scale`, default 0.4: shorter durations, smaller bonuses). Full immunity only for pairs listed in `boss_immune` (default: Wither and Wither Skeleton ↔ Venom).
+- **Bosses** (`c:bosses`) are not immune: they take effects scaled down (config `boss_effect_scale`, default 0.4: shorter durations, smaller bonuses, smaller max-health damage). Full immunity only for pairs listed in `boss_immune` (default: Wither and Wither Skeleton ↔ Venom).
 - Rounds for a caliber that no installed gun pack uses are hidden.
 """ if E else f"""# Roundshift — 탄 종류와 능력치
 
@@ -396,7 +401,7 @@ Roundshift {ver} · 탄 {n}종 · 모드 데이터에서 `tools/make_rounds_doc.
 - **관통**: 몹 몇 마리를 더 뚫는지.
 - **베타 숫자**: 밸런스는 아직 확정이 아니고 1.0.0 전에 바뀜.
 - **R 꾹** = 휠. 1페이지 = 그 구경 탄, **특수** 칸 = 2페이지.
-- **보스**(`c:bosses`)는 면역이 아니라 줄여서 받음(설정 `boss_effect_scale`, 기본 0.4: 시간·추가 피해 줄어듦). 완전 면역은 `boss_immune` 표에 적힌 것만(기본: 위더·위더 스켈레톤 ↔ 맹독).
+- **보스**(`c:bosses`)는 면역이 아니라 줄여서 받음(설정 `boss_effect_scale`, 기본 0.4: 시간·추가 피해·최대 체력 % 피해 줄어듦). 완전 면역은 `boss_immune` 표에 적힌 것만(기본: 위더·위더 스켈레톤 ↔ 맹독).
 - 깔린 총기팩이 안 쓰는 구경의 탄은 숨겨짐.
 """)
     s1 = ("## Page 1 — standard rounds\n\n" if E else "## 1페이지 — 일반 탄\n\n")

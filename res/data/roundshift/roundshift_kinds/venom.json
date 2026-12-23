@@ -12,7 +12,9 @@
     }
   ],
   "dot": {
-    "per_tick": 1.5
+    "per_tick": 1.5,
+    "max_health": 0.015,
+    "cap": 30
   },
   "color": 9190590
 }

@@ -6,7 +6,7 @@ import json, os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-MOD_VERSION = "0.7.0"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
+MOD_VERSION = "0.7.2"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
 A = os.path.join(ROOT, "res", "assets", "roundshift")
 D = os.path.join(ROOT, "res", "data", "roundshift")
 
@@ -387,12 +387,14 @@ KIND_TAG = {"hp": "HP", "ap": "AP", "api": "API", "incendiary": "INC", "frag": "
 LARGE = ("338", "50bmg", "416")
 KIND_DATA = {
     "hp":         {"modifiers": {"damage": {"multiplier": 1.1}, "armor_ignore": {"multiplier": 0.5}, "pierce": {"function": "y = 1"}, "knockback": {"addend": 0.25}}},
-    "ap":         {"modifiers": {"damage": {"multiplier": 1.03}, "armor_ignore": {"addend": 0.3}, "pierce": {"addend": 1}},
+    "ap":         {"modifiers": {"damage": {"multiplier": 1.08}, "armor_ignore": {"addend": 0.3}, "pierce": {"addend": 1}},
                    "caliber_modifiers": {c: {"pierce": {"addend": 2}} for c in LARGE}, "pierce_falloff": 0.7},
-    "api":        {"modifiers": {"damage": {"multiplier": 1.0}, "armor_ignore": {"addend": 0.22}, "pierce": {"addend": 1}, "ignite": {"entity": True, "block": False}},
+    "api":        {"modifiers": {"damage": {"multiplier": 1.04}, "armor_ignore": {"addend": 0.22}, "pierce": {"addend": 1}, "ignite": {"entity": True, "block": False}},
                    "caliber_modifiers": {c: {"pierce": {"addend": 2}} for c in LARGE}, "pierce_falloff": 0.7, "fire_seconds": 4},
     "incendiary": {"modifiers": {"damage": {"multiplier": 0.9}, "ignite": {"entity": True, "block": False}}, "fire_seconds": 6,
-                   "caliber_area": {"40mm": {"type": "burst", "radius": 4}, "aa_grenade": {"type": "burst", "radius": 4}}},
+                   # 0.7.2(설계방 12-23): 40mm만 직격 ×1.0 + 불장판(진짜 불 블록 아님, AreaZones "fire"). 초당 per_second + 최대 체력 × max_health, 상한 cap
+                   "caliber_modifiers": {"40mm": {"damage": {"multiplier": 1.0}}},
+                   "caliber_area": {"40mm": {"type": "burst", "radius": 4, "fire_zone": {"seconds": 8, "per_second": 2, "max_health": 0.01, "cap": 20}}, "aa_grenade": {"type": "burst", "radius": 4}}},
     # 0.4.0(D 12-11): 분열 역할 = 피해 → 파편 피해 0.35 → 0.5, 줄 6 → 7
     "frag":       {"modifiers": {"damage": {"multiplier": 0.9}, "pierce": {"function": "y = 1"}},
                    "fragment": {"count": 7, "range": 4.0, "cone": 35, "damage": 0.5}},
@@ -419,11 +421,11 @@ KIND_DATA = {
     "he":         {"modifiers": {"damage": {"multiplier": 1.3}, "explosion": {"explode": True, "damage": {"multiplier": 1.5}, "radius": {"multiplier": 1.2}}}},
     # 다목적(Raufoss식): 뚫고 + 불 + 작은 폭발
     "multi":      {"modifiers": {"damage": {"multiplier": 1.1}, "armor_ignore": {"addend": 0.3}, "pierce": {"addend": 1}, "ignite": {"entity": True, "block": False},
-                                 "explosion": {"explode": True, "radius": {"function": "y = 1.2"}, "damage": {"function": "y = 4"}}},
+                                 "explosion": {"explode": True, "radius": {"function": "y = 2"}, "damage": {"function": "y = 15"}}},
                    "fire_seconds": 4, "pierce_falloff": 0.7},
     # 폭발(.500·12게이지 FRAG-12·AE 클러스터): 맞은 곳 작은 폭발, 산탄은 한 발
     # 0.4.1(D 12-12): 산탄(12게이지·AE 클러스터)은 직격 약하게(×0.15) · 폭발 35
-    "explosive":  {"modifiers": {"damage": {"multiplier": 1.0}, "explosion": {"explode": True, "radius": {"function": "y = 1.5"}, "damage": {"function": "y = 6"}}},
+    "explosive":  {"modifiers": {"damage": {"multiplier": 1.0}, "explosion": {"explode": True, "radius": {"function": "y = 2"}, "damage": {"function": "y = 12"}}},
                    "caliber_modifiers": {c: {"damage": {"multiplier": 0.15},
                                              "explosion": {"explode": True, "radius": {"function": "y = 2"}, "damage": {"function": "y = 35"}}}
                                          for c in ("12g", "aa_cluster")},
@@ -442,20 +444,21 @@ KIND_DATA = {
                    "area": {"type": "burst", "radius": 4, "seconds": 30},
                    "air_fuse": {"arm_ticks": 3, "max_ticks": 40, "max_dist": 15},   # 0.5.5(D 12-12): 머리 위로 쏘면 15칸쯤에서 터짐
                    "flare": {"radius": 15, "spacing": 5, "lift": 3, "seconds": 30}},
-    # 공중폭발: 0.4는 조금 약한 고폭(근접 신관은 0.5)
+    # 공중폭발: 폭발 = 기본 유탄과 같음(0.7.2, 전에는 ×0.8)
     # 0.4.1: 근접 신관 — 쏜 곳에서 arm칸 넘게 날아간 뒤 몹이 radius칸 안에 들어오면 공중에서 터짐
-    "airburst":   {"modifiers": {"damage": {"multiplier": 0.9}, "explosion": {"explode": True, "radius": {"multiplier": 1.2}, "damage": {"multiplier": 0.8}}},
+    "airburst":   {"modifiers": {"damage": {"multiplier": 0.9}, "explosion": {"explode": True, "radius": {"multiplier": 1.2}, "damage": {"multiplier": 1.0}}},
                    "fuse": {"radius": 3, "arm": 4}},   # 0.5.5(D): 감지 3칸
     "overload":   {"modifiers": {"damage": {"multiplier": 1.6}, "armor_ignore": {"addend": 0.2}, "pierce": {"addend": 2}, "ammo_speed": {"multiplier": 1.3},
                                  "recoil": {"pitch": {"multiplier": 2.0}, "yaw": {"multiplier": 2.0}}}, "shot_noise": "explode", "pierce_falloff": 0.85},
     # 0.5.0: 자체 효과. dot.per_tick = 효과가 한 번 돌 때 단계마다 피해(총알 피해와 상관없는 고정값)
     # 0.5.1(D 12-12): 출혈 = 약한 지속 피해(0.5초마다)가 맞을 때마다 쌓이다가 burst_at 단계가 되면 팍 터짐(burst_damage 한 번, 출혈 지움)
     #   맹독과 겹치지 않게: 맹독 = 길고 꾸준한 피해 / 출혈 = 계속 맞혀서 터뜨리는 피해
+    # 0.7.2(설계방 12-23): 터짐·맹독 = 고정 피해 + 맞은 몹 최대 체력의 일부(burst_max_health·max_health), 상한 burst_cap·cap. 보스는 % 몫 × boss_effect_scale
     "bleed":      {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
                    "effects": [{"id": "roundshift:bleed", "seconds": 8}],
-                   "dot": {"per_tick": 0.4, "max_level": 5, "burst_at": 5, "burst_damage": 15, "burst_radius": 2.5, "burst_splash": 0.3}},
+                   "dot": {"per_tick": 0.4, "max_level": 5, "burst_at": 5, "burst_damage": 10, "burst_max_health": 0.03, "burst_cap": 70, "burst_radius": 2.5, "burst_splash": 0.3}},
     "venom":      {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
-                   "effects": [{"id": "roundshift:venom", "seconds": 8}], "dot": {"per_tick": 1.5}},
+                   "effects": [{"id": "roundshift:venom", "seconds": 8}], "dot": {"per_tick": 1.5, "max_health": 0.015, "cap": 30}},
     "vuln":       {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True, "vulnerable": {"bonus": 0.3, "seconds": 20}},
     "slow":       {"modifiers": {"damage": {"multiplier": 0.9}}, "property": True,
                    "effects": [{"id": "roundshift:slowed", "seconds": 8}],
@@ -499,6 +502,8 @@ UI_LANG = {
     "death.attack.roundshift.bleed.player": ("%1$s bled out from %2$s's round", "%1$s이(가) %2$s의 탄에 피를 흘리다 죽었습니다"),
     "death.attack.roundshift.venom": ("%1$s succumbed to venom", "%1$s이(가) 맹독으로 죽었습니다"),
     "death.attack.roundshift.venom.player": ("%1$s succumbed to %2$s's venom", "%1$s이(가) %2$s의 맹독으로 죽었습니다"),
+    "death.attack.roundshift.fire_zone": ("%1$s was burned to ashes", "%1$s이(가) 불바다에서 타 죽었습니다"),
+    "death.attack.roundshift.fire_zone.player": ("%1$s was burned to ashes by %2$s", "%1$s이(가) %2$s이(가) 낸 불바다에서 타 죽었습니다"),
     "death.attack.roundshift.execute": ("%1$s was executed", "%1$s이(가) 처형당했습니다"),
     "death.attack.roundshift.execute.player": ("%1$s was executed by %2$s", "%1$s이(가) %2$s에게 처형당했습니다"),
     "death.attack.roundshift.shock": ("%1$s was electrocuted", "%1$s이(가) 감전되어 죽었습니다"),

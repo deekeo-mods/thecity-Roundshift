@@ -1,6 +1,6 @@
 # Roundshift — rounds and stats
 
-Roundshift 0.7.0 · 196 round items · generated from the mod's data by `tools/make_rounds_doc.py`.
+Roundshift 0.7.2 · 196 round items · generated from the mod's data by `tools/make_rounds_doc.py`.
 
 **How to read the numbers**
 - Every number is **relative to the base round of the same caliber** (TaCZ damage comes from the gun, so a variant changes the base value, it does not set it). `×1.25` = 25% more, `+1` = one more, `fixed` = always that value.
@@ -8,7 +8,7 @@ Roundshift 0.7.0 · 196 round items · generated from the mod's data by `tools/m
 - **Pierce**: how many extra mobs the round can go through.
 - **Beta numbers.** Balance is not final and will change before 1.0.0.
 - Hold **R** to open the wheel. Page 1 = the caliber's rounds, the **Special** slot opens page 2.
-- **Bosses** (`c:bosses`) are not immune: they take effects scaled down (config `boss_effect_scale`, default 0.4: shorter durations, smaller bonuses). Full immunity only for pairs listed in `boss_immune` (default: Wither and Wither Skeleton ↔ Venom).
+- **Bosses** (`c:bosses`) are not immune: they take effects scaled down (config `boss_effect_scale`, default 0.4: shorter durations, smaller bonuses, smaller max-health damage). Full immunity only for pairs listed in `boss_immune` (default: Wither and Wither Skeleton ↔ Venom).
 - Rounds for a caliber that no installed gun pack uses are hidden.
 
 ## Page 1 — standard rounds
@@ -28,7 +28,7 @@ Roundshift 0.7.0 · 196 round items · generated from the mod's data by `tools/m
 | **Swift** | Moving fights. A kill gives you a short burst of speed. | 7.62x25mm Tokarev, 5.7x28mm |
 | **Duplex** | Crowds at short to mid range. Two projectiles per shot with a little spread. | 5.56x45mm, 5.45x39mm, 5.8mm DBP87, 7.62x39mm, 7.62x54mm, Hard Core Quartz |
 | **Smart** | Easy headshots at range. The round bends toward the nearest mob's head. | 6.8×51mm Fury, 6.5 Creedmoor, .308 Winchester, .30-06 Springfield, .50 BMG |
-| **Incendiary** | Damage over time. Sets mobs on fire (grenades: a fire burst). | Etched Quartz, 5.56x45mm, Hard Core Quartz, 12 Gauge, Cluster Quartz, 40mm, Fluix Infused |
+| **Incendiary** | Damage over time. Sets mobs on fire (grenades: a fire burst, 40mm also burning ground). | Etched Quartz, 5.56x45mm, Hard Core Quartz, 12 Gauge, Cluster Quartz, 40mm, Fluix Infused |
 | **Snake Shot** | Close range with a revolver. Turns the round into a small shotgun blast. | .357 Magnum, .500 Magnum |
 | **Slug** | Range with a shotgun. One heavy, accurate projectile. | 12 Gauge, Cluster Quartz |
 | **Flechette** | Armored targets with a shotgun. Darts that ignore armor and pierce. | 12 Gauge, Cluster Quartz |
@@ -47,8 +47,8 @@ Roundshift 0.7.0 · 196 round items · generated from the mod's data by `tools/m
 | Round | Damage | Armor pen. | Pierce | Handling | Special effect |
 |---|---|---|---|---|---|
 | **Hollow Point** | ×1.1 | ×0.5 | none | knockback +0.25 | — |
-| **AP** | ×1.03 | +30%p | +1 (.338 Lapua, .416 Barrett, .50 BMG: +2), −30% per mob pierced | — | — |
-| **API** | ×1 | +22%p | +1 (.338 Lapua, .416 Barrett, .50 BMG: +2), −30% per mob pierced | — | sets on fire 4s |
+| **AP** | ×1.08 | +30%p | +1 (.338 Lapua, .416 Barrett, .50 BMG: +2), −30% per mob pierced | — | — |
+| **API** | ×1.04 | +22%p | +1 (.338 Lapua, .416 Barrett, .50 BMG: +2), −30% per mob pierced | — | sets on fire 4s |
 | **Fragmenting** | ×0.9 | — | none | — | 7 fragments in a 35° cone behind the target, 4 blocks, each ×0.5 of the hit (blocked by walls) |
 | **+P** | ×1.25 | — | — | velocity ×1.1<br>loud (counts as an explosion for Mob Senses) | — |
 | **Match** | ×1 | +15%p | — | headshot ×1.5<br>spread ×0.6<br>ADS spread ×0.5<br>velocity ×1.1 | — |
@@ -59,26 +59,26 @@ Roundshift 0.7.0 · 196 round items · generated from the mod's data by `tools/m
 | **Swift** | ×1 | — | — | — | kill → Speed II for 2s |
 | **Duplex** | ×1.2 | — | — | spread +0.8<br>ADS spread +0.6 | 2 projectiles, each ×0.6 (total ×1.2); worse at long range |
 | **Smart** | ×0.9 | — | — | headshot ×0.85 | locks the nearest mob in a 10° cone within 64 blocks (not behind walls), turns up to 3° per tick toward its head |
-| **Incendiary** | ×0.9 | — | — | — | sets on fire 6s; 40mm, Fluix Infused: fire burst, radius 4 |
+| **Incendiary** | ×0.9 (40mm: ×1) | — | — | — | sets on fire 6s; 40mm, Fluix Infused: fire burst, radius 4; 40mm also leaves burning ground, radius 4, 8s: 2 + 1% max health per second (up to 20) to mobs inside; does not stack, does not hurt players, places no fire blocks |
 | **Snake Shot** | ×1.2 | — | — | spread ×3<br>ADS spread ×6 | 6 pellets (total ×1.2) |
 | **Slug** | ×1.15 | — | — | spread ×0.3<br>ADS spread ×0.2 | 1 projectile |
 | **Flechette** | ×0.8 | +30%p | +1 | — | — |
 | **HE** | ×1.3 | — | — | — | blast ×1.5, radius ×1.2 |
-| **Multipurpose** | ×1.1 | +30%p | +1, −30% per mob pierced | — | sets on fire 4s; blast 4 (fixed), radius 1.2 (fixed) |
-| **Explosive** | ×1 (12 Gauge, Cluster Quartz: ×0.15) | — | — | — | blast 6 (fixed), radius 1.5 (fixed); 12 Gauge, Cluster Quartz: one projectile, hit ×0.15, blast 35 (fixed), radius 2 (fixed) |
+| **Multipurpose** | ×1.1 | +30%p | +1, −30% per mob pierced | — | sets on fire 4s; blast 15 (fixed), radius 2 (fixed) |
+| **Explosive** | ×1 (12 Gauge, Cluster Quartz: ×0.15) | — | — | — | blast 12 (fixed), radius 2 (fixed); 12 Gauge, Cluster Quartz: one projectile, hit ×0.15, blast 35 (fixed), radius 2 (fixed) |
 | **Tear Gas** | 1 (fixed) | — | — | — | gas cloud radius 4.5, 12s: Slowness II, Blindness, Weakness (3s each pulse); affects players too |
 | **Smoke** | 1 (fixed) | — | — | — | smoke radius 6, 20s; Blindness inside |
 | **Decoy** | 1 (fixed) | — | — | — | beeping stick for 30s; hostile mobs within 48 blocks walk to it; no explosion |
 | **Illumination** | 1 (fixed) | — | — | — | bursts in the air after 15 blocks (or at the top of its arc); lights a 15-block radius for 30s; no explosion |
-| **Airburst** | ×0.9 | — | — | — | blast ×0.8, radius ×1.2; proximity fuse 3 blocks (checks its whole path each tick), safe for the first 4 blocks |
+| **Airburst** | ×0.9 | — | — | — | blast ×1, radius ×1.2; proximity fuse 3 blocks (checks its whole path each tick), safe for the first 4 blocks |
 | **Overload** | ×1.6 | +20%p | +2, −15% per mob pierced | velocity ×1.3<br>recoil ×2<br>loud (counts as an explosion for Mob Senses) | gold border |
 
 ## Page 2 — special rounds (lilac border)
 
 | Round | Pick it for | Damage | Special effect | Calibers |
 |---|---|---|---|---|
-| **Bleeding** | Long fights. Bleeding stacks with each hit and bursts at the top stack. | ×0.9 | Bleeding 8s; each hit adds a stack (timer resets); 0.8 damage/s per stack; at stack 5 it bursts: 15 damage + 30% to enemies within 2.5 blocks | 9mm, .45 ACP, 10mm Auto, 7.62x25mm Tokarev, .22 Winchester Magnum, .357 Magnum, .500 Magnum, 5.56x45mm, 5.45x39mm, .300BLK, 7.62x39mm, 9x39mm, 6.5 Creedmoor, .308 Winchester, 7.62x54mm, .45-70 |
-| **Venom** | Undead and tough mobs. Strong poison damage that also works on undead. | ×0.9 | Venom 8s: 1.5 damage/s, direct damage (works on undead) | 9mm, .22 Winchester Magnum, 5.56x45mm, .300BLK, 7.62x39mm, 9x39mm, .308 Winchester, 8mm Mauser, 12 Gauge |
+| **Bleeding** | Long fights. Bleeding stacks with each hit and bursts at the top stack. | ×0.9 | Bleeding 8s; each hit adds a stack (timer resets); 0.8 damage/s per stack; at stack 5 it bursts: 10 + 3% max health (up to 70), and 30% of that to enemies within 2.5 blocks | 9mm, .45 ACP, 10mm Auto, 7.62x25mm Tokarev, .22 Winchester Magnum, .357 Magnum, .500 Magnum, 5.56x45mm, 5.45x39mm, .300BLK, 7.62x39mm, 9x39mm, 6.5 Creedmoor, .308 Winchester, 7.62x54mm, .45-70 |
+| **Venom** | Undead and tough mobs. Strong poison damage that also works on undead. | ×0.9 | Venom 8s: 1.5 + 1.5% max health per second (up to 30), direct damage (works on undead) | 9mm, .22 Winchester Magnum, 5.56x45mm, .300BLK, 7.62x39mm, 9x39mm, .308 Winchester, 8mm Mauser, 12 Gauge |
 | **Exposing** | Team or follow-up damage. The target takes more damage from everything. | ×0.9 | Exposed 20s: takes +30% damage from everything | .45 ACP, 5.56x45mm, 7.62x39mm, 6.5 Creedmoor, .308 Winchester, 7.62x54mm, .30-06 Springfield, .338 Lapua, .50 BMG |
 | **Slowing** | Kiting. Slows movement and attack speed. | ×0.9 (40mm, Fluix Infused: ×0.5) | Slowed 8s: movement −35%, attack speed −15%; 40mm, Fluix Infused: hit ×0.5, blast 5 (fixed), radius 3 (fixed), slows everything within 4 blocks | 9mm, .45 ACP, 10mm Auto, .22 Winchester Magnum, .357 Magnum, 5.56x45mm, 8mm Mauser, 12 Gauge, 40mm, Fluix Infused |
 | **Shock** | Crowds. Chains to nearby mobs and locks them in place. | ×0.8 | chains to up to 4 more mobs (each jump ≤ 6 blocks, in sight, 1 damage); every mob hit is locked in place 7s (can't move or attack), then immune 3s; minibosses 2s | 9mm, .45 ACP |

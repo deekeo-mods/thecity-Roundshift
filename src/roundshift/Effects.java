@@ -79,7 +79,7 @@ public final class Effects {
     /** 머리 위 아이콘 순서(보내는 번호) */
     public static final List<DeferredHolder<MobEffect, MobEffect>> ICONS = List.of(BLEED, VENOM, VULNERABLE, SLOWED, SHOCKED);
 
-    public static final ResourceKey<DamageType> BLEED_DMG = dmg("bleed"), VENOM_DMG = dmg("venom"), SHOCK_DMG = dmg("shock");
+    public static final ResourceKey<DamageType> BLEED_DMG = dmg("bleed"), VENOM_DMG = dmg("venom"), SHOCK_DMG = dmg("shock"), FIRE_DMG = dmg("fire_zone");
 
     private static final String BY = "roundshift_dot_by", DPS = "roundshift_dps_", VULN = "roundshift_vuln",
             SHOCK_OK = "roundshift_shock_ok", STK = "roundshift_stk", STK_T = "roundshift_stk_t", STK_BY = "roundshift_stk_by",
@@ -178,6 +178,19 @@ public final class Effects {
         return RoundConfig.bossImmune().contains(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()) + "/" + kind);
     }
 
+    static float num(JsonObject o, String key, float def) { return o.has(key) ? o.get(key).getAsFloat() : def; }
+
+    /**
+     * 0.7.2(설계방 12-23): 고정 피해 + 최대 체력 × share, 합친 값의 상한 cap(0 = 없음).
+     * 보스(c:bosses)는 최대 체력 몫에 boss_effect_scale을 곱함(미니보스는 그대로 다 받음)
+     */
+    static float withHealth(LivingEntity e, float flat, float share, float cap) {
+        float part = e.getMaxHealth() * share;
+        if (isBoss(e)) part *= (float) RoundConfig.bossEffectScale();
+        float v = flat + part;
+        return cap > 0 ? Math.min(cap, v) : v;
+    }
+
     private static int scaled(LivingEntity e, int ticks) {
         return isBoss(e) ? Math.max(10, Math.round(ticks * (float) RoundConfig.bossEffectScale())) : ticks;
     }
@@ -204,8 +217,10 @@ public final class Effects {
                 MobEffectInstance cur = t.getEffect(BLEED);
                 if (cur != null) amp = cur.getAmplifier() + 1;
                 if (burstAt > 0 && amp + 1 >= burstAt) {
-                    float dmg = dot.has("burst_damage") ? dot.get("burst_damage").getAsFloat() : 15f;
-                    if (boss) dmg *= (float) RoundConfig.bossEffectScale();
+                    // 0.7.2: 고정 + 최대 체력 몫(상한 burst_cap). 보스는 고정 몫도 줄임(0.5.1부터)
+                    float flat = num(dot, "burst_damage", 15f);
+                    if (boss) flat *= (float) RoundConfig.bossEffectScale();
+                    float dmg = withHealth(t, flat, num(dot, "burst_max_health", 0f), num(dot, "burst_cap", 0f));
                     burst(t, dmg, owner, dot);
                     continue;
                 }
@@ -213,7 +228,9 @@ public final class Effects {
             }
             if (raw.has("dot") && (isHolder(h, BLEED) || isHolder(h, VENOM))) {
                 // per_tick = 효과가 한 번 돌 때 단계마다 피해(출혈 0.5초마다, 맹독 1초마다)
-                float per = raw.getAsJsonObject("dot").has("per_tick") ? raw.getAsJsonObject("dot").get("per_tick").getAsFloat() : 1f;
+                // 0.7.2: 맹독은 + 최대 체력 몫(max_health, 상한 cap). 출혈 지속 피해는 고정 그대로
+                JsonObject dot = raw.getAsJsonObject("dot");
+                float per = withHealth(t, num(dot, "per_tick", 1f), num(dot, "max_health", 0f), num(dot, "cap", 0f));
                 t.getPersistentData().putFloat(DPS + (isHolder(h, BLEED) ? "bleed" : "venom"), per);
                 if (owner != null) t.getPersistentData().putUUID(BY, owner.getUUID());
             }

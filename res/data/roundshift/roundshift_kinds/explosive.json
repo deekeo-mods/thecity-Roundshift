@@ -6,10 +6,10 @@
     "explosion": {
       "explode": true,
       "radius": {
-        "function": "y = 1.5"
+        "function": "y = 2"
       },
       "damage": {
-        "function": "y = 6"
+        "function": "y = 12"
       }
     }
   },

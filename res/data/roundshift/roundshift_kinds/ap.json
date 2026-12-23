@@ -1,7 +1,7 @@
 {
   "modifiers": {
     "damage": {
-      "multiplier": 1.03
+      "multiplier": 1.08
     },
     "armor_ignore": {
       "addend": 0.3

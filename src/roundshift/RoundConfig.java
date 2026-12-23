@@ -88,7 +88,7 @@ public final class RoundConfig {
 
     private static final String IMMUNE_DEFAULT = "minecraft:wither/venom,minecraft:wither_skeleton/venom";
 
-    private static final String BOSS_LINES = "# boss_effect_scale: bosses (tag c:bosses) are not immune to round effects, they get them scaled by this (duration, vulnerable bonus, execute bonus). 0..1\n"
+    private static final String BOSS_LINES = "# boss_effect_scale: bosses (tag c:bosses) are not immune to round effects, they get them scaled by this (duration, vulnerable bonus, execute bonus, max-health part of bleed burst / venom / fire zone). 0..1\n"
             + "boss_effect_scale=0.4\n"
             + "# boss_immune: comma separated entity/kind pairs that are fully immune (any mob, not only bosses), e.g. minecraft:wither/venom\n"
             + "boss_immune=minecraft:wither/venom,minecraft:wither_skeleton/venom\n"

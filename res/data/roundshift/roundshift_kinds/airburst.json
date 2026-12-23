@@ -9,7 +9,7 @@
         "multiplier": 1.2
       },
       "damage": {
-        "multiplier": 0.8
+        "multiplier": 1.0
       }
     }
   },

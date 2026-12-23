@@ -7,6 +7,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
@@ -15,6 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Display;
@@ -24,10 +26,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -45,6 +50,8 @@ import java.util.List;
  *   <li>cloud(최루): 하얀 가스 구름, 안에 있는 몹(players=true면 사람도)에게 1초마다 효과</li>
  *   <li>smoke(연막): 짙은 연기, 안에 있는 몹은 눈이 가려지고 목표를 잃음, 밖의 몹도 연기 안의 목표를 놓침</li>
  *   <li>burst(공포·속박·소이 유탄): 떨어진 순간 범위 안에 한 번 효과(소이는 불, 0.3.7)</li>
+ *   <li>fire(0.7.2 불장판, 40mm 소이): 종류 데이터 area의 "fire_zone". 진짜 불 블록은 안 놓음(건물 안 탐). 안의 몹에게 1초마다 피해,
+ *       겹쳐도 몹 하나는 1초에 한 번만, 가까운 곳에 또 쏘면 시간만 새로. 사람·불에 안 타는 몹은 안 받음</li>
  *   <li>lure(유인): 떨어진 자리에 막대(피뢰침 모양)가 박혀 삑삑 소리 → 범위 안 적대 몹이 그쪽으로 걸어감(가까이 붙은 목표가 없는 몹만)</li>
  * </ul>
  * 보스(c:bosses)는 효과 안 받음. 박힌 막대는 시간이 끝나면 사라지고, 서버를 껐다 켜서 남은 것도 지움.
@@ -53,7 +60,7 @@ public final class AreaZones {
     public static final String MARKER_TAG = "roundshift_marker", DONE = "roundshift_area_done";
 
     private record Zone(ServerLevel level, Vec3 pos, String type, double radius, int end, List<RoundData.Eff> effects,
-                        boolean players, double lureRadius, Entity owner, Entity marker, int fireTicks, RoundData.Kind kind) {}
+                        boolean players, double lureRadius, Entity owner, Entity marker, int fireTicks, RoundData.Kind kind, JsonObject fire) {}
 
     private static final List<Zone> ZONES = new ArrayList<>();
     private static final ParticleOptions GAS = new DustParticleOptions(new Vector3f(0.45f, 0.85f, 0.25f), 3.0f);
@@ -112,16 +119,66 @@ public final class AreaZones {
         double lure = a.has("lure_radius") ? a.get("lure_radius").getAsDouble() : 40;
         Entity owner = bullet instanceof net.minecraft.world.entity.projectile.Projectile p ? p.getOwner() : null;
         Entity marker = type.equals("lure") ? spawnMarker(sl, at) : null;
-        Zone z = new Zone(sl, at, type, r, now + Math.max(1, ticks), k.effects(), players, lure, owner, marker, k.fireTicks(), k);
+        Zone z = new Zone(sl, at, type, r, now + Math.max(1, ticks), k.effects(), players, lure, owner, marker, k.fireTicks(), k, null);
         if (k.raw() != null && k.raw().has("flare")) FlareLights.start(sl, at, k.raw().getAsJsonObject("flare"));
         if (type.equals("burst")) {
             apply(z);
             puff(z, ParticleTypes.EXPLOSION, 3);
             puff(z, colored(k), 40);
+            if (a.has("fire_zone")) startFire(sl, at, r, owner, k, a.getAsJsonObject("fire_zone"));
             return;
         }
         ZONES.add(z);
         if (type.equals("lure")) sl.playSound(null, at.x, at.y, at.z, SoundEvents.TRIDENT_HIT_GROUND, SoundSource.PLAYERS, 1.5f, 0.8f);
+    }
+
+    private static final String FIRE_T = "roundshift_fire_t";
+
+    /** 0.7.2 불장판 시작. 공중(몹 몸통·벽)에서 터졌으면 바로 아래 바닥(6칸 안)에 깖. 이미 있는 장판 가운데 근처(반경의 절반)면 새로 안 만들고 시간만 새로 */
+    private static void startFire(ServerLevel sl, Vec3 at, double r, Entity owner, RoundData.Kind k, JsonObject f) {
+        Vec3 from = at.add(0, 0.1, 0);
+        var ground = sl.clip(new ClipContext(from, from.add(0, -6, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
+        Vec3 pos = ground.getType() == HitResult.Type.MISS ? at : ground.getLocation();
+        int end = now + Math.max(1, Math.round(Effects.num(f, "seconds", 8f) * 20));
+        Zone z = new Zone(sl, pos, "fire", r, end, List.of(), false, 0, owner, null, 0, k, f);
+        for (int i = 0; i < ZONES.size(); i++) {
+            Zone o = ZONES.get(i);
+            if (o.type().equals("fire") && o.level() == sl && o.pos().distanceToSqr(pos) <= r * r * 0.25) {
+                ZONES.set(i, new Zone(sl, o.pos(), "fire", o.radius(), end, List.of(), false, 0, owner, null, 0, k, f));
+                return;
+            }
+        }
+        ZONES.add(z);
+    }
+
+    /** 불장판 안의 몹 태우기. 몹마다 마지막으로 탄 때를 적어 둬서 장판이 겹쳐도 1초에 한 번 */
+    private static void burn(Zone z) {
+        long t = z.level().getGameTime();
+        DamageSource src = null;
+        for (LivingEntity e : inside(z, z.radius())) {
+            if (!(e instanceof Mob) || e.fireImmune()) continue;
+            CompoundTag d = e.getPersistentData();
+            long gone = t - d.getLong(FIRE_T);
+            if (d.contains(FIRE_T) && gone >= 0 && gone < 20) continue;
+            d.putLong(FIRE_T, t);
+            if (src == null) src = new DamageSource(z.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(Effects.FIRE_DMG), null, z.owner());
+            Effects.hurtKeep(e, src, Effects.withHealth(e, Effects.num(z.fire(), "per_second", 2f),
+                    Effects.num(z.fire(), "max_health", 0f), Effects.num(z.fire(), "cap", 0f)));
+        }
+    }
+
+    /** 불장판 그림: 바닥 가득 불꽃 + 테두리(어디까지인지 보이게) */
+    private static void flames(Zone z, int age) {
+        double s = z.radius() * 0.45, x = z.pos().x, y = z.pos().y, zz = z.pos().z;
+        if (age % 4 == 0) {
+            z.level().sendParticles(ParticleTypes.FLAME, x, y + 0.15, zz, 22, s, 0.08, s, 0.015);
+            z.level().sendParticles(ParticleTypes.SMOKE, x, y + 0.5, zz, 4, s, 0.2, s, 0.01);
+        }
+        if (age % 10 == 0) for (int i = 0; i < 16; i++) {
+            double a = Math.PI * 2 * i / 16;
+            z.level().sendParticles(ParticleTypes.SMALL_FLAME, x + Math.cos(a) * z.radius(), y + 0.15, zz + Math.sin(a) * z.radius(), 1, 0.05, 0.03, 0.05, 0);
+        }
+        if (age % 20 == 0) z.level().playSound(null, x, y, zz, SoundEvents.FIRE_AMBIENT, SoundSource.PLAYERS, 1.2f, 0.9f);
     }
 
     private static void tick() {
@@ -142,6 +199,10 @@ public final class AreaZones {
                 case "smoke" -> {
                     if (age % 3 == 0) { puff(z, ParticleTypes.CAMPFIRE_COSY_SMOKE, (int) (z.radius() * 3)); puff(z, ParticleTypes.LARGE_SMOKE, (int) (z.radius() * 4)); }
                     if (age % 10 == 0) { apply(z); blind(z); }
+                }
+                case "fire" -> {
+                    if (now % 5 == 0) burn(z);
+                    flames(z, age);
                 }
                 case "lure" -> {
                     if (age % 10 == 0) z.level().sendParticles(new DustParticleOptions(new Vector3f(1f, 0.1f, 0.1f), 1.2f), z.pos().x, z.pos().y + 0.9, z.pos().z, 3, 0.05, 0.05, 0.05, 0);

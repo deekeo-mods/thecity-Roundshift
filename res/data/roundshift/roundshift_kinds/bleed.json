@@ -15,7 +15,9 @@
     "per_tick": 0.4,
     "max_level": 5,
     "burst_at": 5,
-    "burst_damage": 15,
+    "burst_damage": 10,
+    "burst_max_health": 0.03,
+    "burst_cap": 70,
     "burst_radius": 2.5,
     "burst_splash": 0.3
   },

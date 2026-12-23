@@ -295,6 +295,8 @@
   "death.attack.roundshift.bleed.player": "%1$s bled out from %2$s's round",
   "death.attack.roundshift.venom": "%1$s succumbed to venom",
   "death.attack.roundshift.venom.player": "%1$s succumbed to %2$s's venom",
+  "death.attack.roundshift.fire_zone": "%1$s was burned to ashes",
+  "death.attack.roundshift.fire_zone.player": "%1$s was burned to ashes by %2$s",
   "death.attack.roundshift.execute": "%1$s was executed",
   "death.attack.roundshift.execute.player": "%1$s was executed by %2$s",
   "death.attack.roundshift.shock": "%1$s was electrocuted",

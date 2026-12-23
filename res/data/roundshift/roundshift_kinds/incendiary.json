@@ -9,10 +9,23 @@
     }
   },
   "fire_seconds": 6,
+  "caliber_modifiers": {
+    "40mm": {
+      "damage": {
+        "multiplier": 1.0
+      }
+    }
+  },
   "caliber_area": {
     "40mm": {
       "type": "burst",
-      "radius": 4
+      "radius": 4,
+      "fire_zone": {
+        "seconds": 8,
+        "per_second": 2,
+        "max_health": 0.01,
+        "cap": 20
+      }
     },
     "aa_grenade": {
       "type": "burst",
