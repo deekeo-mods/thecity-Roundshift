@@ -6,6 +6,7 @@
   "mixins": [
     "AmmoItemMixin",
     "AmmoBoxMixin",
+    "WirelessAmmoBoxMixin",
     "AmmoBuilderMixin",
     "UnloadMixin",
     "DropMixin",

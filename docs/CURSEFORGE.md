@@ -14,6 +14,7 @@
 - **Tooltip and wheel stats** show damage, blast, armor pen., pierce and headshot changes in green (better) or red (worse).
 - **JEI** (optional): press **U** on a round to see every gun that can fire it.
 - **Mob Senses** (optional): +P and overload rounds are loud enough to be heard as explosions, the decoy grenade rings. Without Mob Senses, vanilla vibrations are used.
+- **[TaCZ] Applied Ammo Box** (optional): the wireless ammo box pulls the round you selected from your ME network, not just the base ammo.
 - Rounds for a caliber that no installed gun pack uses are hidden automatically.
 
 ## Rounds
@@ -42,7 +43,7 @@
 ## Requirements
 - Minecraft 1.21.1 · NeoForge
 - **TaCZ (Timeless and Classics Zero) 1.2.0 or newer** — required
-- Optional: JEI, Mob Senses, Applied Armorer gun pack
+- Optional: JEI, Mob Senses, [TaCZ] Applied Ammo Box, Applied Armorer gun pack
 
 ## Config (`config/roundshift.properties`)
 - `noise_mode` — `auto` (Mob Senses if installed, otherwise vanilla vibrations) · `mobsenses` · `vanilla` · `off`
@@ -79,6 +80,7 @@ Bug reports and ideas are welcome.
 - **설명칸·휠 수치**: 피해·폭발·방어 무시·관통·헤드샷 변화를 좋으면 초록, 나쁘면 빨강으로.
 - **JEI**(선택): 탄에 **U** → 그 탄을 쓰는 총 목록.
 - **Mob Senses**(선택): +P·과부하 탄은 폭발 소리처럼 크게 들리고, 유인 유탄이 울립니다. 없으면 바닐라 진동을 씀.
+- **[TaCZ] Applied Ammo Box**(선택): 무선 탄박스가 기본 탄뿐 아니라 고른 변형탄도 ME 저장망에서 꺼내 장전합니다.
 - 깔린 총기팩이 안 쓰는 구경의 탄은 자동으로 숨겨짐.
 
 ## 탄 종류
@@ -107,7 +109,7 @@ Bug reports and ideas are welcome.
 ## 필요한 것
 - Minecraft 1.21.1 · NeoForge
 - **TaCZ 1.2.0 이상** — 필수
-- 선택: JEI, Mob Senses, Applied Armorer 총기팩
+- 선택: JEI, Mob Senses, [TaCZ] Applied Ammo Box, Applied Armorer 총기팩
 
 ## 설정 (`config/roundshift.properties`)
 - `noise_mode` — `auto`(Mob Senses 있으면 그걸로, 없으면 바닐라 진동) · `mobsenses` · `vanilla` · `off`

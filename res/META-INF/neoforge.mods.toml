@@ -5,7 +5,7 @@ issueTrackerURL = "https://github.com/deekeo-mods/thecity-Roundshift/issues"
 
 [[mods]]
 modId = "roundshift"
-version = "0.7.2"
+version = "0.7.3"
 displayName = "Roundshift"
 authors = "D (Deekeo)"
 displayURL = "https://github.com/deekeo-mods/thecity-Roundshift"
@@ -45,6 +45,13 @@ side = "BOTH"
 
 [[dependencies.roundshift]]
 modId = "jei"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.roundshift]]
+modId = "applied_ammo_box"
 type = "optional"
 versionRange = "*"
 ordering = "NONE"
