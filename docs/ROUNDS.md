@@ -1,6 +1,6 @@
 # Roundshift — rounds and stats
 
-Roundshift 0.7.3 · 196 round items · generated from the mod's data by `tools/make_rounds_doc.py`.
+Roundshift 0.7.4 · 196 round items · generated from the mod's data by `tools/make_rounds_doc.py`.
 
 **How to read the numbers**
 - Every number is **relative to the base round of the same caliber** (TaCZ damage comes from the gun, so a variant changes the base value, it does not set it). `×1.25` = 25% more, `+1` = one more, `fixed` = always that value.

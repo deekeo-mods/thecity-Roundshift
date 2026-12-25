@@ -7,6 +7,8 @@
     "AmmoItemMixin",
     "AmmoBoxMixin",
     "WirelessAmmoBoxMixin",
+    "AmmoStorageMixin",
+    "AmmoStoragePickupMixin",
     "AmmoBuilderMixin",
     "UnloadMixin",
     "DropMixin",
