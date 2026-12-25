@@ -269,6 +269,7 @@
   "roundshift.tab.large": "Variants: Large caliber",
   "roundshift.tab.special": "Variants: Shotgun Shell",
   "roundshift.tab.grenade": "Variants: Grenade",
+  "message.roundshift.other_ammo": "Out of selected ammo: %s · Hold [%s] to pick %s",
   "screen.roundshift.wheel": "Ammo",
   "screen.roundshift.property": "Special",
   "screen.roundshift.property_page": "Special rounds",

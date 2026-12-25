@@ -473,6 +473,7 @@ KIND_DATA = {
 }
 
 UI_LANG = {
+    "message.roundshift.other_ammo": ("Out of selected ammo: %s · Hold [%s] to pick %s", "고른 탄 없음: %s · [%s] 키를 꾹 눌러 %s 고르기"),
     "screen.roundshift.wheel": ("Ammo", "탄 선택"),
     "screen.roundshift.property": ("Special", "특수"),
     "screen.roundshift.property_page": ("Special rounds", "특수탄"),

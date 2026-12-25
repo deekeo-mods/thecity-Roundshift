@@ -1,5 +1,13 @@
 package roundshift.client;
 
+import net.minecraft.network.chat.Component;
+import com.tacz.guns.util.AttachmentDataUtils;
+import com.tacz.guns.api.item.gun.AbstractGunItem;
+import com.tacz.guns.api.item.builder.AmmoItemBuilder;
+import com.tacz.guns.api.item.IAmmoBox;
+import com.tacz.guns.api.item.IAmmo;
+import com.tacz.guns.api.entity.IGunOperator;
+import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.client.input.ReloadKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -61,8 +69,36 @@ public final class WheelClient {
             }
         } else {
             pending = false;
+            hintOtherAmmo(mc.player);
             doReload();
         }
+    }
+
+    /**
+     * 0.7.5(D 12-25): 고른 탄은 없는데 같은 구경의 다른 탄(낱개·탄박스)은 있을 때 R을 짧게 누르면 아무 일도 없어서 고장처럼 보였음
+     * → 저절로 바꾸지는 않고, 무슨 탄이 없고 어떻게 바꾸는지 화면에 알려 줌
+     */
+    private static void hintOtherAmmo(LocalPlayer p) {
+        ItemStack gun = p.getMainHandItem();
+        if (!(gun.getItem() instanceof AbstractGunItem agi) || !IGunOperator.fromLivingEntity(p).needCheckAmmo()) return;
+        if (agi.useInventoryAmmo(gun) || agi.useDummyAmmo(gun) || agi.canReload(p, gun)) return;
+        var idx = TimelessAPI.getCommonGunIndex(agi.getGunId(gun)).orElse(null);
+        if (idx == null || agi.getCurrentAmmoCount(gun) >= AttachmentDataUtils.getAmmoCountWithAttachment(gun, idx.getGunData())) return;
+        ResourceLocation current = RoundData.effectiveAmmo(gun);
+        List<ResourceLocation> opts = RoundData.options(gun);
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack st = p.getInventory().getItem(i);
+            ResourceLocation id = st.getItem() instanceof IAmmo a ? a.getAmmoId(st)
+                    : st.getItem() instanceof IAmmoBox b && b.getAmmoCount(st) > 0 ? b.getAmmoId(st) : null;
+            if (id == null || id.equals(current) || !opts.contains(id)) continue;
+            p.displayClientMessage(Component.translatable("message.roundshift.other_ammo", ammoName(current),
+                    ReloadKey.RELOAD_KEY.getTranslatedKeyMessage(), ammoName(id)), true);
+            return;
+        }
+    }
+
+    private static Component ammoName(ResourceLocation id) {
+        return AmmoItemBuilder.create().setId(id).setCount(1).build().getHoverName();
     }
 
     private static void doReload() {
@@ -76,7 +112,9 @@ public final class WheelClient {
 
     /** 휠에서 탄을 골랐을 때 */
     static void choose(ResourceLocation id, ResourceLocation current) {
-        if (id == null || id.equals(current)) return;
+        if (id == null) return;
+        // 0.7.5: 이미 쓰는 탄을 다시 골라도 장전은 함(전에는 아무 일도 없었음)
+        if (id.equals(current)) { doReload(); return; }
         Variants.V v = RoundData.variantInfo(id);
         if (v != null && RoundData.isProperty(id)) propertyKind = v.kind();
         PacketDistributor.sendToServer(new RoundData.SelectPayload(id.toString()));

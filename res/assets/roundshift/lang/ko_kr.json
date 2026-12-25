@@ -269,6 +269,7 @@
   "roundshift.tab.large": "변형탄: 대구경",
   "roundshift.tab.special": "변형탄: 산탄",
   "roundshift.tab.grenade": "변형탄: 유탄",
+  "message.roundshift.other_ammo": "고른 탄 없음: %s · [%s] 키를 꾹 눌러 %s 고르기",
   "screen.roundshift.wheel": "탄 선택",
   "screen.roundshift.property": "특수",
   "screen.roundshift.property_page": "특수탄",
