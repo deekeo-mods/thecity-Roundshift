@@ -6,7 +6,7 @@ import json, os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-MOD_VERSION = "0.7.2"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
+MOD_VERSION = "0.7.6"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
 A = os.path.join(ROOT, "res", "assets", "roundshift")
 D = os.path.join(ROOT, "res", "data", "roundshift")
 
@@ -22,11 +22,11 @@ CALIBERS = [
     ("545",    "5.45",      "5.45",      ["tacz:545x39"],      "rifle",   80, ["hp", "ap", "frag", "duplex", "bleed"]),
     ("58",     "5.8",       "5.8",       ["tacz:58x42"],       "rifle",   80, ["hp", "ap", "plusp", "duplex", "match"]),
     ("762x39", "7.62x39",   "7.62x39",   ["tacz:762x39"],      "rifle",   60, ["hp", "api", "plusp", "duplex", "bleed", "venom", "vuln"]),
-    ("308",    ".308",      ".308",      ["tacz:308"],         "rifle",   40, ["hp", "api", "smart", "match", "overload", "bleed", "venom", "vuln"]),
+    ("308",    ".308",      ".308",      ["tacz:308"],         "rifle",   40, ["hp", "api", "smart", "match", "du", "overload", "bleed", "venom", "vuln"]),   # 0.7.6: 열화우라늄(du)
     ("68x51",  "6.8x51",    "6.8x51",    ["tacz:68x51fury"],   "rifle",   40, ["hp", "api", "plusp", "match", "smart", "overload"]),
-    ("338",    ".338",      ".338",      ["tacz:338"],         "large",   20, ["ap", "api", "match", "vuln", "execute"]),
-    ("50bmg",  ".50 BMG",   ".50 BMG",   ["tacz:50bmg"],       "large",   20, ["ap", "smart", "api", "multi", "overload", "vuln"]),
-    ("416",    ".416",      ".416",      ["tacz:416barrett"],  "large",   20, ["ap", "api", "match", "execute"]),
+    ("338",    ".338",      ".338",      ["tacz:338"],         "large",   20, ["ap", "api", "match", "du", "vuln", "execute"]),
+    ("50bmg",  ".50 BMG",   ".50 BMG",   ["tacz:50bmg"],       "large",   20, ["ap", "smart", "api", "du", "multi", "overload", "vuln"]),
+    ("416",    ".416",      ".416",      ["tacz:416barrett"],  "large",   20, ["ap", "api", "match", "du", "execute"]),
     # 0.3.2(D 12-09): TaCZ 기본 총기팩의 나머지 구경 8개(우리 팩은 꺼 두지만 다른 팩은 씀)
     ("357mag", ".357 Magnum", ".357 매그넘", ["tacz:357mag"], "pistol", 48, ["hp", "ap", "frag", "plusp", "snake", "hardcast", "bleed", "slow"]),
     ("500mag", ".500 Magnum", ".500 매그넘", ["tacz:500mag"], "pistol", 42, ["hp", "ap", "plusp", "snake", "hardcast", "explosive", "bleed", "execute"]),
@@ -34,7 +34,7 @@ CALIBERS = [
     ("22wmr",  ".22 WMR",   ".22 WMR",   ["tacz:22wmr"],       "pistol",  64, ["hp", "frag", "bleed", "venom", "slow"]),
     ("3006",   ".30-06",    ".30-06",    ["tacz:30_06"],       "rifle",   36, ["hp", "api", "plusp", "match", "smart", "vuln"]),
     ("4570",   ".45-70",    ".45-70",    ["tacz:45_70"],       "rifle",   48, ["hp", "api", "hardcast", "overload", "bleed", "execute"]),
-    ("762x54", "7.62x54R",  "7.62x54R",  ["tacz:762x54"],      "rifle",   60, ["hp", "api", "frag", "plusp", "duplex", "bleed", "vuln"]),
+    ("762x54", "7.62x54R",  "7.62x54R",  ["tacz:762x54"],      "rifle",   60, ["hp", "api", "frag", "plusp", "duplex", "du", "bleed", "vuln"]),
     ("792x57", "7.92x57",   "7.92x57",   ["tacz:792x57"],      "rifle",   36, ["hp", "api", "frag", "match", "venom", "slow"]),
     ("12g",    "12 Gauge",  "12게이지",   ["tacz:12g"],         "shell",   30, ["slug", "flechette", "incendiary", "hardcast", "explosive", "venom", "slow"]),
     ("40mm",   "40mm",      "40mm",      ["tacz:40mm"],        "grenade", 20, ["he", "incendiary", "tear_gas", "smoke", "decoy", "flare", "airburst", "slow"]),
@@ -62,7 +62,7 @@ CAL_ORDER = ["9mm", "45acp", "10mm", "762x25", "22wmr", "357mag", "magnum", "500
              "12g", "aa_cluster", "40mm", "aa_grenade"]
 # 0.4.0(D 12-11, 02.B.1): HP → AP → 철갑소이 → 분열 → +P → 매치 → 하드캐스트 → 경량 → 침투 → 누적 → 기동 → 예광 → 소이 → 특수
 #   → 고폭·다목적·폭발 → 최루·연막·유인·조명·공중폭발 → 과부하 → 2페이지(출혈·맹독·취약·둔화·전격·처형)
-KIND_ORDER = ["hp", "ap", "api", "frag", "plusp", "match", "hardcast", "light", "penetrator", "stacking", "swift", "duplex", "smart",
+KIND_ORDER = ["hp", "ap", "api", "frag", "plusp", "match", "hardcast", "light", "penetrator", "du", "stacking", "swift", "duplex", "smart",
               "incendiary", "snake", "slug", "flechette", "he", "multi", "explosive", "tear_gas", "smoke", "decoy", "flare", "airburst",
               "overload", "bleed", "venom", "vuln", "slow", "shock", "execute"]
 # 0.3.8(D 12-10): 해금 랭크(우리 팩 전용 — 설정 unlock_prefix가 비어 있으면 안 씀 = 전부 열림)
@@ -113,7 +113,7 @@ NAMES = {
 # 이름 안에 들어가는 종류 낱말(한국어, 영어)
 KIND_WORD = {"hp": ("할로포인트", "Hollow Point"), "ap": ("철갑", "AP"), "api": ("철갑소이", "API"), "frag": ("분열", "Fragmenting"),
              "plusp": ("+P", "+P"), "match": ("매치", "Match"), "hardcast": ("하드캐스트", "Hard Cast"), "light": ("경량", "Lightweight"),
-             "penetrator": ("침투", "Penetrator"), "stacking": ("누적", "Stacking"), "swift": ("기동", "Swift"),
+             "penetrator": ("침투", "Penetrator"), "du": ("열화우라늄", "Depleted Uranium"), "stacking": ("누적", "Stacking"), "swift": ("기동", "Swift"),
              "duplex": ("이중", "Duplex"), "smart": ("스마트", "Smart"), "incendiary": ("소이", "Incendiary"), "snake": ("스네이크샷", "Snake Shot"),
              "slug": ("슬러그", "Slug"), "flechette": ("플레셰트", "Flechette"), "he": ("고폭", "HE"), "multi": ("다목적", "Multipurpose"),
              "explosive": ("폭발", "Explosive"), "tear_gas": ("최루", "Tear Gas"), "smoke": ("연막", "Smoke"), "decoy": ("유인", "Decoy"),
@@ -152,6 +152,7 @@ KINDS = {
     "hardcast":   ("Hard Cast", "하드캐스트탄", "hardcast"),
     "light":      ("Lightweight", "경량탄", "light"),
     "penetrator": ("Penetrator", "침투탄", "pen"),
+    "du":         ("Depleted Uranium", "열화우라늄탄", "du"),   # 0.7.6(D 12-25)
     "stacking":   ("Stacking", "누적탄", "stack"),
     "swift":      ("Swift", "기동탄", "swift"),
     "multi":      ("Multipurpose", "다목적탄", "multi"),
@@ -177,7 +178,7 @@ BAND = {"hp": (236, 200, 40), "ap": (40, 40, 44), "inc": (205, 45, 40), "frag": 
         "slug": (45, 65, 170), "flec": (190, 230, 40), "buck": (45, 65, 170), "gas": (60, 190, 60), "smoke": (115, 115, 120),
         "weak": (190, 150, 240),
         # 0.4.0 새 종류 색
-        "api": (150, 30, 30), "match": (60, 110, 200), "hardcast": (95, 95, 100), "light": (250, 170, 200), "pen": (60, 60, 160),
+        "api": (150, 30, 30), "match": (60, 110, 200), "hardcast": (95, 95, 100), "light": (250, 170, 200), "pen": (60, 60, 160), "du": (190, 215, 50),
         "stack": (255, 140, 60), "swift": (170, 230, 90), "multi": (40, 120, 60), "explo": (220, 70, 20), "flare": (255, 240, 150),
         "airburst": (100, 160, 220), "overload": (255, 180, 0), "execute": (225, 215, 180),   # 0.3.1(D 12-09): 속박 청록과 헷갈려서 회청색 → 연보라
         # 0.3.0: 기본탄 그림(TaCZ 기본 탄 아이콘 대신, 설정 base_ammo_icons) — 종류 색 없이 이름표 아래 줄만 회색
@@ -375,7 +376,7 @@ CAL_TAG = {"9mm": "9MM", "45acp": ".45", "magnum": ".50AE", "300blk": ".300", "5
 CAL_SHORT = {"9mm": "9", "40mm": "40", "magnum": "AE", "12g": "12", "762x25": "TT", "3006": "3006", "4570": "4570", "762x54": "54R", "357mag": "357", "500mag": "500", "10mm": "10", "9x39": "939", "65cm": "6.5"}   # 이름표가 넘칠 때 줄인 구경
 KIND_TAG = {"hp": "HP", "ap": "AP", "api": "API", "incendiary": "INC", "frag": "FRAG", "snake": "SNAKE", "slug": "SLUG", "flechette": "FLEC",
             "tear_gas": "GAS", "smoke": "SMK", "he": "HE", "explosive": "EXP", "multi": "MP", "plusp": "+P", "duplex": "DPX", "smart": "SMART", "decoy": "DCY",
-            "match": "MATCH", "hardcast": "HC", "light": "LT", "penetrator": "PEN", "stacking": "STK", "swift": "SWF",
+            "match": "MATCH", "hardcast": "HC", "light": "LT", "penetrator": "PEN", "du": "DU", "stacking": "STK", "swift": "SWF",
             "flare": "ILLUM", "airburst": "AB", "overload": "OVR",
             "bleed": "BLD", "venom": "VEN", "vuln": "VUL", "slow": "SLW", "shock": "SHK", "execute": "EXE", "base": ""}
 
@@ -407,6 +408,8 @@ KIND_DATA = {
                    "push": {"strength": 0.9, "boss_scale": 0.5, "boss_cooldown": 1.0}},
     "light":      {"modifiers": {"damage": {"multiplier": 0.9}, "recoil": {"pitch": {"multiplier": 0.5}, "yaw": {"multiplier": 0.5}}}},
     "penetrator": {"modifiers": {"damage": {"multiplier": 0.85}, "pierce": {"addend": 3}}, "pierce_falloff": 1.0},
+    # 0.7.6(D 12-25): 열화우라늄 = 초고관통·낮은 피해. 방어구를 거의 무시하고 줄 선 약한 몹 5마리쯤을 피해 안 줄고 뚫음(.308 관통 2 + 3)
+    "du":         {"modifiers": {"damage": {"multiplier": 0.7}, "armor_ignore": {"addend": 0.45}, "pierce": {"addend": 3}}, "pierce_falloff": 1.0},
     "stacking":   {"modifiers": {"damage": {"multiplier": 0.95}}, "stack": {"per_hit": 0.1, "max": 0.5, "reset_seconds": 1}},
     "swift":      {"modifiers": {}, "kill_speed": {"seconds": 2, "amplifier": 1}},
     # 0.6.0(D 12-13): 이중탄 = 한 발에 탄두 2개, 살짝 퍼짐. TaCZ는 한 번 쏠 때 전체 피해를 탄두 수로 나눔 → ×1.2 = 탄두 하나 ×0.6(임시)
@@ -842,6 +845,7 @@ KIND_RECIPE = {
     "hardcast":   [(FE_NUG, 6), (CU, 2)],
     "light":      [("#c:feathers", 2), (CU, 1)],
     "penetrator": [(FE, 3), ("minecraft:flint", 1)],
+    "du":         [("#c:dusts/uranium|minecraft:netherite_scrap", 1), (FE, 2)],   # 0.7.6: 우라늄 가루(다른 모드), 없으면 네더라이트 파편
     "stacking":   [(CU, 2), ("#c:dusts/redstone", 2)],
     "swift":      [("minecraft:sugar", 3)],
     "duplex":     [(FE_NUG, 6), (GP, 1)],                                 # 0.6.0 임시
@@ -879,6 +883,8 @@ def recipe(cid, kind, item, stack):
     for m, n in mats + KIND_RECIPE[kind]:
         merged[m] = merged.get(m, 0) + n
     def ing(m):
+        if "|" in m:   # 0.7.6: 여럿 중 아무거나
+            return [ing(x) for x in m.split("|")]
         return {"tag": m[1:]} if m.startswith("#") else {"item": m}
     return {"type": "tacz:gun_smith_table_crafting",
             "materials": [{"item": ing(m), "count": n} for m, n in merged.items()],

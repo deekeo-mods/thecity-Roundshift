@@ -48,6 +48,7 @@ final class LabelData {
         Map.entry("api", new Object[]{"API", 12944259}),
         Map.entry("bleed", new Object[]{"BLD", 12548232}),
         Map.entry("decoy", new Object[]{"DCY", 11837067}),
+        Map.entry("du", new Object[]{"DU", 12506930}),
         Map.entry("duplex", new Object[]{"DPX", 12953486}),
         Map.entry("execute", new Object[]{"EXE", 14800820}),
         Map.entry("explosive", new Object[]{"EXP", 15440253}),

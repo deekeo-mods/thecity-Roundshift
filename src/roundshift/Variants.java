@@ -1,6 +1,6 @@
 package roundshift;
 
-/** 변형탄 목록 — tools/make_assets.py가 만듦(손으로 고치지 말 것). 196종 */
+/** 변형탄 목록 — tools/make_assets.py가 만듦(손으로 고치지 말 것). 201종 */
 public final class Variants {
     /** requires = 이 탄이 쓰는 효과를 가진 모드 id(없으면 ""). 그 모드가 없으면 탄이 꺼짐(0.2.4) */
     public record V(String id, String caliber, String kind, int stack, String requires) {
@@ -133,6 +133,7 @@ public final class Variants {
         new V("hp_308", "308", "hp", 40, ""),
         new V("api_308", "308", "api", 40, ""),
         new V("match_308", "308", "match", 40, ""),
+        new V("du_308", "308", "du", 40, ""),
         new V("smart_308", "308", "smart", 40, ""),
         new V("overload_308", "308", "overload", 40, ""),
         new V("bleed_308", "308", "bleed", 40, ""),
@@ -142,6 +143,7 @@ public final class Variants {
         new V("api_762x54", "762x54", "api", 60, ""),
         new V("frag_762x54", "762x54", "frag", 60, ""),
         new V("plusp_762x54", "762x54", "plusp", 60, ""),
+        new V("du_762x54", "762x54", "du", 60, ""),
         new V("duplex_762x54", "762x54", "duplex", 60, ""),
         new V("bleed_762x54", "762x54", "bleed", 60, ""),
         new V("vuln_762x54", "762x54", "vuln", 60, ""),
@@ -170,14 +172,17 @@ public final class Variants {
         new V("ap_338", "338", "ap", 20, ""),
         new V("api_338", "338", "api", 20, ""),
         new V("match_338", "338", "match", 20, ""),
+        new V("du_338", "338", "du", 20, ""),
         new V("vuln_338", "338", "vuln", 20, ""),
         new V("execute_338", "338", "execute", 20, ""),
         new V("ap_416", "416", "ap", 20, ""),
         new V("api_416", "416", "api", 20, ""),
         new V("match_416", "416", "match", 20, ""),
+        new V("du_416", "416", "du", 20, ""),
         new V("execute_416", "416", "execute", 20, ""),
         new V("ap_50bmg", "50bmg", "ap", 20, ""),
         new V("api_50bmg", "50bmg", "api", 20, ""),
+        new V("du_50bmg", "50bmg", "du", 20, ""),
         new V("smart_50bmg", "50bmg", "smart", 20, ""),
         new V("multi_50bmg", "50bmg", "multi", 20, ""),
         new V("overload_50bmg", "50bmg", "overload", 20, ""),

@@ -1,0 +1,15 @@
+{
+  "modifiers": {
+    "damage": {
+      "multiplier": 0.7
+    },
+    "armor_ignore": {
+      "addend": 0.45
+    },
+    "pierce": {
+      "addend": 3
+    }
+  },
+  "pierce_falloff": 1.0,
+  "color": 12506930
+}

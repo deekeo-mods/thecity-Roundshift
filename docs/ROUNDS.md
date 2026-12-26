@@ -1,6 +1,6 @@
 # Roundshift — rounds and stats
 
-Roundshift 0.7.5 · 196 round items · generated from the mod's data by `tools/make_rounds_doc.py`.
+Roundshift 0.7.6 · 201 round items · generated from the mod's data by `tools/make_rounds_doc.py`.
 
 **How to read the numbers**
 - Every number is **relative to the base round of the same caliber** (TaCZ damage comes from the gun, so a variant changes the base value, it does not set it). `×1.25` = 25% more, `+1` = one more, `fixed` = always that value.
@@ -24,6 +24,7 @@ Roundshift 0.7.5 · 196 round items · generated from the mod's data by `tools/m
 | **Hard Cast** | Stopping power. Shoves mobs back hard, even knockback-resistant ones. | 10mm Auto, .357 Magnum, .50 AE, .500 Magnum, .45-70, 12 Gauge, Cluster Quartz |
 | **Lightweight** | Control. Half the recoil for a little less damage. | 4.6mm |
 | **Penetrator** | Lines of mobs. Pierces three more targets with no damage loss. | 4.6mm, 9x39mm |
+| **Depleted Uranium** | Armored mobs in a line. Ignores almost all armor and goes through several mobs, but each hit is weak. | .308 Winchester, 7.62x54mm, .338 Lapua, .416 Barrett, .50 BMG |
 | **Stacking** | Bursting one target. Each quick follow-up hit deals more. | 5.7x28mm |
 | **Swift** | Moving fights. A kill gives you a short burst of speed. | 7.62x25mm Tokarev, 5.7x28mm |
 | **Duplex** | Crowds at short to mid range. Two projectiles per shot with a little spread. | 5.56x45mm, 5.45x39mm, 5.8mm DBP87, 7.62x39mm, 7.62x54mm, Hard Core Quartz |
@@ -55,6 +56,7 @@ Roundshift 0.7.5 · 196 round items · generated from the mod's data by `tools/m
 | **Hard Cast** | ×1.05 | — | +1 | knockback +1.5 | push 0.9 (also knockback-resistant mobs); bosses ×0.5, at most once per 1s |
 | **Lightweight** | ×0.9 | — | — | recoil ×0.5 | — |
 | **Penetrator** | ×0.85 | — | +3, no loss when piercing | — | — |
+| **Depleted Uranium** | ×0.7 | +45%p | +3, no loss when piercing | — | — |
 | **Stacking** | ×0.95 | — | — | — | +10% per hit on the same mob within 1s, up to +50% (shown over its head) |
 | **Swift** | ×1 | — | — | — | kill → Speed II for 2s |
 | **Duplex** | ×1.2 | — | — | spread +0.8<br>ADS spread +0.6 | 2 projectiles, each ×0.6 (total ×1.2); worse at long range |
@@ -107,16 +109,16 @@ Roundshift 0.7.5 · 196 round items · generated from the mod's data by `tools/m
 | **9x39mm** | Rifle | Hollow Point, AP, Match, Penetrator | Bleeding, Venom | TaCZ default pack |
 | **6.8×51mm Fury** | Rifle | Hollow Point, API, +P, Match, Smart, Overload | — | TaCZ default pack |
 | **6.5 Creedmoor** | Rifle | Hollow Point, API, +P, Match, Smart | Bleeding, Exposing | TaCZ default pack |
-| **.308 Winchester** | Rifle | Hollow Point, API, Match, Smart, Overload | Bleeding, Venom, Exposing | TaCZ default pack |
-| **7.62x54mm** | Rifle | Hollow Point, API, Fragmenting, +P, Duplex | Bleeding, Exposing | TaCZ default pack |
+| **.308 Winchester** | Rifle | Hollow Point, API, Match, Depleted Uranium, Smart, Overload | Bleeding, Venom, Exposing | TaCZ default pack |
+| **7.62x54mm** | Rifle | Hollow Point, API, Fragmenting, +P, Depleted Uranium, Duplex | Bleeding, Exposing | TaCZ default pack |
 | **8mm Mauser** | Rifle | Hollow Point, API, Fragmenting, Match | Venom, Slowing | TaCZ default pack |
 | **.30-06 Springfield** | Rifle | Hollow Point, API, +P, Match, Smart | Exposing | TaCZ default pack |
 | **.45-70** | Rifle | Hollow Point, API, Hard Cast, Overload | Bleeding, Execution | TaCZ default pack |
 | **Hard Core Quartz** | Rifle | AP, Duplex, Incendiary | — | Applied Armorer gun pack |
 | **Fluix Battery** | Grenade | +P | — | Applied Armorer gun pack |
-| **.338 Lapua** | Large caliber | AP, API, Match | Exposing, Execution | TaCZ default pack |
-| **.416 Barrett** | Large caliber | AP, API, Match | Execution | a gun pack with .416 Barrett |
-| **.50 BMG** | Large caliber | AP, API, Smart, Multipurpose, Overload | Exposing | TaCZ default pack |
+| **.338 Lapua** | Large caliber | AP, API, Match, Depleted Uranium | Exposing, Execution | TaCZ default pack |
+| **.416 Barrett** | Large caliber | AP, API, Match, Depleted Uranium | Execution | a gun pack with .416 Barrett |
+| **.50 BMG** | Large caliber | AP, API, Depleted Uranium, Smart, Multipurpose, Overload | Exposing | TaCZ default pack |
 | **12 Gauge** | Shotgun | Hard Cast, Incendiary, Slug, Flechette, Explosive | Venom, Slowing | TaCZ default pack |
 | **Cluster Quartz** | Shotgun | Hard Cast, Incendiary, Slug, Flechette, Explosive | — | Applied Armorer gun pack |
 | **40mm** | Grenade | Incendiary, HE, Tear Gas, Smoke, Decoy, Illumination, Airburst | Slowing | TaCZ default pack |

@@ -43,6 +43,8 @@ ROLE = {
               "조작. 반동 절반, 대신 피해 조금 ↓."),
     "penetrator": ("Lines of mobs. Pierces three more targets with no damage loss.",
                    "일렬로 선 몹. 3마리 더 뚫고, 뚫어도 피해가 안 줄어듦."),
+    "du": ("Armored mobs in a line. Ignores almost all armor and goes through several mobs, but each hit is weak.",
+           "방어구 입고 줄 선 몹. 방어를 거의 다 무시하고 여러 마리를 뚫지만 한 발은 약함."),
     "stacking": ("Bursting one target. Each quick follow-up hit deals more.",
                  "한 놈 집중. 빠르게 연속으로 맞힐수록 세짐."),
     "swift": ("Moving fights. A kill gives you a short burst of speed.",

@@ -5,12 +5,12 @@ issueTrackerURL = "https://github.com/deekeo-mods/thecity-Roundshift/issues"
 
 [[mods]]
 modId = "roundshift"
-version = "0.7.5"
+version = "0.7.6"
 displayName = "Roundshift"
 authors = "D (Deekeo)"
 displayURL = "https://github.com/deekeo-mods/thecity-Roundshift"
 logoFile = "logo.png"
-description = '''Ammo variants for TaCZ guns: 176 rounds across 30 calibers - hollow point, AP, incendiary, fragmenting, +P, match, duplex, smart and more, plus special rounds (bleeding, venom, exposing, slowing, shock, execution). Switch rounds with a radial wheel (hold R).'''
+description = '''Ammo variants for TaCZ guns: 201 rounds across 33 calibers - hollow point, AP, incendiary, fragmenting, +P, match, duplex, smart and more, plus special rounds (bleeding, venom, exposing, slowing, shock, execution). Switch rounds with a radial wheel (hold R).'''
 
 [[mixins]]
 config = "roundshift.mixins.json"
