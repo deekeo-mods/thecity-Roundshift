@@ -6,7 +6,7 @@ import json, os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-MOD_VERSION = "0.7.6"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
+MOD_VERSION = "0.7.8"   # gunpack_info.json에 씀 — neoforge.mods.toml 버전과 같이 올릴 것
 A = os.path.join(ROOT, "res", "assets", "roundshift")
 D = os.path.join(ROOT, "res", "data", "roundshift")
 
@@ -476,13 +476,19 @@ KIND_DATA = {
 }
 
 UI_LANG = {
+    "key.categories.roundshift": ("Roundshift", "Roundshift"),
+    "key.roundshift.wheel_hold": ("Ammo wheel (hold)", "탄 휠 열기 (꾹 누르기)"),
+    "key.roundshift.wheel_press": ("Ammo wheel (press)", "탄 휠 열기 (바로 누르기)"),
+    "message.roundshift.other_ammo_press": ("Out of selected ammo: %s · Press [%s] to pick %s", "고른 탄 없음: %s · [%s] 키를 눌러 %s 고르기"),
+    "message.roundshift.use_magazine": ("This gun's ammo comes from its magazine · Hold [%s] to pick a magazine", "이 총은 탄창으로 탄을 바꿔요 · [%s] 키를 꾹 눌러 탄창 고르기"),
+    "screen.roundshift.press_again": ("%s / click", "%s 다시 누르기/클릭"),
     "message.roundshift.other_ammo": ("Out of selected ammo: %s · Hold [%s] to pick %s", "고른 탄 없음: %s · [%s] 키를 꾹 눌러 %s 고르기"),
     "screen.roundshift.wheel": ("Ammo", "탄 선택"),
     "screen.roundshift.property": ("Special", "특수"),
     "screen.roundshift.property_page": ("Special rounds", "특수탄"),
     "screen.roundshift.pick_property": ("Click to pick a special round", "클릭해서 특수탄 고르기"),
     "screen.roundshift.in_use": ("In use", "사용 중"),
-    "screen.roundshift.release": ("Release R / click", "R 떼기/클릭"),
+    "screen.roundshift.release": ("Release %s / click", "%s 떼기/클릭"),
     "screen.roundshift.click_more": ("Click: change special", "클릭: 특수 바꾸기"),
     "screen.roundshift.damage": ("Damage", "피해"),
     "screen.roundshift.armor": ("Armor pierce", "방어 무시"),

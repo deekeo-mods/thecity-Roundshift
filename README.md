@@ -3,6 +3,7 @@
 TaCZ 총의 **변형탄** 모드 (NeoForge 1.21.1, MIT). 모드 ID `roundshift`.
 
 ## 지금 버전 0.7.7 (아래 목록은 0.2.0 기준, 바뀐 것은 CHANGELOG)
+- 0.7.8: 조작 설정 Roundshift 탭 — 탄 휠 키(꾹 누르기 / 바로 누르기)
 - 0.7.7: TaCZ: Magazines 지원(선택 연동) — 탄창에 변형탄, 탄창 총은 R 꾹 = 탄창 고르기
 - 0.7.6: 열화우라늄탄 5종(.308 · 7.62x54R · .338 · .416 · .50 BMG) — 201종
 - 0.7.5: 고른 탄이 없고 다른 탄만 있으면 R 꾹 안내
@@ -48,7 +49,7 @@ python3 tools/make_assets.py      # 그림·모델·이름·데이터·Variants.
 | `src/roundshift/client/AmmoLabels.java` | 0.7.1: 탄 아이콘 위쪽 이름표(아이템 장식). 글자·색 표 = `client/LabelData.java`(make_assets가 만듦) |
 | `src/roundshift/Workbench.java` | 탄약 작업대 변형탄 탭 5개(0.3.0, 유탄 탭 0.3.8) |
 | `src/roundshift/client/BaseAmmoIcons.java` | TaCZ 기본 탄 인벤토리 아이콘 → Roundshift 그림(설정 `base_ammo_icons`, 0.3.0) |
-| `src/roundshift/client/WheelClient.java` · `WheelScreen.java` | R 짧게/꾹, 원형 휠 2페이지 |
+| `src/roundshift/client/WheelClient.java` · `WheelScreen.java` · `WheelKeys.java` | 휠 키(조작 설정 탭), R 짧게/꾹, 원형 휠 2페이지 |
 | `src/roundshift/mixin/*` | TaCZ에 끼어드는 곳: 탄·탄박스 판정, 탄 아이템 만들기, 탄 빼기·버리기, 부착물 계산, 총알 표시, 펠릿 수, 총 이름, 설명칸, R 키 |
 | `src/roundshift/MagazinesBridge.java` · `mixin/magazines/*` | 0.7.7: TaCZ: Magazines 연동(그 모드가 있을 때만). 그 모드가 업데이트되면 여기 이름들이 맞는지 다시 확인 |
 | `src/roundshift/Variants.java` | 변형탄 목록(스크립트가 만듦) |

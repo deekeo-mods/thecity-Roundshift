@@ -10,7 +10,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.tacz.guns.api.item.IAmmo;
 import com.tacz.guns.api.item.IAmmoBox;
 import com.tacz.guns.api.item.builder.AmmoItemBuilder;
-import com.tacz.guns.client.input.ReloadKey;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -53,11 +53,19 @@ public class WheelScreen extends Screen {
     private final Map<ResourceLocation, double[]> stats = new HashMap<>();
     private boolean onPage2;
     private int hover = -1;
+    /** 0.7.8: 이 휠을 연 키. hold = 떼면 고름, 아니면 다시 누르면 고름 */
+    private final KeyMapping opener;
+    private final boolean hold;
+    /** 바로 열기: 연 키를 아직 누르고 있음(키 반복 입력으로 바로 닫히지 않게) */
+    private boolean openerDown;
 
-    public WheelScreen(ItemStack gun, List<ResourceLocation> opts, ResourceLocation current) {
+    public WheelScreen(ItemStack gun, List<ResourceLocation> opts, ResourceLocation current, KeyMapping opener, boolean hold, boolean openerDown) {
         super(Component.translatable("screen.roundshift.wheel"));
         this.gun = gun;
         this.current = current;
+        this.opener = opener;
+        this.hold = hold;
+        this.openerDown = openerDown;
         for (ResourceLocation o : opts) {
             if (RoundData.isProperty(o)) props.add(o);
             else page1.add(new Slot(o, false));
@@ -180,7 +188,7 @@ public class WheelScreen extends Screen {
         g.drawCenteredString(this.font, this.font.plainSubstrByWidth(name, 160), (int) cx, (int) (cy + OUTER + 12), cur ? 0xFF90FF90 : 0xFFFFFFFF);
         Component mid = cur ? Component.translatable("screen.roundshift.in_use")
                 : show.propertySlot() && hover >= 0 ? Component.translatable("screen.roundshift.click_more")
-                : hover >= 0 ? Component.translatable("screen.roundshift.release") : Component.empty();
+                : hover >= 0 ? Component.translatable(hold ? "screen.roundshift.release" : "screen.roundshift.press_again", opener.getTranslatedKeyMessage()) : Component.empty();
         g.drawCenteredString(this.font, mid, (int) cx, y, 0xFFC0C0C0);
         double[] st = stats.get(show.ammo()), base = stats.get(current);
         if (st == null) return;
@@ -244,7 +252,10 @@ public class WheelScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (ReloadKey.RELOAD_KEY.matchesMouse(button)) return true;
+        if (opener.matchesMouse(button)) {
+            if (!hold) { hover = pick(mx, my); release(); }
+            return true;
+        }
         hover = pick(mx, my);
         if (hover < 0) return true;
         Slot s = slots().get(hover);
@@ -256,14 +267,27 @@ public class WheelScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
-        if (ReloadKey.RELOAD_KEY.matchesMouse(button)) { hover = pick(mx, my); release(); return true; }
+        if (hold && opener.matchesMouse(button)) { hover = pick(mx, my); release(); return true; }
         return super.mouseReleased(mx, my, button);
     }
 
     @Override
     public boolean keyReleased(int key, int scan, int mods) {
-        if (ReloadKey.RELOAD_KEY.matches(key, scan)) { release(); return true; }
+        if (opener.matches(key, scan)) {
+            openerDown = false;
+            if (hold) release();
+            return true;
+        }
         return super.keyReleased(key, scan, mods);
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        if (!hold && opener.matches(key, scan)) {
+            if (!openerDown) release();
+            return true;
+        }
+        return super.keyPressed(key, scan, mods);
     }
 
     @Override
