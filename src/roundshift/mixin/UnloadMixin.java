@@ -35,6 +35,12 @@ public abstract class UnloadMixin {
         return eff != null ? eff : data.getAmmoId();
     }
 
+    /** 0.7.7: TaCZ: Magazines의 탄창도 탄박스로 보여서, 뺀 탄을 탄창에 넘치게 넣어 사라지지 않게 건너뜀 */
+    @Redirect(method = "returnToAmmoBoxes", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IAmmoBox;isAllTypeCreative(Lnet/minecraft/world/item/ItemStack;)Z"), remap = false)
+    private static boolean roundshift$notMagazine(com.tacz.guns.api.item.IAmmoBox box, ItemStack s) {
+        return box.isAllTypeCreative(s) || roundshift.MagazinesBridge.isMagazine(s);
+    }
+
     /** 0.2.1: 변형탄도 탄 정보를 찾게(없으면 탄 빼기가 그냥 끝남) */
     @Redirect(method = "unloadAmmo", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/TimelessAPI;getCommonAmmoIndex(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;"), remap = false)
     private static java.util.Optional<com.tacz.guns.resource.index.CommonAmmoIndex> roundshift$index(ResourceLocation id) {

@@ -2,7 +2,8 @@
 
 TaCZ 총의 **변형탄** 모드 (NeoForge 1.21.1, MIT). 모드 ID `roundshift`.
 
-## 지금 버전 0.7.6 (아래 목록은 0.2.0 기준, 바뀐 것은 CHANGELOG)
+## 지금 버전 0.7.7 (아래 목록은 0.2.0 기준, 바뀐 것은 CHANGELOG)
+- 0.7.7: TaCZ: Magazines 지원(선택 연동) — 탄창에 변형탄, 탄창 총은 R 꾹 = 탄창 고르기
 - 0.7.6: 열화우라늄탄 5종(.308 · 7.62x54R · .338 · .416 · .50 BMG) — 201종
 - 0.7.5: 고른 탄이 없고 다른 탄만 있으면 R 꾹 안내
 - 0.7.4: TaCZ 탄통(탄약 보관함 블록)에 변형탄 보관
@@ -36,7 +37,7 @@ python3 tools/make_logo.py        # res/logo.png · docs/logo.png
 python3 tools/make_assets.py      # 그림·모델·이름·데이터·Variants.java 다시 만들기
 ./build.sh <jar 폴더> <TaCZ·Mixin 폴더> <gson jar>   # roundshift.jar
 ```
-- jar 폴더(12-21 확인): D PC `curseforge\minecraft\Install\libraries`에서 `neoforge-21.1.265-client.jar` · `neoforge-21.1.265-universal.jar` · `client-1.21.1-20240808.144430-srg.jar` + brigadier · datafixerupper · guava(+failureaccess) · joml · fastutil · log4j-api · slf4j-api · bus · fancymodloader loader · netty(buffer·common·transport·handler) · authlib · logging · night-config(core·toml) · commons-lang3 · lwjgl(+glfw·opengl) · jopt-simple · jsr305 · gson · **mergetool-api**(없으면 javac가 ClassCastException으로 죽음). TaCZ·Mixin 폴더 = tacz jar · sponge-mixin · jei
+- jar 폴더(12-21 확인): D PC `curseforge\minecraft\Install\libraries`에서 `neoforge-21.1.265-client.jar` · `neoforge-21.1.265-universal.jar` · `client-1.21.1-20240808.144430-srg.jar` + brigadier · datafixerupper · guava(+failureaccess) · joml · fastutil · log4j-api · slf4j-api · bus · fancymodloader loader · netty(buffer·common·transport·handler) · authlib · logging · night-config(core·toml) · commons-lang3 · lwjgl(+glfw·opengl) · jopt-simple · jsr305 · gson · **mixinextras-neoforge**(universal jar 안 `META-INF/jarjar/`에서 꺼냄, 0.7.7부터) · **mergetool-api**(없으면 javac가 ClassCastException으로 죽음). TaCZ·Mixin 폴더 = tacz jar · sponge-mixin · jei
 
 ## 파일
 | 파일 | 역할 |
@@ -49,6 +50,7 @@ python3 tools/make_assets.py      # 그림·모델·이름·데이터·Variants.
 | `src/roundshift/client/BaseAmmoIcons.java` | TaCZ 기본 탄 인벤토리 아이콘 → Roundshift 그림(설정 `base_ammo_icons`, 0.3.0) |
 | `src/roundshift/client/WheelClient.java` · `WheelScreen.java` | R 짧게/꾹, 원형 휠 2페이지 |
 | `src/roundshift/mixin/*` | TaCZ에 끼어드는 곳: 탄·탄박스 판정, 탄 아이템 만들기, 탄 빼기·버리기, 부착물 계산, 총알 표시, 펠릿 수, 총 이름, 설명칸, R 키 |
+| `src/roundshift/MagazinesBridge.java` · `mixin/magazines/*` | 0.7.7: TaCZ: Magazines 연동(그 모드가 있을 때만). 그 모드가 업데이트되면 여기 이름들이 맞는지 다시 확인 |
 | `src/roundshift/Variants.java` | 변형탄 목록(스크립트가 만듦) |
 | `tools/make_assets.py` | 목록 표(구경·종류·한 칸 개수)·그림·모델·한/영 이름·구경 데이터·기본탄 그림·작업대 제작법(0.3.0) |
 

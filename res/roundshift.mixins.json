@@ -20,7 +20,9 @@
     "MobSensesGunshotMixin",
     "WorkbenchTabsMixin",
     "CraftLockMixin",
-    "AmmoTabMixin"
+    "AmmoTabMixin",
+    "ReloadScriptMixin",
+    "StartReloadMixin"
   ],
   "client": [
     "ReloadKeyMixin",

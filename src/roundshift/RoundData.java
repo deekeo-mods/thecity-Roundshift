@@ -457,6 +457,7 @@ public final class RoundData {
             ItemStack gun = sp.getMainHandItem();
             if (want == null || !(gun.getItem() instanceof AbstractGunItem agi)) return;
             if (!options(gun).contains(want)) return;
+            if (MagazinesBridge.magazineOnly(gun)) return; // 0.7.7: 탄창 총의 탄은 끼운 탄창이 정함
             ResourceLocation main = mainAmmo(gun), cur = effectiveAmmo(gun);
             if (want.equals(cur)) return;
             // 탄창(+약실)에 남은 탄을 지금 종류로 돌려줌(TaCZ 탄 빼기 그대로 — 탄박스가 있으면 탄박스로)

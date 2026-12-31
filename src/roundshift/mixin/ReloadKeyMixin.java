@@ -27,7 +27,7 @@ import java.util.Map;
 import com.tacz.guns.client.input.ReloadKey;
 
 /** R 누름: 변형탄이 있는 총이면 꾹/짧게를 우리가 가름(roundshift.client.WheelClient) */
-@Mixin(value = ReloadKey.class, remap = false)
+@Mixin(value = ReloadKey.class, remap = false, priority = 900) // 0.7.7: 휠을 쓰는 총에서는 TaCZ: Magazines보다 먼저
 public abstract class ReloadKeyMixin {
     @Inject(method = "onReloadPress", at = @At("HEAD"), cancellable = true, remap = false)
     private static void roundshift$hold(CallbackInfoReturnable<Boolean> cir) {

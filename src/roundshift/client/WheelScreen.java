@@ -89,7 +89,7 @@ public class WheelScreen extends Screen {
         Inventory inv = mc.player.getInventory();
         for (int s = 0; s < inv.getContainerSize(); s++) {
             ItemStack st = inv.getItem(s);
-            if (st.isEmpty()) continue;
+            if (st.isEmpty() || roundshift.MagazinesBridge.isMagazine(st)) continue;
             if (st.getItem() instanceof IAmmo a) {
                 add(a.getAmmoId(st), st.getCount());
             } else if (st.getItem() instanceof IAmmoBox b) {

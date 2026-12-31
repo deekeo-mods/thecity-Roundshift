@@ -36,7 +36,16 @@ public final class AmmoLabels {
                     draw(g, font, x, y, cal, null);
                 return false;
             });
+            // 0.7.7: 변형탄이 든 탄창(TaCZ: Magazines)에 종류 이름표
+            net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath(roundshift.MagazinesBridge.MOD, "magazine"))
+                    .ifPresent(i -> e.register(i, (g, font, stack, x, y) -> { magazine(g, stack, x, y); return false; }));
         });
+    }
+
+    /** 0.7.7: 탄창 그림 위에 든 변형탄의 종류(기본 탄이면 안 씀) */
+    public static void magazine(GuiGraphics g, net.minecraft.world.item.ItemStack mag, int x, int y) {
+        roundshift.Variants.V v = roundshift.MagazinesBridge.loadedVariant(mag);
+        if (v != null) draw(g, Minecraft.getInstance().font, x, y, "", v.kind());
     }
 
     private static void draw(GuiGraphics g, Font font, int x, int y, String cal, String kind) {

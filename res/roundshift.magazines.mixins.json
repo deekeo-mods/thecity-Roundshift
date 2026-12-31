@@ -1,0 +1,24 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "roundshift.mixin.magazines",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MagazineItemMixin",
+    "ReloadSourceMixin",
+    "StoredMagazineMixin",
+    "ClipMixin",
+    "BulletTransferMixin",
+    "HandLoadMixin",
+    "UnloadGunMixin",
+    "AmmoNameMixin",
+    "BoxSlotsMixin"
+  ],
+  "client": [
+    "LoadingHandlerMixin",
+    "SelectorLabelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

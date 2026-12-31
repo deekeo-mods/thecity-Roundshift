@@ -17,6 +17,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import roundshift.RoundData;
+import roundshift.MagazinesBridge;
 import roundshift.Variants;
 
 import java.util.List;
@@ -46,12 +47,26 @@ public final class WheelClient {
         LocalPlayer p = mc.player;
         if (p == null || mc.screen != null) return false;
         if (RoundData.options(p.getMainHandItem()).size() < 2) return false;
+        if (MagazinesBridge.ownsReloadKey(p, p.getMainHandItem())) return false; // 0.7.7: 탄창 총 = 탄창 고르기
         pending = true;
         held = 0;
         return true;
     }
 
+    /** 0.7.7: 탄창을 갈아 총의 탄 종류가 바뀌면 이쪽(클라이언트) 사격 수치도 다시 계산 */
+    private static ResourceLocation lastAmmo;
+
+    private static void watchMagazine() {
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (p == null || !MagazinesBridge.on()) return;
+        ItemStack gun = p.getMainHandItem();
+        ResourceLocation now = RoundData.effectiveAmmo(gun);
+        if (now != null && !now.equals(lastAmmo)) RoundData.refresh(p, gun);
+        lastAmmo = now;
+    }
+
     private static void tick() {
+        watchMagazine();
         if (reloadIn >= 0 && reloadIn-- == 0) {
             Minecraft m = Minecraft.getInstance();
             if (m.player != null) RoundData.refresh(m.player, m.player.getMainHandItem());
@@ -88,6 +103,7 @@ public final class WheelClient {
         List<ResourceLocation> opts = RoundData.options(gun);
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
             ItemStack st = p.getInventory().getItem(i);
+            if (MagazinesBridge.isMagazine(st)) continue;
             ResourceLocation id = st.getItem() instanceof IAmmo a ? a.getAmmoId(st)
                     : st.getItem() instanceof IAmmoBox b && b.getAmmoCount(st) > 0 ? b.getAmmoId(st) : null;
             if (id == null || id.equals(current) || !opts.contains(id)) continue;
