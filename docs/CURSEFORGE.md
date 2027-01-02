@@ -56,7 +56,7 @@
 ## License
 MIT
 
-AI disclosure: the code, round textures, effect icons and logo were made with AI assistance (Claude) — the textures, icons and logo are drawn by scripts, not by an AI image generator.
+AI disclosure: AI was used for parts of this mod's creation.
 
 Bug reports and ideas are welcome.
 
@@ -122,7 +122,7 @@ Bug reports and ideas are welcome.
 ## 라이선스
 MIT
 
-AI 사용 안내: 코드·탄 그림·효과 아이콘·로고는 AI(Claude)의 도움으로 만들었습니다 — 그림·아이콘·로고는 AI 그림 생성기가 아니라 스크립트로 그렸습니다.
+AI 사용 안내: 제작의 일부분에 AI를 사용했습니다.
 
 버그나 아이디어 제보 바랍니다.
 
